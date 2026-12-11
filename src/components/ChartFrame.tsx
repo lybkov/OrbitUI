@@ -1,6 +1,8 @@
+import * as echarts from "echarts";
 import type { ReactNode } from "react";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { cn } from "../lib/cn";
+import { useEChartsInstance } from "../lib/useEChartsInstance";
 import { PageLoader } from "./FluidLoader";
 import { useIsMobileViewport } from "./Modal";
 import { EmptyState, ErrorState } from "./States";
@@ -300,392 +302,387 @@ export function ChartFrame({
   const containerRef = useRef<HTMLDivElement>(null);
   const onPointClickRef = useRef(onPointClick);
   onPointClickRef.current = onPointClick;
+  const seriesRef = useRef(series);
+  seriesRef.current = series;
   const themeCtx = useOptionalTheme();
   const resolvedTheme = themeCtx?.resolvedTheme ?? "light";
   const accentColor = themeCtx?.accentColor ?? null;
   const animations = themeCtx?.animations ?? true;
+  const isChartActive = !error && series.length > 0;
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
+  useEChartsInstance({
+    containerRef,
+    active: isChartActive,
+    fallbackHeight: resolvedHeight,
+    animationsEnabled: animations,
+    onInit: (chart) => {
+      chart.on("click", (params: { dataIndex?: number }) => {
+        const idx = params.dataIndex;
+        if (typeof idx === "number" && idx >= 0 && idx < seriesRef.current.length) {
+          const pt = seriesRef.current[idx];
+          if (pt) onPointClickRef.current?.(pt, idx);
+        }
+      });
+    },
+    getSignature: (width, heightPx) =>
+      JSON.stringify({
+        type,
+        variant,
+        unit,
+        yMin: yMin ?? null,
+        yMax: yMax ?? null,
+        yInterval: yInterval ?? null,
+        resolvedTheme,
+        accentColor,
+        width,
+        height: heightPx,
+        targetLine: targetLine ? { value: targetLine.value, label: targetLine.label ?? null } : null,
+        series: series.map((p) => [
+          p.isoDate ?? "",
+          p.label,
+          p.fullLabel ?? "",
+          p.value,
+          p.limitValue ?? null,
+          Boolean(p.isExceeded),
+          Boolean(p.isZero),
+          Boolean(p.isOff),
+          Boolean(p.isMissing),
+          Boolean(p.isFuture),
+          p.statusLabel ?? "",
+        ]),
+      }),
+    buildOption: ({ width: chartWidth, height: chartHeight, shouldAnimate }) => {
+      const style = getComputedStyle(document.documentElement);
+      const accent = style.getPropertyValue("--accent").trim() || "#1677ff";
+      const accentInk = style.getPropertyValue("--accent-ink").trim() || "#0756bf";
+      const danger = style.getPropertyValue("--danger").trim() || "#c92c3b";
+      const warning = style.getPropertyValue("--warning").trim() || "#98630f";
+      const muted = style.getPropertyValue("--muted").trim() || "#626c80";
+      const divider = style.getPropertyValue("--divider").trim() || "#e1e4ec";
+      const raised = style.getPropertyValue("--raised").trim() || "#f7f8fb";
+      const elevatedBg = style.getPropertyValue("--elevated-fallback").trim() || raised;
+      const elevatedBorder = style.getPropertyValue("--border").trim() || "#d9dde6";
+      const text = style.getPropertyValue("--text").trim() || "#101318";
+      const border = style.getPropertyValue("--border").trim() || "#d9dde6";
 
-    if (loading || error || series.length === 0) return;
-    let disposed = false;
-    let chart: import("echarts").ECharts | null = null;
-    let ro: ResizeObserver | null = null;
+      const labels = series.map((p) => p.label);
+      const values = series.map((p) => p.value);
 
-    const reducedMotion =
-      !animations ||
-      (typeof window !== "undefined" &&
-        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+      const hasVaryingLimits =
+        type === "bar" &&
+        series.some((p) => p.limitValue !== undefined) &&
+        new Set(series.map((p) => p.limitValue).filter((v) => v !== undefined)).size > 1;
 
-    const style = getComputedStyle(document.documentElement);
-    const accent = style.getPropertyValue("--accent").trim() || "#1677ff";
-    const accentInk = style.getPropertyValue("--accent-ink").trim() || "#0756bf";
-    const danger = style.getPropertyValue("--danger").trim() || "#c92c3b";
-    const warning = style.getPropertyValue("--warning").trim() || "#98630f";
-    const muted = style.getPropertyValue("--muted").trim() || "#626c80";
-    const divider = style.getPropertyValue("--divider").trim() || "#e1e4ec";
-    const raised = style.getPropertyValue("--raised").trim() || "#f7f8fb";
-    const elevatedBg = style.getPropertyValue("--elevated-fallback").trim() || raised;
-    const elevatedBorder = style.getPropertyValue("--border").trim() || "#d9dde6";
-    const text = style.getPropertyValue("--text").trim() || "#101318";
-    const border = style.getPropertyValue("--border").trim() || "#d9dde6";
-
-    void import("echarts")
-      .then((echarts) => {
-        if (disposed || !el) return;
-        chart = echarts.init(el, undefined, { renderer: "svg" });
-
-        const labels = series.map((p) => p.label);
-        const values = series.map((p) => p.value);
-
-        const hasVaryingLimits =
-          type === "bar" &&
-          series.some((p) => p.limitValue !== undefined) &&
-          new Set(series.map((p) => p.limitValue).filter((v) => v !== undefined)).size > 1;
-
-        const markLineOption =
-          !hasVaryingLimits && targetLine && targetLine.value >= 0
-            ? {
-                symbol: ["none", "none"],
-                silent: true,
-                lineStyle: {
-                  color: warning,
-                  type: "dashed" as const,
-                  width: 1.5,
-                },
-                label: {
-                  show: true,
-                  position: "insideEndTop" as const,
-                  formatter: targetLine.label ?? `Лимит: ${targetLine.value}${unit ? ` ${unit}` : ""}`,
-                  color: warning,
-                  fontSize: 11,
-                  fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
-                },
-                data: [{ yAxis: targetLine.value }],
-              }
-            : undefined;
-
-        const barData = series.map((p) => {
-          if (p.value === null || p.value === undefined) {
-            return null;
-          }
-          if (p.isZero && p.value === 0) {
-            return {
-              value: 0,
-              itemStyle: { color: accentInk },
+      const markLineOption =
+        !hasVaryingLimits && targetLine && targetLine.value >= 0
+          ? {
+              symbol: ["none", "none"],
+              silent: true,
+              lineStyle: {
+                color: warning,
+                type: "dashed" as const,
+                width: 1.5,
+              },
               label: {
                 show: true,
-                position: "top" as const,
-                formatter: "0",
-                color: text,
+                position: "insideEndTop" as const,
+                formatter: targetLine.label ?? `Лимит: ${targetLine.value}${unit ? ` ${unit}` : ""}`,
+                color: warning,
                 fontSize: 11,
-                fontWeight: 600,
+                fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
               },
-            };
-          }
-          if (p.isOff && p.value > 0) {
-            return {
-              value: p.value,
-              itemStyle: {
-                color: accent,
-                opacity: 0.55,
-                borderColor: accentInk,
-                borderWidth: 1.5,
-                borderType: "dashed" as const,
-                borderRadius: [6, 6, 0, 0],
-              },
-            };
-          }
-          if (p.isExceeded) {
-            return {
-              value: p.value,
-              itemStyle: {
-                color: danger,
-                borderRadius: [6, 6, 0, 0],
-              },
-            };
-          }
+              data: [{ yAxis: targetLine.value }],
+            }
+          : undefined;
+
+      const barData = series.map((p) => {
+        if (p.value === null || p.value === undefined) {
+          return null;
+        }
+        if (p.isZero && p.value === 0) {
+          return {
+            value: 0,
+            itemStyle: { color: accentInk },
+            label: {
+              show: true,
+              position: "top" as const,
+              formatter: "0",
+              color: text,
+              fontSize: 11,
+              fontWeight: 600,
+            },
+          };
+        }
+        if (p.isOff && p.value > 0) {
           return {
             value: p.value,
             itemStyle: {
               color: accent,
+              opacity: 0.55,
+              borderColor: accentInk,
+              borderWidth: 1.5,
+              borderType: "dashed" as const,
               borderRadius: [6, 6, 0, 0],
             },
           };
-        });
-
-        const baselineMarkers =
-          type === "bar"
-            ? series.map((p) => {
-                if (p.isMissing) {
-                  return {
-                    value: 0,
-                    symbol: "diamond",
-                    symbolSize: 8,
-                    itemStyle: { color: warning, borderColor: raised, borderWidth: 1.5 },
-                  };
-                }
-                if (p.isOff && (p.value === null || p.value === 0)) {
-                  return {
-                    value: 0,
-                    symbol: "circle",
-                    symbolSize: 6,
-                    itemStyle: { color: raised, borderColor: muted, borderWidth: 1.5 },
-                  };
-                }
-                if (p.isFuture && (p.value === null || p.value === 0)) {
-                  return {
-                    value: 0,
-                    symbol: "rect",
-                    symbolSize: [8, 3],
-                    itemStyle: { color: border },
-                  };
-                }
-                return null;
-              })
-            : [];
-
-        const maxSeriesVal = Math.max(
-          0,
-          ...values.filter((v): v is number => v !== null && v !== undefined),
-          ...series.map((p) => p.limitValue ?? 0),
-          targetLine?.value ?? 0,
-        );
-        const computedYMax = yMax ?? computeAreaScaleMax(maxSeriesVal);
-        const computedYMin = yMin ?? 0;
-
-        const applyChartOption = () => {
-          if (!chart || disposed) return;
-          const chartWidth = el.clientWidth || (isMobile ? 360 : 640);
-          const chartHeight = el.clientHeight || (isMobile ? 168 : 204);
-          const areaGrid = computeAreaGridLayout({
-            chartWidth,
-            chartHeight,
-            yMax: computedYMax,
-          });
-          const pointLabels =
-            type === "area"
-              ? computeAreaPointLabels(series, {
-                  chartWidth,
-                  chartHeight,
-                  yMin: computedYMin,
-                  yMax: computedYMax,
-                  variant,
-                  targetLine,
-                  unit,
-                })
-              : [];
-
-          const seriesList: import("echarts").SeriesOption[] =
-            type === "bar"
-              ? [
-                  {
-                    type: "bar",
-                    data: barData,
-                    barMaxWidth: 28,
-                    markLine: markLineOption,
-                  },
-                  {
-                    type: "scatter",
-                    data: baselineMarkers,
-                    silent: false,
-                    z: 5,
-                  },
-                  ...(hasVaryingLimits
-                    ? [
-                        {
-                          type: "line" as const,
-                          name: "Лимит",
-                          step: "middle" as const,
-                          data: series.map((p) => p.limitValue ?? null),
-                          showSymbol: false,
-                          lineStyle: {
-                            color: warning,
-                            type: "dashed" as const,
-                            width: 1.5,
-                          },
-                          z: 4,
-                        },
-                      ]
-                    : []),
-                ]
-              : [
-                  {
-                    type: "line",
-                    data: series.map((p, idx) => {
-                      if (p.value === null || p.value === undefined) return null;
-                      const lbl = pointLabels[idx];
-                      return {
-                        value: p.value,
-                        symbol: "circle",
-                        symbolSize: 8,
-                        itemStyle: {
-                          color: p.isExceeded ? danger : accent,
-                          borderColor: raised,
-                          borderWidth: 2,
-                        },
-                        label: lbl
-                          ? {
-                              show: lbl.show,
-                              position: lbl.position,
-                              align: lbl.align,
-                              offset: lbl.offset,
-                              formatter: lbl.text,
-                              color: text,
-                              fontSize: 12,
-                              fontWeight: 500,
-                              fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
-                            }
-                          : { show: false },
-                      };
-                    }),
-                    smooth: values.filter((v) => v !== null && v !== undefined).length >= 3 ? 0.35 : false,
-                    smoothMonotone: "x",
-                    connectNulls: false,
-                    showSymbol: true,
-                    symbol: "circle",
-                    symbolSize: 8,
-                    lineStyle: { color: accent, width: 3 },
-                    itemStyle: { color: accent },
-                    ...(values.filter((v) => v !== null && v !== undefined).length >= 2
-                      ? {
-                          areaStyle: {
-                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                              {
-                                offset: 0,
-                                color: withColorAlpha(accent, variant === "glass" ? 0.34 : 0.18),
-                              },
-                              { offset: 1, color: withColorAlpha(accent, 0) },
-                            ]),
-                          },
-                        }
-                      : {}),
-                    markLine: markLineOption,
-                  },
-                ];
-
-          chart.setOption({
-            backgroundColor: "transparent",
-            animation: !reducedMotion,
-            animationDuration: reducedMotion ? 0 : 280,
-            grid:
-              type === "area"
-                ? {
-                    left: areaGrid.left,
-                    right: areaGrid.right,
-                    top: areaGrid.top,
-                    bottom: areaGrid.bottom,
-                  }
-                : {
-                    left: 44,
-                    right: 16,
-                    top: 26,
-                    bottom: 28,
-                  },
-            tooltip: {
-              trigger: "axis",
-              axisPointer: { type: type === "bar" ? "shadow" : "line" },
-              backgroundColor: elevatedBg,
-              borderColor: elevatedBorder,
-              borderWidth: 1,
-              borderRadius: 12,
-              textStyle: {
-                color: text,
-                fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
-                fontSize: 12,
-              },
-              formatter: (params: unknown) => {
-                const arr = Array.isArray(params) ? params : [params];
-                const first = arr[0] as { dataIndex?: number; name?: string } | undefined;
-                const idx = first?.dataIndex ?? -1;
-                const point = idx >= 0 ? series[idx] : undefined;
-                if (!point) return "";
-                const valStr =
-                  point.value === null || point.value === undefined
-                    ? "—"
-                    : `${new Intl.NumberFormat("ru-RU").format(point.value)}${unit ? ` ${unit}` : ""}`;
-                const titleText = point.fullLabel ?? point.label;
-                const statusHtml = point.statusLabel
-                  ? `<div style="color:${muted};margin-top:2px">${point.statusLabel}</div>`
-                  : "";
-                const limitHtml =
-                  point.limitValue !== undefined
-                    ? `<div style="color:${muted};font-variant-numeric:tabular-nums">Лимит: ${new Intl.NumberFormat("ru-RU").format(point.limitValue)}${unit ? ` ${unit}` : ""}</div>`
-                    : "";
-                const exceededHtml = point.isExceeded
-                  ? `<div style="color:${danger};font-weight:500;margin-top:2px">Лимит превышен</div>`
-                  : "";
-                return `<div style="font-weight:600">${titleText}</div><div style="font-variant-numeric:tabular-nums;margin-top:2px">${valStr}</div>${limitHtml}${statusHtml}${exceededHtml}`;
-              },
-            },
-            xAxis: {
-              type: "category",
-              data: labels,
-              boundaryGap: type === "bar",
-              axisLine: { show: false },
-              axisTick: { show: false },
-              axisLabel: {
-                color: muted,
-                fontSize: 11,
-                fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
-              },
-            },
-            yAxis: {
-              type: "value",
-              min: computedYMin,
-              max: computedYMax,
-              interval: yInterval,
-              axisLine: { show: false },
-              axisTick: { show: false },
-              splitLine: {
-                lineStyle: {
-                  color: divider,
-                  type: "dashed",
-                  width: 1,
-                },
-              },
-              axisLabel: {
-                color: muted,
-                fontSize: 11,
-                margin: type === "area" ? areaGrid.yAxisMargin : 8,
-                fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
-                formatter: (val: number) => new Intl.NumberFormat("ru-RU").format(val),
-              },
-            },
-            series: seriesList,
-          });
-        };
-
-        applyChartOption();
-
-        chart.on("click", (params: { dataIndex?: number }) => {
-          const idx = params.dataIndex;
-          if (typeof idx === "number" && idx >= 0 && idx < series.length) {
-            const pt = series[idx];
-            if (pt) onPointClickRef.current?.(pt, idx);
-          }
-        });
-
-        if (typeof ResizeObserver === "function") {
-          ro = new ResizeObserver(() => {
-            applyChartOption();
-            chart?.resize();
-          });
-          ro.observe(el);
         }
-      })
-      .catch(() => {
-        // Fallback handled silently in test/jsdom environments
+        if (p.isExceeded) {
+          return {
+            value: p.value,
+            itemStyle: {
+              color: danger,
+              borderRadius: [6, 6, 0, 0],
+            },
+          };
+        }
+        return {
+          value: p.value,
+          itemStyle: {
+            color: accent,
+            borderRadius: [6, 6, 0, 0],
+          },
+        };
       });
 
-    return () => {
-      disposed = true;
-      ro?.disconnect();
-      chart?.dispose();
-    };
-  }, [series, unit, yMin, yMax, yInterval, type, variant, targetLine, resolvedTheme, accentColor, animations, loading, error]);
+      const baselineMarkers =
+        type === "bar"
+          ? series.map((p) => {
+              if (p.isMissing) {
+                return {
+                  value: 0,
+                  symbol: "diamond",
+                  symbolSize: 8,
+                  itemStyle: { color: warning, borderColor: raised, borderWidth: 1.5 },
+                };
+              }
+              if (p.isOff && (p.value === null || p.value === 0)) {
+                return {
+                  value: 0,
+                  symbol: "circle",
+                  symbolSize: 6,
+                  itemStyle: { color: raised, borderColor: muted, borderWidth: 1.5 },
+                };
+              }
+              if (p.isFuture && (p.value === null || p.value === 0)) {
+                return {
+                  value: 0,
+                  symbol: "rect",
+                  symbolSize: [8, 3],
+                  itemStyle: { color: border },
+                };
+              }
+              return null;
+            })
+          : [];
+
+      const maxSeriesVal = Math.max(
+        0,
+        ...values.filter((v): v is number => v !== null && v !== undefined),
+        ...series.map((p) => p.limitValue ?? 0),
+        targetLine?.value ?? 0,
+      );
+      const computedYMax = yMax ?? computeAreaScaleMax(maxSeriesVal);
+      const computedYMin = yMin ?? 0;
+
+      const areaGrid = computeAreaGridLayout({
+        chartWidth,
+        chartHeight,
+        yMax: computedYMax,
+      });
+      const pointLabels =
+        type === "area"
+          ? computeAreaPointLabels(series, {
+              chartWidth,
+              chartHeight,
+              yMin: computedYMin,
+              yMax: computedYMax,
+              variant,
+              targetLine,
+              unit,
+            })
+          : [];
+
+      const seriesList: echarts.SeriesOption[] =
+        type === "bar"
+          ? [
+              {
+                type: "bar",
+                data: barData,
+                barMaxWidth: 28,
+                markLine: markLineOption,
+              },
+              {
+                type: "scatter",
+                data: baselineMarkers,
+                silent: false,
+                z: 5,
+              },
+              ...(hasVaryingLimits
+                ? [
+                    {
+                      type: "line" as const,
+                      name: "Лимит",
+                      step: "middle" as const,
+                      data: series.map((p) => p.limitValue ?? null),
+                      showSymbol: false,
+                      lineStyle: {
+                        color: warning,
+                        type: "dashed" as const,
+                        width: 1.5,
+                      },
+                      z: 4,
+                    },
+                  ]
+                : []),
+            ]
+          : [
+              {
+                type: "line",
+                data: series.map((p, idx) => {
+                  if (p.value === null || p.value === undefined) return null;
+                  const lbl = pointLabels[idx];
+                  return {
+                    value: p.value,
+                    symbol: "circle",
+                    symbolSize: 8,
+                    itemStyle: {
+                      color: p.isExceeded ? danger : accent,
+                      borderColor: raised,
+                      borderWidth: 2,
+                    },
+                    label: lbl
+                      ? {
+                          show: lbl.show,
+                          position: lbl.position,
+                          align: lbl.align,
+                          offset: lbl.offset,
+                          formatter: lbl.text,
+                          color: text,
+                          fontSize: 12,
+                          fontWeight: 500,
+                          fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
+                        }
+                      : { show: false },
+                  };
+                }),
+                smooth: values.filter((v) => v !== null && v !== undefined).length >= 3 ? 0.35 : false,
+                smoothMonotone: "x",
+                connectNulls: false,
+                showSymbol: true,
+                symbol: "circle",
+                symbolSize: 8,
+                lineStyle: { color: accent, width: 3 },
+                itemStyle: { color: accent },
+                ...(values.filter((v) => v !== null && v !== undefined).length >= 2
+                  ? {
+                      areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                          {
+                            offset: 0,
+                            color: withColorAlpha(accent, variant === "glass" ? 0.34 : 0.18),
+                          },
+                          { offset: 1, color: withColorAlpha(accent, 0) },
+                        ]),
+                      },
+                    }
+                  : {}),
+                markLine: markLineOption,
+              },
+            ];
+
+      return {
+        backgroundColor: "transparent",
+        animation: shouldAnimate,
+        animationDuration: shouldAnimate ? 280 : 0,
+        grid:
+          type === "area"
+            ? {
+                left: areaGrid.left,
+                right: areaGrid.right,
+                top: areaGrid.top,
+                bottom: areaGrid.bottom,
+              }
+            : {
+                left: 44,
+                right: 16,
+                top: 26,
+                bottom: 28,
+              },
+        tooltip: {
+          trigger: "axis",
+          axisPointer: { type: type === "bar" ? "shadow" : "line" },
+          backgroundColor: elevatedBg,
+          borderColor: elevatedBorder,
+          borderWidth: 1,
+          borderRadius: 12,
+          textStyle: {
+            color: text,
+            fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
+            fontSize: 12,
+          },
+          formatter: (params: unknown) => {
+            const arr = Array.isArray(params) ? params : [params];
+            const first = arr[0] as { dataIndex?: number; name?: string } | undefined;
+            const idx = first?.dataIndex ?? -1;
+            const point = idx >= 0 ? seriesRef.current[idx] : undefined;
+            if (!point) return "";
+            const valStr =
+              point.value === null || point.value === undefined
+                ? "—"
+                : `${new Intl.NumberFormat("ru-RU").format(point.value)}${unit ? ` ${unit}` : ""}`;
+            const titleText = point.fullLabel ?? point.label;
+            const statusHtml = point.statusLabel
+              ? `<div style="color:${muted};margin-top:2px">${point.statusLabel}</div>`
+              : "";
+            const limitHtml =
+              point.limitValue !== undefined
+                ? `<div style="color:${muted};font-variant-numeric:tabular-nums">Лимит: ${new Intl.NumberFormat("ru-RU").format(point.limitValue)}${unit ? ` ${unit}` : ""}</div>`
+                : "";
+            const exceededHtml = point.isExceeded
+              ? `<div style="color:${danger};font-weight:500;margin-top:2px">Лимит превышен</div>`
+              : "";
+            return `<div style="font-weight:600">${titleText}</div><div style="font-variant-numeric:tabular-nums;margin-top:2px">${valStr}</div>${limitHtml}${statusHtml}${exceededHtml}`;
+          },
+        },
+        xAxis: {
+          type: "category",
+          data: labels,
+          boundaryGap: type === "bar",
+          axisLine: { show: false },
+          axisTick: { show: false },
+          axisLabel: {
+            color: muted,
+            fontSize: 11,
+            fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
+          },
+        },
+        yAxis: {
+          type: "value",
+          min: computedYMin,
+          max: computedYMax,
+          interval: yInterval,
+          axisLine: { show: false },
+          axisTick: { show: false },
+          splitLine: {
+            lineStyle: {
+              color: divider,
+              type: "dashed",
+              width: 1,
+            },
+          },
+          axisLabel: {
+            color: muted,
+            fontSize: 11,
+            margin: type === "area" ? areaGrid.yAxisMargin : 8,
+            fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
+            formatter: (val: number) => new Intl.NumberFormat("ru-RU").format(val),
+          },
+        },
+        series: seriesList,
+      };
+    },
+    deps: [series, unit, yMin, yMax, yInterval, type, variant, targetLine, resolvedTheme, accentColor, animations, loading, error],
+  });
 
   const numericValues = series.filter((p) => p.value !== null);
   const latestPoint = numericValues[numericValues.length - 1];
@@ -705,7 +702,7 @@ export function ChartFrame({
 
       {summaryStats}
 
-      {loading ? (
+      {loading && series.length === 0 ? (
         <div style={{ minHeight: `${resolvedHeight}px` }} className="orb:flex orb:items-center orb:justify-center">
           <PageLoader label="Загрузка графика..." />
         </div>

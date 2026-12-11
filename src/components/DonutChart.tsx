@@ -1,6 +1,6 @@
-import * as echarts from "echarts";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { cn } from "../lib/cn";
+import { useEChartsInstance } from "../lib/useEChartsInstance";
 import { useOptionalTheme } from "../theme/ThemeProvider";
 
 export interface DonutSegment {
@@ -30,73 +30,80 @@ export function DonutChart({
   const hostRef = useRef<HTMLDivElement>(null);
   const themeCtx = useOptionalTheme();
   const resolvedTheme = themeCtx?.resolvedTheme ?? "light";
+  const animations = themeCtx?.animations ?? true;
 
-  useEffect(() => {
-    const el = hostRef.current;
-    if (!el) return;
-    const chart = echarts.init(el, undefined, { renderer: "svg" });
+  useEChartsInstance({
+    containerRef: hostRef,
+    active: true,
+    fallbackHeight: height,
+    animationsEnabled: animations,
+    getSignature: (w, h) =>
+      JSON.stringify({
+        width: w,
+        height: h,
+        resolvedTheme,
+        centerValue: centerValue ?? null,
+        centerLabel: centerLabel ?? null,
+        segments: segments.map((s) => [s.id, s.label, s.value, s.color ?? null]),
+      }),
+    buildOption: ({ shouldAnimate }) => {
+      const styles = getComputedStyle(document.documentElement);
+      const textColor = styles.getPropertyValue("--text").trim() || "#101318";
+      const mutedColor = styles.getPropertyValue("--muted").trim() || "#626c80";
 
-    const styles = getComputedStyle(document.documentElement);
-    const textColor = styles.getPropertyValue("--text").trim() || "#101318";
-    const mutedColor = styles.getPropertyValue("--muted").trim() || "#626c80";
-
-    chart.setOption({
-      tooltip: { trigger: "item", confine: true },
-      series: [
-        {
-          type: "pie",
-          radius: ["60%", "82%"],
-          avoidLabelOverlap: true,
-          label: { show: false },
-          itemStyle: { borderRadius: 6, borderWidth: 2, borderColor: "transparent" },
-          data: segments.map((seg, idx) => ({
-            name: seg.label,
-            value: seg.value,
-            itemStyle: { color: seg.color ?? DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length] },
-          })),
-        },
-      ],
-      graphic: centerValue
-        ? [
-            {
-              type: "text",
-              left: "center",
-              top: centerLabel ? "41%" : "45%",
-              style: {
-                text: centerValue,
-                fill: textColor,
-                fontSize: 20,
-                fontWeight: 700,
-                textAlign: "center",
+      return {
+        animation: shouldAnimate,
+        animationDuration: shouldAnimate ? 280 : 0,
+        tooltip: { trigger: "item", confine: true },
+        series: [
+          {
+            type: "pie",
+            radius: ["60%", "82%"],
+            avoidLabelOverlap: true,
+            label: { show: false },
+            itemStyle: { borderRadius: 6, borderWidth: 2, borderColor: "transparent" },
+            data: segments.map((seg, idx) => ({
+              name: seg.label,
+              value: seg.value,
+              itemStyle: { color: seg.color ?? DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length] },
+            })),
+          },
+        ],
+        graphic: centerValue
+          ? [
+              {
+                type: "text",
+                left: "center",
+                top: centerLabel ? "41%" : "45%",
+                style: {
+                  text: centerValue,
+                  fill: textColor,
+                  fontSize: 20,
+                  fontWeight: 700,
+                  textAlign: "center",
+                },
               },
-            },
-            ...(centerLabel
-              ? [
-                  {
-                    type: "text",
-                    left: "center",
-                    top: "56%",
-                    style: {
-                      text: centerLabel,
-                      fill: mutedColor,
-                      fontSize: 11,
-                      textAlign: "center",
+              ...(centerLabel
+                ? [
+                    {
+                      type: "text",
+                      left: "center",
+                      top: "56%",
+                      style: {
+                        text: centerLabel,
+                        fill: mutedColor,
+                        fontSize: 11,
+                        textAlign: "center",
+                      },
                     },
-                  },
-                ]
-              : []),
-          ]
-        : [],
-    });
-
-    const observer = new ResizeObserver(() => chart.resize());
-    observer.observe(el);
-
-    return () => {
-      observer.disconnect();
-      chart.dispose();
-    };
-  }, [segments, centerValue, centerLabel, resolvedTheme]);
+                  ]
+                : []),
+            ]
+          : [],
+      };
+    },
+    deps: [segments, centerValue, centerLabel, resolvedTheme, animations, height],
+  });
 
   return (
     <div className={cn("orb:flex orb:flex-col orb:sm:flex-row orb:items-center orb:gap-4", className)}>
