@@ -1,6 +1,6 @@
 {
   "name": "@lybkov/orbitui",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "OrbitUI — standalone React + TypeScript design system and component library",
   "type": "module",
   "license": "MIT",

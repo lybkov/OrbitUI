@@ -695,12 +695,12 @@ export function BentoQuickActions({ children, columns = 2, className }: BentoQui
 
   const colsClass =
     columns === 4
-      ? "grid-cols-2 sm:grid-cols-4"
+      ? "orb:grid-cols-2 orb:sm:grid-cols-4"
       : columns === 3
         ? containerWidth > 0 && containerWidth < 240
-          ? "grid-cols-1"
-          : "grid-cols-3"
-        : "grid-cols-2";
+          ? "orb:grid-cols-1"
+          : "orb:grid-cols-3"
+        : "orb:grid-cols-2";
 
   return (
     <div

@@ -202,7 +202,7 @@ function renderInlineAction(action: ToolbarAction, compact = false) {
       aria-label={iconOnly ? action.label : undefined}
       title={iconOnly ? action.label : undefined}
       onClick={action.onClick}
-      className={iconOnly ? "min-w-[44px] min-h-[44px] md:min-w-[var(--button-h)] md:min-h-[var(--button-h)] px-2.5 shrink-0" : undefined}
+      className={iconOnly ? "orb:min-w-[44px] orb:min-h-[44px] orb:md:min-w-[var(--button-h)] orb:md:min-h-[var(--button-h)] orb:px-2.5 orb:shrink-0" : undefined}
     >
       {action.icon}
       {!iconOnly && <span>{action.label}</span>}

@@ -36,10 +36,10 @@ export function MetricCard({
 }: MetricCardProps) {
   const trendColor =
     trend === "up"
-      ? "text-[var(--success)]"
+      ? "orb:text-[var(--success)]"
       : trend === "down"
-        ? "text-[var(--danger)]"
-        : "text-[var(--muted)]";
+        ? "orb:text-[var(--danger)]"
+        : "orb:text-[var(--muted)]";
 
   const card = (
     <Card

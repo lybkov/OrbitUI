@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.3] - 2026-12-11 (M1.1)
+
+### Fixed
+- **`DropdownMenuContent`**: добавлено ограничение высоты `orb:max-h-[var(--radix-dropdown-menu-content-available-height)] orb:overflow-y-auto`, чтобы длинные меню не выходили за пределы низких вьюпортов.
+- **`BentoQuickActions`, `PageToolbar`, `MetricCard`, `ServiceStatus`**: дооформлен префикс `orb:` для оставшихся динамических и карточных CSS-классов.
+
 ## [0.2.2] - 2026-12-11 (M1.1)
 
 ### Fixed

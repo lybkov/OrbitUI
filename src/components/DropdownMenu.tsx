@@ -26,7 +26,7 @@ export function DropdownMenuContent({
         sideOffset={8}
         collisionPadding={12}
         className={cn(
-          "orb-popover orb:z-[var(--z-menu)] orb:min-w-[200px] orb:max-w-[320px] orb:rounded-[14px] orb:p-[6px] orb:outline-none",
+          "orb-popover orb:z-[var(--z-menu)] orb:min-w-[200px] orb:max-w-[320px] orb:max-h-[var(--radix-dropdown-menu-content-available-height)] orb:overflow-y-auto orb:rounded-[14px] orb:p-[6px] orb:outline-none",
           className,
         )}
       >
