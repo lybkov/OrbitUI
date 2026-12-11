@@ -123,6 +123,10 @@ export function AuthScreen({
               disabled={isLoading || status === "offline"}
               onClick={onLogin}
               className="orb:w-full orb:min-h-[44px]"
+              style={{
+                backgroundColor: "var(--button-primary-bg)",
+                color: "var(--button-primary-text)",
+              }}
             >
               {isLoading ? (
                 <>
