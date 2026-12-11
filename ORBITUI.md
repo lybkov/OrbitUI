@@ -5,7 +5,7 @@
 ## 1. Установка и подключение
 
 ```bash
-npm install github:lybkov/OrbitUI#v0.7.0
+npm install github:lybkov/OrbitUI#v0.7.1
 ```
 
 Входная точка приложения:

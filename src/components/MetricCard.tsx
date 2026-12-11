@@ -1,6 +1,7 @@
 import { LucideIcon, TrendingDown, TrendingUp } from "lucide-react";
-import { isValidElement, ReactNode } from "react";
+import { isValidElement, MouseEvent, ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { useOptionalOrbitNavigate } from "../lib/navigation";
 import { BentoCell } from "./Bento";
 import { Button } from "./Button";
 import { Card } from "./Card";
@@ -40,6 +41,7 @@ export interface MetricCardProps {
   onRetry?: () => void;
   empty?: boolean;
   emptyText?: string;
+  href?: string;
   onClick?: () => void;
   className?: string;
 }
@@ -71,9 +73,30 @@ export function MetricCard({
   onRetry,
   empty = false,
   emptyText = "Нет данных",
+  href,
   onClick,
   className,
 }: MetricCardProps) {
+  const onNavigate = useOptionalOrbitNavigate();
+  const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!href || !onNavigate) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (href.startsWith("/") && !href.startsWith("//")) {
+      e.preventDefault();
+      onNavigate(href);
+    }
+  };
+  const titleNode = href ? (
+    <a
+      href={href}
+      onClick={handleLinkClick}
+      className="orb:hover:text-[var(--accent)] orb:transition-colors orb:no-underline orb:text-inherit"
+    >
+      {title}
+    </a>
+  ) : (
+    title
+  );
   const trendColor =
     trend === "up"
       ? "orb:text-[var(--success)]"
@@ -94,7 +117,7 @@ export function MetricCard({
         <div className="orb:flex orb:items-center orb:gap-3 orb:min-w-0">
           {renderMetricIcon(icon, tone)}
           <h2 className="orb:text-[16px] orb:leading-[22px] orb:font-semibold orb:text-[var(--heading)] orb:truncate orb:min-w-0">
-            {title}
+            {titleNode}
           </h2>
         </div>
 
@@ -186,7 +209,7 @@ export function MetricCard({
       <div className="orb:flex orb:items-start orb:justify-between orb:gap-3">
         <div className="orb:min-w-0">
           <p className="orb:text-[13px] orb:leading-[18px] orb:font-medium orb:text-[var(--secondary)] orb:truncate">
-            {title}
+            {titleNode}
           </p>
           <p className="orb:mt-1.5 orb:text-[28px] orb:leading-[34px] orb:font-bold orb:tracking-tight orb:text-[var(--heading)] tabular-nums">
             {value}

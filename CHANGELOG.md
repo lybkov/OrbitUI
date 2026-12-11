@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.7.1] - 2026-12-11 (M1.6)
+
+### Added
+- **MetricCard / MetricProgressCard (`href?`)**: поддержка опциональной ссылки `href` в заголовке карточки с навигацией через `useOptionalOrbitNavigate`.
+
 ## [0.7.0] - 2026-12-11 (M1.6)
 
 ### Added & Changed

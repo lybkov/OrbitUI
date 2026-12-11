@@ -601,6 +601,7 @@ describe("ErrorPage React & Standalone HTML", () => {
       <OrbitProvider>
         <MetricProgressCard
           title="Сервисы"
+          href="/services"
           value="4 / 15"
           subtitle="Доступно"
           progress={26.67}
@@ -609,6 +610,7 @@ describe("ErrorPage React & Standalone HTML", () => {
         />
       </OrbitProvider>,
     );
+    expect(screen.getByRole("link", { name: "Сервисы" })).toHaveAttribute("href", "/services");
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "27");
     expect(screen.getByText("Доступность")).toBeInTheDocument();
     expect(screen.getByText("27%")).toBeInTheDocument();
