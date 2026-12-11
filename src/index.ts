@@ -1,5 +1,15 @@
 import "./styles/globals.css";
 
+export {
+  ActionMenu,
+  type ActionMenuConfirm,
+  type ActionMenuControl,
+  type ActionMenuHeader,
+  type ActionMenuIcon,
+  type ActionMenuItem,
+  type ActionMenuProps,
+  type ActionMenuQuickAction,
+} from "./components/ActionMenu";
 export { OrbitProvider, type OrbitProviderProps } from "./components/OrbitProvider";
 export {
   AppShell,

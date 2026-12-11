@@ -1,13 +1,22 @@
 import {
   Activity,
+  ArrowDown,
+  ArrowUp,
   Bell,
   Calendar,
   Check,
   Clock,
+  Copy,
+  ExternalLink,
+  History,
   Layers,
   LayoutGrid,
+  ListMinus,
+  ListPlus,
   Loader,
+  MoreHorizontal,
   Palette,
+  Pencil,
   Plus,
   RefreshCw,
   Server,
@@ -15,11 +24,13 @@ import {
   ShieldCheck,
   Sliders,
   Sparkles,
+  Star,
   Trash2,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   AccentColorPicker,
+  ActionMenu,
   ActiveFilterChip,
   AdaptiveDialog,
   AgendaList,
@@ -258,6 +269,9 @@ function ShowcaseContent({
   const [multiVal, setMultiVal] = useState<string[]>(["react", "ts"]);
   const [timeVal, setTimeVal] = useState("14:30");
   const [filesVal, setFilesVal] = useState<File[]>([]);
+  const [actionFav, setActionFav] = useState(true);
+  const [actionInMenu, setActionInMenu] = useState(false);
+  const [actionChecking, setActionChecking] = useState(false);
   const [trackerMinutes, setTrackerMinutes] = useState(390);
   const [tableSelected, setTableSelected] = useState<string[]>(["1"]);
   const [kanbanCols, setKanbanCols] = useState<KanbanColumn[]>([
@@ -1037,6 +1051,157 @@ function ShowcaseContent({
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+              </div>
+            </Card>
+
+            <Card className="orb:space-y-4">
+              <CardHeader
+                title="ActionMenu (Compact Actions)"
+              />
+              <p className="orb:text-[13px] orb:text-[var(--secondary)]">
+                Desktop/Tablet Elevated Glass 280px, Mobile BottomSheet, тема и акцент применяются автоматически.
+              </p>
+              <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-3">
+                <ActionMenu
+                  trigger={
+                    <Button variant="primary">
+                      <MoreHorizontal className="orb:w-4 orb:h-4" />
+                      Полная композиция
+                    </Button>
+                  }
+                  header={{
+                    icon: Server,
+                    title: "Proxmox VE",
+                    subtitle: "Контейнер 104",
+                  }}
+                  quickActions={[
+                    {
+                      id: "open",
+                      label: "Открыть",
+                      icon: ExternalLink,
+                      href: "https://example.com",
+                      target: "_blank",
+                      rel: "noopener noreferrer",
+                      active: true,
+                    },
+                    {
+                      id: "copy",
+                      label: "Адрес",
+                      icon: Copy,
+                      onSelect: () => pushToast({ title: "Адрес скопирован" }),
+                    },
+                    {
+                      id: "check",
+                      label: "Проверить",
+                      icon: RefreshCw,
+                      loading: actionChecking,
+                      onSelect: () => {
+                        setActionChecking(true);
+                        window.setTimeout(() => setActionChecking(false), 1200);
+                      },
+                    },
+                  ]}
+                  actions={[
+                    {
+                      id: "history",
+                      label: "История проверок",
+                      icon: History,
+                      onSelect: () => pushToast({ title: "Открыта история проверок" }),
+                    },
+                    {
+                      id: "edit",
+                      label: "Редактировать сервис",
+                      icon: Pencil,
+                      onSelect: () => pushToast({ title: "Редактирование сервиса" }),
+                    },
+                    {
+                      id: "disabled-item",
+                      label: "Недоступное действие",
+                      icon: ShieldCheck,
+                      disabled: true,
+                    },
+                  ]}
+                  controls={[
+                    {
+                      id: "favorite",
+                      tooltip: actionFav ? "Убрать из избранного" : "В избранное",
+                      icon: Star,
+                      active: actionFav,
+                      onSelect: () => setActionFav((prev) => !prev),
+                    },
+                    {
+                      id: "in-menu",
+                      tooltip: actionInMenu ? "Убрать из меню" : "Добавить в меню",
+                      icon: actionInMenu ? ListMinus : ListPlus,
+                      active: actionInMenu,
+                      onSelect: () => setActionInMenu((prev) => !prev),
+                    },
+                    {
+                      id: "up",
+                      tooltip: "Переместить выше",
+                      icon: ArrowUp,
+                      onSelect: () => pushToast({ title: "Перемещено выше" }),
+                    },
+                    {
+                      id: "down",
+                      tooltip: "Переместить ниже",
+                      icon: ArrowDown,
+                      disabled: true,
+                    },
+                  ]}
+                  dangerActions={[
+                    {
+                      id: "delete",
+                      label: "Удалить сервис",
+                      icon: Trash2,
+                      confirm: {
+                        title: "Удалить сервис?",
+                        description: "Сервис «Proxmox VE» будет удалён без возможности восстановления.",
+                        confirmLabel: "Удалить",
+                        cancelLabel: "Отмена",
+                      },
+                      onSelect: () => pushToast({ title: "Сервис удалён", tone: "danger" }),
+                    },
+                  ]}
+                />
+
+                <ActionMenu
+                  trigger={<Button variant="secondary">Без заголовка</Button>}
+                  quickActions={[
+                    { id: "open", label: "Открыть", icon: ExternalLink, onSelect: () => {} },
+                    { id: "copy", label: "Копировать", icon: Copy, onSelect: () => {} },
+                  ]}
+                  actions={[
+                    { id: "edit", label: "Настроить", icon: Settings, onSelect: () => {} },
+                  ]}
+                />
+
+                <ActionMenu
+                  trigger={<Button variant="secondary">Без быстрых действий</Button>}
+                  header={{ icon: Layers, title: "Сервис аналитики", subtitle: "Без быстрого блока" }}
+                  actions={[
+                    { id: "history", label: "История", icon: History, onSelect: () => {} },
+                    { id: "edit", label: "Редактировать", icon: Pencil, onSelect: () => {} },
+                  ]}
+                  dangerActions={[
+                    { id: "delete", label: "Удалить", icon: Trash2, onSelect: () => {} },
+                  ]}
+                />
+
+                <ActionMenu
+                  trigger={<Button variant="outline">Состояния и загрузка</Button>}
+                  header={{ icon: RefreshCw, title: "Синхронизация" }}
+                  quickActions={[
+                    { id: "sync", label: "Синхронизация", icon: RefreshCw, loading: true },
+                    { id: "active", label: "Активно", icon: Check, active: true, onSelect: () => {} },
+                    { id: "disabled", label: "Отключено", icon: Copy, disabled: true },
+                  ]}
+                  controls={[
+                    { id: "c-load", tooltip: "Загрузка", icon: RefreshCw, loading: true },
+                    { id: "c-act", tooltip: "Активно", icon: Star, active: true, onSelect: () => {} },
+                    { id: "c-dis", tooltip: "Отключено", icon: ArrowDown, disabled: true },
+                  ]}
+                />
               </div>
             </Card>
 

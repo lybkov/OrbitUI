@@ -161,7 +161,7 @@ OrbitUI разделяет три поверхностных слоя:
 - **Токены**: `--elevated-bg`, `--elevated-fallback`, `--elevated-border`, `--elevated-shadow`, `--elevated-blur: 24px`, `--elevated-saturation: 140%`, `--tooltip-shadow`.
 - **Светлая тема**: фон `rgba(250, 251, 253, 0.96)`, fallback `#fafbfd`, граница `1px solid rgba(15, 23, 42, 0.10)`, двойная тень `0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08)`.
 - **Тёмная тема (`[data-theme="dark"]` / системная тёмная)** : фон `rgba(35, 42, 54, 0.96)`, fallback `#232a36`, граница `1px solid rgba(255, 255, 255, 0.14)`, двойная тень `0 12px 32px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.24)`.
-- **Область применения**: `ServiceSwitcher`, `DropdownMenu`, `ContextMenu`, `Popover`, `Select`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimePicker`, `ProfileMenu` и аналогичные немодальные всплывающие панели; `Tooltip` использует компактный вариант `.orb-tooltip` с ослабленной тенью `--tooltip-shadow`.
+- **Область применения**: `ServiceSwitcher`, `ActionMenu`, `DropdownMenu`, `ContextMenu`, `Popover`, `Select`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimePicker`, `ProfileMenu` и аналогичные немодальные всплывающие панели; `Tooltip` использует компактный вариант `.orb-tooltip` с ослабленной тенью `--tooltip-shadow`.
 - **Fallback и доступность**: при отсутствии поддержки `backdrop-filter`, при `[data-glass="off"]` или `@media (prefers-reduced-transparency: reduce)` используется непрозрачный фон `--elevated-fallback` с сохранением границ и теней; полностью совместим с `OverlayLayerContext`.
 - **Запрет**: не использовать акцентный цвет для фона Elevated Glass и не создавать отдельные реализации материала в компонентах или приложениях.
 
@@ -190,3 +190,67 @@ OrbitUI разделяет три поверхностных слоя:
 
 - **Артефакт и контракт**: OrbitUI генерирует единый шаблон `@lybkov/orbitui/error-page-template.html` (`renderErrorPageTemplate()`) с полной HTML-разметкой, CSS-токенами (`data-tone`), условными секциями `<!--IF:...-->` (`RETRY_AFTER`, `ACTIONS`, `PRIMARY`, `SECONDARY`, `REQUEST_ID`) и поддержкой светлой/тёмной тем без React, Node.js на запрос и внешних CDN.
 - **Интеграция и валидация**: подключаемое приложение обязано копировать `error-page-template.html` при сборке (завершая сборку ошибкой при отсутствии артефакта) и передавать в шаблон только структурированные экранированные параметры и проверенные URL (`/` или `http(s)://`). Дублирование HTML-разметки и CSS страницы ошибок в приложениях запрещено.
+
+## 9. ActionMenu (Compact Actions)
+
+### Визуальная спецификация Compact Actions
+- **Ширина панели (Desktop/Tablet)**: `280 px` (`max-w-[calc(100vw-24px)]`).
+- **Скругление панели**: `20 px`; **скругление кнопок**: `12 px`.
+- **Внутренние отступы**: `12 px`; **расстояние между группами**: `8 px`.
+- **Иконки**: быстрые действия `20 px`, текстовые пункты и кнопки управления `16 px`.
+- **Кнопки управления**: `40 × 40 px`.
+- **Типографика**: основной текст `14 px` (`20 px` line-height), подписи быстрых действий `12 px` (`16 px` line-height).
+- **Палитра**: исключительно существующие токены OrbitUI (`--text`, `--muted`, `--secondary`, `--input`, `--divider`, `--accent-soft`, `--accent-ink`, `--danger`, `--icon-danger-bg`).
+
+### Публичный API `ActionMenu`
+- `trigger: ReactNode` — кнопка или элемент открытия меню.
+- `open?: boolean`, `onOpenChange?: (open: boolean) => void` — опциональное управляемое состояние.
+- `header?: { icon?: ActionMenuIcon; title: string; subtitle?: string }` — заголовок объекта.
+- `quickActions?: ActionMenuQuickAction[]` — горизонтальная группа равноширинных кнопок (`id`, `label`, `icon`, `onSelect`, `href`, `target`, `rel`, `active`, `disabled`, `loading`, `closeOnSelect`).
+- `actions?: ActionMenuItem[]` — список основных текстовых пунктов с иконками (плюс `confirm?: ActionMenuConfirm`).
+- `controls?: ActionMenuControl[]` — панель компактных кнопок `40 × 40 px` с `tooltip`, `active`, `disabled`, `loading`, `closeOnSelect`.
+- `dangerActions?: ActionMenuItem[]` — опасные действия в семантическом цвете `--danger` с поддержкой `ConfirmDialog` через `confirm`.
+- `align?: "start" | "center" | "end"`, `side?: "top" | "right" | "bottom" | "left"`, `ariaLabel?: string`, `className?: string`.
+
+### Правила композиции
+- Все 5 групп необязательны; пустые массивы и отсутствующие группы не рендерятся.
+- Разделители (`Divider`) отображаются исключительно между фактически присутствующими непустыми группами; лишние или висячие разделители запрещены.
+- Запрещено помещать в `ActionMenu` предметную логику приложения и сетевые запросы.
+- `DropdownMenu` сохраняется без изменений для простых списков пунктов.
+
+### Адаптивное поведение
+- **Desktop и Tablet (`>= 768 px`)**: всплывающая панель на базе `PopoverPrimitive` с автоматическим позиционированием (`collisionPadding={12}`), прокруткой через `ScrollArea` и закрытием по `Escape` или клику вне панели.
+- **Mobile (`< 768 px`)**: аналогичная композиция групп внутри `BottomSheet` с заголовком `header?.title`.
+- Корректное управление слоями и вложенными модалками через `OverlayLayerContext` (`zIndex`, `portalContainer`, `registerChildLayer`) без скачков интерфейса при открытии и закрытии.
+
+### Управление состояниями
+- `active` выделяет элемент акцентными токенами `--accent-soft` / `--accent-ink` с `aria-pressed`.
+- `disabled` и `loading` блокируют повторный запуск действия (`disabled`, `aria-disabled`, `aria-busy`); при `loading` отображается `InlineLoader`.
+- Поддерживается навигация с клавиатуры (`Tab`, `ArrowUp`, `ArrowDown`, `Home`, `End`, `Enter`, `Space`, `Escape`).
+
+### Правила применения Elevated Glass
+- Всплывающая панель Desktop/Tablet использует класс `.orb-popover` (`--elevated-bg`, `--elevated-border`, `--elevated-shadow`, `--elevated-blur`, `--elevated-saturation`) с переопределением скругления `20 px` и автоматическим fallback при `[data-glass="off"]` / `prefers-reduced-transparency: reduce`.
+
+### Пример интеграции
+```tsx
+<ActionMenu
+  trigger={<IconButton aria-label="Действия"><MoreHorizontal className="w-4 h-4" /></IconButton>}
+  header={{ icon: Server, title: "Proxmox VE", subtitle: "Контейнер 104" }}
+  quickActions={[
+    { id: "open", label: "Открыть", icon: ExternalLink, href: "https://example.com", target: "_blank", rel: "noopener noreferrer" },
+    { id: "copy", label: "Адрес", icon: Copy, onSelect: handleCopy },
+    { id: "check", label: "Проверить", icon: RefreshCw, loading: isChecking, onSelect: handleCheck },
+  ]}
+  actions={[
+    { id: "history", label: "История проверок", icon: History, onSelect: openHistory },
+    { id: "edit", label: "Редактировать", icon: Pencil, onSelect: openEdit },
+  ]}
+  controls={[
+    { id: "fav", tooltip: "В избранное", icon: Star, active: isFav, onSelect: toggleFav },
+    { id: "up", tooltip: "Переместить выше", icon: ArrowUp, disabled: isFirst, onSelect: moveUp },
+  ]}
+  dangerActions={[
+    { id: "delete", label: "Удалить", icon: Trash2, confirm: { title: "Удалить?", description: "Действие необратимо." }, onSelect: handleDelete },
+  ]}
+/>
+```
