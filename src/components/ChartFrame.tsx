@@ -150,14 +150,21 @@ export function computeAreaPointLabels(
   const labelH = 16;
   const minGap = 8;
 
-  let targetBox: LabelBox | null = null;
+  let targetLineBox: LabelBox | null = null;
+  let targetLabelBox: LabelBox | null = null;
   if (options.targetLine && options.targetLine.value >= options.yMin && options.targetLine.value <= options.yMax) {
     const targetText =
       options.targetLine.label ??
       `Лимит: ${options.targetLine.value}${options.unit ? ` ${options.unit}` : ""}`;
     const targetW = Math.max(40, Math.ceil(targetText.length * 6.8 + 8));
     const targetY = grid.top + (1 - (options.targetLine.value - options.yMin) / ySpan) * grid.plotHeight;
-    targetBox = {
+    targetLineBox = {
+      x1: grid.plotLeft,
+      x2: grid.plotRight,
+      y1: targetY - 1,
+      y2: targetY + 1,
+    };
+    targetLabelBox = {
       x1: grid.plotRight - targetW - 4,
       x2: grid.plotRight,
       y1: targetY - 18,
@@ -188,40 +195,60 @@ export function computeAreaPointLabels(
         : grid.plotLeft + (idx / (series.length - 1)) * grid.plotWidth;
     const yCenter = grid.top + (1 - (val - options.yMin) / ySpan) * grid.plotHeight;
 
-    let align: "left" | "center" | "right" = "center";
+    let defaultAlign: "left" | "center" | "right" = "center";
     if (validIndices.length > 1) {
-      if (idx === firstValid) align = "left";
-      else if (idx === lastValid) align = "right";
+      if (idx === firstValid) defaultAlign = "left";
+      else if (idx === lastValid) defaultAlign = "right";
     }
 
-    const x1 = align === "left" ? xCenter : align === "right" ? xCenter - labelW : xCenter - labelW / 2;
-    const x2 = x1 + labelW;
+    const alignCandidates: Array<"left" | "center" | "right"> =
+      idx === firstValid && validIndices.length > 1
+        ? ["left", "center"]
+        : idx === lastValid && validIndices.length > 1
+          ? ["right", "center"]
+          : ["center", "left", "right"];
 
-    if (x1 < grid.plotLeft - 2 || x2 > grid.plotRight + 2) {
-      continue;
-    }
-
-    const candidates: Array<{ position: "top" | "bottom"; offset: [number, number]; y1: number; y2: number }> = [
+    const yCandidates: Array<{ position: "top" | "bottom"; offset: [number, number]; y1: number; y2: number }> = [
       { position: "top", offset: [0, -6], y1: yCenter - 6 - labelH, y2: yCenter - 6 },
+      { position: "top", offset: [0, -12], y1: yCenter - 12 - labelH, y2: yCenter - 12 },
       { position: "bottom", offset: [0, 8], y1: yCenter + 8, y2: yCenter + 8 + labelH },
+      { position: "bottom", offset: [0, 14], y1: yCenter + 14, y2: yCenter + 14 + labelH },
     ];
 
-    for (const cand of candidates) {
-      if (cand.y1 < 8) continue;
-      if (cand.y2 > grid.top + grid.plotHeight - minGap) continue;
-      const box: LabelBox = { x1, x2, y1: cand.y1, y2: cand.y2 };
-      if (targetBox && boxesOverlap(box, targetBox, 4, 4)) continue;
-      if (acceptedBoxes.some((existing) => boxesOverlap(box, existing, minGap, 4))) continue;
+    const tryPlace = (align: "left" | "center" | "right"): boolean => {
+      const x1 = align === "left" ? xCenter : align === "right" ? xCenter - labelW : xCenter - labelW / 2;
+      const x2 = x1 + labelW;
+      if (x1 < grid.plotLeft - 2 || x2 > grid.plotRight + 2) {
+        return false;
+      }
 
-      acceptedBoxes.push(box);
-      result[idx] = {
-        show: true,
-        align,
-        position: cand.position,
-        offset: cand.offset,
-        text,
-      };
-      break;
+      for (const cand of yCandidates) {
+        if (cand.y1 < 6) continue;
+        if (cand.y2 > grid.top + grid.plotHeight - minGap) continue;
+        const box: LabelBox = { x1, x2, y1: cand.y1, y2: cand.y2 };
+        if (targetLineBox && boxesOverlap(box, targetLineBox, 0, minGap)) continue;
+        if (targetLabelBox && boxesOverlap(box, targetLabelBox, minGap, minGap)) continue;
+        if (acceptedBoxes.some((existing) => boxesOverlap(box, existing, minGap, minGap))) continue;
+
+        acceptedBoxes.push(box);
+        result[idx] = {
+          show: true,
+          align,
+          position: cand.position,
+          offset: cand.offset,
+          text,
+        };
+        return true;
+      }
+      return false;
+    };
+
+    if (!tryPlace(defaultAlign)) {
+      for (const altAlign of alignCandidates) {
+        if (altAlign !== defaultAlign && tryPlace(altAlign)) {
+          break;
+        }
+      }
     }
   }
 
@@ -309,11 +336,50 @@ export function ChartFrame({
   const accentColor = themeCtx?.accentColor ?? null;
   const animations = themeCtx?.animations ?? true;
   const isChartActive = !error && series.length > 0;
+  const hasVaryingLimits =
+    type === "bar" &&
+    series.some((p) => p.limitValue !== undefined) &&
+    new Set(series.map((p) => p.limitValue).filter((v) => v !== undefined)).size > 1;
+  const seriesShapeKey = `${type}:${hasVaryingLimits ? 1 : 0}`;
+  const prevSeriesShapeRef = useRef<string | null>(null);
+
+  const computeLayoutForSize = (chartWidth: number, chartHeight: number) => {
+    const values = series.map((p) => p.value);
+    const maxSeriesVal = Math.max(
+      0,
+      ...values.filter((v): v is number => v !== null && v !== undefined),
+      ...series.map((p) => p.limitValue ?? 0),
+      targetLine?.value ?? 0,
+    );
+    const computedYMax = yMax ?? computeAreaScaleMax(maxSeriesVal);
+    const computedYMin = yMin ?? 0;
+    const areaGrid =
+      type === "area"
+        ? computeAreaGridLayout({
+            chartWidth,
+            chartHeight,
+            yMax: computedYMax,
+          })
+        : null;
+    const pointLabels =
+      type === "area"
+        ? computeAreaPointLabels(series, {
+            chartWidth,
+            chartHeight,
+            yMin: computedYMin,
+            yMax: computedYMax,
+            variant,
+            targetLine,
+            unit,
+          })
+        : null;
+    return { computedYMin, computedYMax, areaGrid, pointLabels };
+  };
 
   useEChartsInstance({
     containerRef,
     active: isChartActive,
-    fallbackHeight: resolvedHeight,
+    renderer: type === "area" ? "canvas" : "svg",
     animationsEnabled: animations,
     onInit: (chart) => {
       chart.on("click", (params: { dataIndex?: number }) => {
@@ -324,25 +390,37 @@ export function ChartFrame({
         }
       });
     },
-    getSignature: (width, heightPx) =>
-      JSON.stringify({
+    getReplaceMerge: () => {
+      const prev = prevSeriesShapeRef.current;
+      prevSeriesShapeRef.current = seriesShapeKey;
+      if (prev !== null && prev !== seriesShapeKey) {
+        return ["series"];
+      }
+      return undefined;
+    },
+    getSignature: (width, heightPx) => {
+      const { areaGrid, pointLabels } = computeLayoutForSize(width, heightPx);
+      return JSON.stringify({
         type,
         variant,
         unit,
+        height: resolvedHeight,
         yMin: yMin ?? null,
         yMax: yMax ?? null,
         yInterval: yInterval ?? null,
         resolvedTheme,
         accentColor,
-        width,
-        height: heightPx,
+        animations,
         targetLine: targetLine ? { value: targetLine.value, label: targetLine.label ?? null } : null,
+        areaGrid,
+        pointLabels,
         series: series.map((p) => [
           p.isoDate ?? "",
           p.label,
           p.fullLabel ?? "",
           p.value,
           p.limitValue ?? null,
+          p.status ?? "",
           Boolean(p.isExceeded),
           Boolean(p.isZero),
           Boolean(p.isOff),
@@ -350,7 +428,8 @@ export function ChartFrame({
           Boolean(p.isFuture),
           p.statusLabel ?? "",
         ]),
-      }),
+      });
+    },
     buildOption: ({ width: chartWidth, height: chartHeight, shouldAnimate }) => {
       const style = getComputedStyle(document.documentElement);
       const accent = style.getPropertyValue("--accent").trim() || "#1677ff";
@@ -367,11 +446,6 @@ export function ChartFrame({
 
       const labels = series.map((p) => p.label);
       const values = series.map((p) => p.value);
-
-      const hasVaryingLimits =
-        type === "bar" &&
-        series.some((p) => p.limitValue !== undefined) &&
-        new Set(series.map((p) => p.limitValue).filter((v) => v !== undefined)).size > 1;
 
       const markLineOption =
         !hasVaryingLimits && targetLine && targetLine.value >= 0
@@ -393,7 +467,7 @@ export function ChartFrame({
               },
               data: [{ yAxis: targetLine.value }],
             }
-          : undefined;
+          : { data: [] };
 
       const barData = series.map((p) => {
         if (p.value === null || p.value === undefined) {
@@ -475,43 +549,24 @@ export function ChartFrame({
             })
           : [];
 
-      const maxSeriesVal = Math.max(
-        0,
-        ...values.filter((v): v is number => v !== null && v !== undefined),
-        ...series.map((p) => p.limitValue ?? 0),
-        targetLine?.value ?? 0,
-      );
-      const computedYMax = yMax ?? computeAreaScaleMax(maxSeriesVal);
-      const computedYMin = yMin ?? 0;
-
-      const areaGrid = computeAreaGridLayout({
+      const { computedYMin, computedYMax, areaGrid, pointLabels } = computeLayoutForSize(
         chartWidth,
         chartHeight,
-        yMax: computedYMax,
-      });
-      const pointLabels =
-        type === "area"
-          ? computeAreaPointLabels(series, {
-              chartWidth,
-              chartHeight,
-              yMin: computedYMin,
-              yMax: computedYMax,
-              variant,
-              targetLine,
-              unit,
-            })
-          : [];
+      );
+      const validValuesCount = values.filter((v) => v !== null && v !== undefined).length;
 
       const seriesList: echarts.SeriesOption[] =
         type === "bar"
           ? [
               {
+                id: "bar-main",
                 type: "bar",
                 data: barData,
                 barMaxWidth: 28,
                 markLine: markLineOption,
               },
               {
+                id: "bar-markers",
                 type: "scatter",
                 data: baselineMarkers,
                 silent: false,
@@ -520,6 +575,7 @@ export function ChartFrame({
               ...(hasVaryingLimits
                 ? [
                     {
+                      id: "bar-limit",
                       type: "line" as const,
                       name: "Лимит",
                       step: "middle" as const,
@@ -537,10 +593,12 @@ export function ChartFrame({
             ]
           : [
               {
+                id: "area-main",
                 type: "line",
+                clip: true,
                 data: series.map((p, idx) => {
                   if (p.value === null || p.value === undefined) return null;
-                  const lbl = pointLabels[idx];
+                  const lbl = pointLabels?.[idx];
                   return {
                     value: p.value,
                     symbol: "circle",
@@ -565,7 +623,7 @@ export function ChartFrame({
                       : { show: false },
                   };
                 }),
-                smooth: values.filter((v) => v !== null && v !== undefined).length >= 3 ? 0.35 : false,
+                smooth: validValuesCount >= 3 ? 0.35 : false,
                 smoothMonotone: "x",
                 connectNulls: false,
                 showSymbol: true,
@@ -573,9 +631,10 @@ export function ChartFrame({
                 symbolSize: 8,
                 lineStyle: { color: accent, width: 3 },
                 itemStyle: { color: accent },
-                ...(values.filter((v) => v !== null && v !== undefined).length >= 2
-                  ? {
-                      areaStyle: {
+                areaStyle:
+                  validValuesCount >= 2
+                    ? {
+                        opacity: 1,
                         color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
                           {
                             offset: 0,
@@ -583,9 +642,8 @@ export function ChartFrame({
                           },
                           { offset: 1, color: withColorAlpha(accent, 0) },
                         ]),
-                      },
-                    }
-                  : {}),
+                      }
+                    : { opacity: 0 },
                 markLine: markLineOption,
               },
             ];
@@ -595,7 +653,7 @@ export function ChartFrame({
         animation: shouldAnimate,
         animationDuration: shouldAnimate ? 280 : 0,
         grid:
-          type === "area"
+          type === "area" && areaGrid
             ? {
                 left: areaGrid.left,
                 right: areaGrid.right,
@@ -610,6 +668,7 @@ export function ChartFrame({
               },
         tooltip: {
           trigger: "axis",
+          confine: true,
           axisPointer: { type: type === "bar" ? "shadow" : "line" },
           backgroundColor: elevatedBg,
           borderColor: elevatedBorder,
@@ -645,6 +704,7 @@ export function ChartFrame({
           },
         },
         xAxis: {
+          id: "x-main",
           type: "category",
           data: labels,
           boundaryGap: type === "bar",
@@ -657,6 +717,7 @@ export function ChartFrame({
           },
         },
         yAxis: {
+          id: "y-main",
           type: "value",
           min: computedYMin,
           max: computedYMax,
@@ -673,7 +734,7 @@ export function ChartFrame({
           axisLabel: {
             color: muted,
             fontSize: 11,
-            margin: type === "area" ? areaGrid.yAxisMargin : 8,
+            margin: type === "area" && areaGrid ? areaGrid.yAxisMargin : 8,
             fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
             formatter: (val: number) => new Intl.NumberFormat("ru-RU").format(val),
           },
@@ -681,7 +742,7 @@ export function ChartFrame({
         series: seriesList,
       };
     },
-    deps: [series, unit, yMin, yMax, yInterval, type, variant, targetLine, resolvedTheme, accentColor, animations, loading, error],
+    deps: [series, unit, resolvedHeight, yMin, yMax, yInterval, type, variant, targetLine, resolvedTheme, accentColor, animations, loading, error],
   });
 
   const numericValues = series.filter((p) => p.value !== null);

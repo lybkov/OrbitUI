@@ -133,7 +133,7 @@ export function MetricCard({
         ) : (
           <div className="orb:space-y-1">
             <div className="orb:flex orb:items-baseline orb:gap-1.5 orb:flex-wrap">
-              <span className="orb:text-[36px] orb:leading-[1.1] orb:font-semibold orb:tracking-tight orb:text-[var(--heading)] tabular-nums">
+              <span className="orb:text-[28px] orb:sm:text-[36px] orb:leading-[1.1] orb:font-semibold orb:tracking-tight orb:text-[var(--heading)] tabular-nums orb:break-words">
                 {value}
               </span>
               {unit && (
@@ -171,7 +171,7 @@ export function MetricCard({
                 </Button>
               )
             ) : progress !== undefined ? (
-              <div className="orb:space-y-2">
+              <div className="orb:space-y-2 orb:min-w-0">
                 <ProgressBar
                   percent={progress}
                   tone={tone === "danger" ? "danger" : "accent"}

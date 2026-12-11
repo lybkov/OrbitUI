@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.4] - 2026-12-11 (M1.6.3)
+
+### Fixed
+- **Area Glass (`ChartFrame`, `AreaChart`)**: переведён на `CanvasRenderer` (`devicePixelRatio`, `tooltip.confine: true`) для устранения обрывов линии и артефактов градиента/clipPath в WebKit и мобильном Safari; `BarChart` и `DonutChart` сохранили `SVGRenderer`.
+- **Жизненный цикл графиков (`useEChartsInstance`, `ChartFrame`, `DonutChart`)**:
+  - Заменено `notMerge: true` на инкрементальное обновление `notMerge: false` со стабильными `id` серий/осей и точечным `replaceMerge` только при изменении состава серий/графики.
+  - Устранена инициализация по `fallbackHeight` при `clientHeight === 0`; добавлено ожидание положительных фактических размеров без уничтожения существующего экземпляра при временном скрытии.
+  - Унифицировано измерение контейнера (`clientWidth`/`clientHeight`), события `ResizeObserver` объединяются через `requestAnimationFrame` с отменой при размонтировании, без лишнего `setOption` и `resize` при неизменных размерах.
+  - Дополнены сигнатуры `ChartFrame` и `DonutChart` (`animations`, `accentColor`, `height`, `status`, раскладка подписей).
+- **Позиционирование подписей (`computeAreaPointLabels`)**: учёт всей горизонтальной линии лимита (`targetLine`), зазор `>= 8 px`, 4-шаговый каскад (смещение -> под точкой -> альтернативное выравнивание -> скрытие).
+- **Адаптивность `MetricProgressCard`**: адаптивный размер основного показателя (`28px` / `sm:36px`) и `min-w-0` для узких мобильных карточек.
+
 ## [0.7.3] - 2026-12-11 (M1.6.2)
 
 ### Fixed

@@ -1,12 +1,16 @@
 import * as echarts from "echarts";
 import { useCallback, useEffect, useRef } from "react";
 
+export type EChartsRendererType = "canvas" | "svg";
+
 interface UseEChartsInstanceOptions {
   containerRef: React.RefObject<HTMLDivElement | null>;
   active: boolean;
-  fallbackHeight: number;
+  renderer?: EChartsRendererType;
+  fallbackHeight?: number;
   animationsEnabled?: boolean;
   getSignature: (width: number, height: number) => string;
+  getReplaceMerge?: () => string[] | undefined;
   buildOption: (ctx: {
     width: number;
     height: number;
@@ -16,12 +20,20 @@ interface UseEChartsInstanceOptions {
   deps: readonly unknown[];
 }
 
+function measureContainer(el: HTMLElement): { width: number; height: number } {
+  return {
+    width: Math.round(el.clientWidth),
+    height: Math.round(el.clientHeight),
+  };
+}
+
 export function useEChartsInstance({
   containerRef,
   active,
-  fallbackHeight,
+  renderer = "svg",
   animationsEnabled = true,
   getSignature,
+  getReplaceMerge,
   buildOption,
   onInit,
   deps,
@@ -33,52 +45,51 @@ export function useEChartsInstance({
 
   const latestRef = useRef({
     active,
-    fallbackHeight,
+    renderer,
     animationsEnabled,
     getSignature,
+    getReplaceMerge,
     buildOption,
     onInit,
   });
   latestRef.current = {
     active,
-    fallbackHeight,
+    renderer,
     animationsEnabled,
     getSignature,
+    getReplaceMerge,
     buildOption,
     onInit,
   };
 
-  const syncChart = useCallback((forceResize: boolean) => {
+  const syncChart = useCallback(() => {
     const el = containerRef.current;
     const {
       active: isActive,
-      fallbackHeight: fbH,
+      renderer: rendererMode,
       animationsEnabled: anim,
       getSignature: sigFn,
+      getReplaceMerge: replaceMergeFn,
       buildOption: optFn,
       onInit: initCb,
     } = latestRef.current;
     if (!el || !isActive) return;
 
-    const rawW = el.clientWidth;
-    const rawH = el.clientHeight || fbH;
-    if (rawW <= 0 || rawH <= 0) return;
-
-    const width = Math.round(rawW);
-    const height = Math.round(rawH);
+    const { width, height } = measureContainer(el);
+    if (width <= 0 || height <= 0) return;
 
     let instance = chartRef.current;
     if (!instance) {
-      instance = echarts.init(el, undefined, { renderer: "svg" });
+      const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+      instance = echarts.init(el, undefined, {
+        renderer: rendererMode,
+        ...(rendererMode === "canvas" ? { devicePixelRatio: dpr } : {}),
+      });
       chartRef.current = instance;
       initCb?.(instance);
     }
 
-    if (
-      forceResize ||
-      lastSizeRef.current.width !== width ||
-      lastSizeRef.current.height !== height
-    ) {
+    if (lastSizeRef.current.width !== width || lastSizeRef.current.height !== height) {
       lastSizeRef.current = { width, height };
       instance.resize({ width, height });
     }
@@ -94,9 +105,11 @@ export function useEChartsInstance({
     const shouldAnimate = !reducedMotion && !hasAnimatedRef.current;
     hasAnimatedRef.current = true;
 
+    const replaceMerge = replaceMergeFn?.();
     instance.setOption(optFn({ width, height, shouldAnimate }), {
-      notMerge: true,
+      notMerge: false,
       lazyUpdate: false,
+      ...(replaceMerge && replaceMerge.length > 0 ? { replaceMerge } : {}),
     });
   }, [containerRef]);
 
@@ -115,39 +128,41 @@ export function useEChartsInstance({
     const el = containerRef.current;
     if (!el) return;
 
-    syncChart(false);
+    syncChart();
+
+    let rafId: number | null = null;
+    const scheduleSync = () => {
+      if (rafId !== null) return;
+      if (typeof requestAnimationFrame === "function") {
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          syncChart();
+        });
+      } else {
+        syncChart();
+      }
+    };
 
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver === "function") {
-      observer = new ResizeObserver((entries) => {
-        const entry = entries[0];
-        const nextW = Math.round(entry ? entry.contentRect.width : el.clientWidth);
-        const nextH = Math.round(
-          entry && entry.contentRect.height > 0
-            ? entry.contentRect.height
-            : el.clientHeight || latestRef.current.fallbackHeight,
-        );
-        if (nextW <= 0 || nextH <= 0) return;
-        if (
-          lastSizeRef.current.width === nextW &&
-          lastSizeRef.current.height === nextH &&
-          chartRef.current
-        ) {
-          return;
-        }
-        syncChart(true);
+      observer = new ResizeObserver(() => {
+        scheduleSync();
       });
       observer.observe(el);
     }
 
     const onVisibilityChange = () => {
       if (document.visibilityState === "visible") {
-        syncChart(true);
+        syncChart();
       }
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
+      if (rafId !== null && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       document.removeEventListener("visibilitychange", onVisibilityChange);
       observer?.disconnect();
       if (chartRef.current) {
@@ -161,7 +176,7 @@ export function useEChartsInstance({
   }, [active, containerRef, syncChart]);
 
   useEffect(() => {
-    syncChart(false);
+    syncChart();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }

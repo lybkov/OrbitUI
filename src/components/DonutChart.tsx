@@ -30,18 +30,29 @@ export function DonutChart({
   const hostRef = useRef<HTMLDivElement>(null);
   const themeCtx = useOptionalTheme();
   const resolvedTheme = themeCtx?.resolvedTheme ?? "light";
+  const accentColor = themeCtx?.accentColor ?? null;
   const animations = themeCtx?.animations ?? true;
+  const graphicKey = `${centerValue ? 1 : 0}:${centerLabel ? 1 : 0}`;
+  const prevGraphicKeyRef = useRef<string | null>(null);
 
   useEChartsInstance({
     containerRef: hostRef,
     active: true,
-    fallbackHeight: height,
     animationsEnabled: animations,
-    getSignature: (w, h) =>
+    getReplaceMerge: () => {
+      const prev = prevGraphicKeyRef.current;
+      prevGraphicKeyRef.current = graphicKey;
+      if (prev !== null && prev !== graphicKey) {
+        return ["graphic"];
+      }
+      return undefined;
+    },
+    getSignature: () =>
       JSON.stringify({
-        width: w,
-        height: h,
+        height,
         resolvedTheme,
+        accentColor,
+        animations,
         centerValue: centerValue ?? null,
         centerLabel: centerLabel ?? null,
         segments: segments.map((s) => [s.id, s.label, s.value, s.color ?? null]),
@@ -57,6 +68,7 @@ export function DonutChart({
         tooltip: { trigger: "item", confine: true },
         series: [
           {
+            id: "donut-main",
             type: "pie",
             radius: ["60%", "82%"],
             avoidLabelOverlap: true,
@@ -102,7 +114,7 @@ export function DonutChart({
           : [],
       };
     },
-    deps: [segments, centerValue, centerLabel, resolvedTheme, animations, height],
+    deps: [segments, centerValue, centerLabel, resolvedTheme, accentColor, animations, height],
   });
 
   return (
