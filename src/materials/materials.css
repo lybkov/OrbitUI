@@ -135,25 +135,62 @@
   }
 
   .orb-popover {
-    background: var(--glass-fallback);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow);
+    background: var(--elevated-fallback);
+    border: 1px solid var(--elevated-border);
+    box-shadow: var(--elevated-shadow);
     border-radius: var(--r-lg);
     color: var(--text);
   }
 
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .orb-popover {
-      background: var(--modal-bg);
-      -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturation));
-      backdrop-filter: blur(var(--blur)) saturate(var(--saturation));
+      background: var(--elevated-bg);
+      -webkit-backdrop-filter: blur(var(--elevated-blur)) saturate(var(--elevated-saturation));
+      backdrop-filter: blur(var(--elevated-blur)) saturate(var(--elevated-saturation));
     }
   }
 
   [data-glass="off"] .orb-popover {
-    background: var(--glass-fallback);
+    background: var(--elevated-fallback);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .orb-popover {
+      background: var(--elevated-fallback);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  .orb-tooltip {
+    background: var(--elevated-fallback);
+    border: 1px solid var(--elevated-border);
+    box-shadow: var(--tooltip-shadow);
+    color: var(--text);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .orb-tooltip {
+      background: var(--elevated-bg);
+      -webkit-backdrop-filter: blur(var(--elevated-blur)) saturate(var(--elevated-saturation));
+      backdrop-filter: blur(var(--elevated-blur)) saturate(var(--elevated-saturation));
+    }
+  }
+
+  [data-glass="off"] .orb-tooltip {
+    background: var(--elevated-fallback);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .orb-tooltip {
+      background: var(--elevated-fallback);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
 
   .orb-dock {

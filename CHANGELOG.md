@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.0] - 2026-12-11 (M1.4)
+
+### Added & Changed
+- **Elevated Glass (`.orb-popover`, `.orb-tooltip`)**: единый материал для немодальных всплывающих компонентов (`ServiceSwitcher`, `DropdownMenu`, `Popover`, `Select`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimePicker`, `ProfileMenu`), с токенами `--elevated-bg` (`rgba(250, 251, 253, 0.96)` в светлой и `rgba(35, 42, 54, 0.96)` в тёмной теме), `backdrop-filter: blur(24px) saturate(140%)`, границей `1px`, двойной тенью (основная + контактная) и непрозрачным fallback при `data-glass="off"` / `prefers-reduced-transparency: reduce`. Для `Tooltip` добавлен компактный вариант `.orb-tooltip` (`--tooltip-shadow`).
+- **`ORBITUI.md`**: добавлена полная спецификация Elevated Glass и закреплено обязательное правило сохранения состояния интерфейса при переключении вкладок, фоновой проверке авторизации, обновлении данных и переподключении SSE.
+
 ## [0.4.0] - 2026-12-11 (M1.3)
 
 ### Added

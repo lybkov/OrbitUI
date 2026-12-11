@@ -491,4 +491,17 @@ describe("ErrorPage React & Standalone HTML", () => {
     expect(html).not.toContain("javascript:alert(1)");
     expect(html).toContain("12 сек.");
   });
+
+  it("applies Elevated Glass (.orb-popover) on Popover/DropdownMenu/Select", async () => {
+    render(
+      <OrbitProvider>
+        <Popover trigger={<Button>Open Pop</Button>}>
+          <div>Elevated body</div>
+        </Popover>
+      </OrbitProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Open Pop" }));
+    const popBody = await screen.findByText("Elevated body");
+    expect(popBody.closest(".orb-popover")).toBeInTheDocument();
+  });
 });

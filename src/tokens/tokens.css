@@ -58,6 +58,14 @@
     --modal-blur: 32px;
     --modal-saturation: 105%;
 
+    --elevated-bg: rgba(250, 251, 253, 0.96);
+    --elevated-fallback: #fafbfd;
+    --elevated-border: rgba(15, 23, 42, 0.10);
+    --elevated-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+    --elevated-blur: 24px;
+    --elevated-saturation: 140%;
+    --tooltip-shadow: 0 6px 18px rgba(15, 23, 42, 0.14), 0 1px 4px rgba(15, 23, 42, 0.08);
+
     --r-xs: 6px;
     --r-sm: 10px;
     --r-md: 12px;
@@ -159,6 +167,12 @@
     --modal-border: rgba(255, 255, 255, 0.09);
     --modal-shadow: 0 12px 40px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.035);
     --modal-scrim: rgba(0, 0, 0, 0.2);
+
+    --elevated-bg: rgba(35, 42, 54, 0.96);
+    --elevated-fallback: #232a36;
+    --elevated-border: rgba(255, 255, 255, 0.14);
+    --elevated-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.24);
+    --tooltip-shadow: 0 6px 18px rgba(0, 0, 0, 0.36), 0 1px 4px rgba(0, 0, 0, 0.20);
 
     --scrollbar-thumb: rgba(242, 243, 246, 0.22);
     --scrollbar-thumb-hover: rgba(242, 243, 246, 0.38);

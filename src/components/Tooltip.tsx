@@ -28,7 +28,7 @@ export const Tooltip = forwardRef<HTMLButtonElement, TooltipProps>(function Tool
           side={side}
           sideOffset={8}
           style={{ zIndex: Math.max(zIndex + 20, 400) }}
-          className="orb:max-w-[260px] orb:rounded-[8px] orb:bg-[var(--text)] orb:text-[var(--on-accent)] orb:dark:bg-[var(--raised)] orb:dark:text-[var(--text)] orb:dark:border orb:dark:border-[var(--border)] orb:px-[10px] orb:py-[6px] orb:text-[12px] orb:leading-[16px] orb:shadow-[var(--shadow)] orb:select-none orb:pointer-events-none orb:motion-reduce:animate-none"
+          className="orb-tooltip orb:max-w-[260px] orb:rounded-[8px] orb:px-[10px] orb:py-[6px] orb:text-[12px] orb:leading-[16px] orb:select-none orb:pointer-events-none orb:motion-reduce:animate-none"
         >
           {content}
         </TooltipPrimitive.Content>

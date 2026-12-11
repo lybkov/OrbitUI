@@ -1011,8 +1011,8 @@ function ShowcaseContent({
                 </Button>
 
                 <Popover trigger={<Button variant="ghost">Popover</Button>}>
-                  <div className="orb:p-3 orb:text-[13px] orb:max-w-[220px]">
-                    Стеклянный Popover с автоматическим позиционированием.
+                  <div className="orb:p-3 orb:text-[13px] orb:max-w-[240px]">
+                    Elevated Glass Popover поверх карточек, графиков и таблиц.
                   </div>
                 </Popover>
 
