@@ -15,8 +15,8 @@ async function captureShellGeometry(page: Page, isMobile: boolean) {
       return { left: r.left, top: r.top, width: r.width, height: r.height };
     };
     const header = mobile
-      ? document.querySelector("header.md\\:hidden")
-      : document.querySelector("header.hidden.md\\:flex");
+      ? document.querySelector("header.orb\\:md\\:hidden")
+      : document.querySelector("header.orb\\:hidden.orb\\:md\\:flex");
     const sidebar = mobile ? null : document.querySelector("aside[aria-label='Основная навигация']");
     const main = document.querySelector("main");
     const dock = mobile ? document.querySelector("nav[aria-label='Мобильная навигация']") : null;

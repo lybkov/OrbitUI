@@ -24,30 +24,30 @@ export function Input({
   const inputEl = (
     <div
       className={cn(
-        "relative flex items-center w-full min-h-[44px] md:min-h-[var(--input-h)] rounded-[12px] border bg-[var(--input)] transition-colors duration-[120ms]",
+        "orb:relative orb:flex orb:items-center orb:w-full orb:min-h-[44px] orb:md:min-h-[var(--input-h)] orb:rounded-[12px] orb:border orb:bg-[var(--input)] orb:transition-colors orb:duration-[120ms]",
         error
-          ? "border-[var(--danger)]"
-          : "border-[var(--border)] focus-within:border-[var(--accent-ink)]",
-        props.disabled && "opacity-55 cursor-not-allowed",
+          ? "orb:border-[var(--danger)]"
+          : "orb:border-[var(--border)] orb:focus-within:border-[var(--accent-ink)]",
+        props.disabled && "orb:opacity-55 orb:cursor-not-allowed",
       )}
     >
       {prefix && (
-        <span className="pl-3.5 text-[var(--muted)] flex items-center shrink-0">{prefix}</span>
+        <span className="orb:pl-3.5 orb:text-[var(--muted)] orb:flex orb:items-center orb:shrink-0">{prefix}</span>
       )}
       <input
         ref={ref}
         id={id}
         aria-invalid={Boolean(error) || undefined}
         className={cn(
-          "w-full min-h-[42px] md:min-h-[calc(var(--input-h)-2px)] bg-transparent px-3.5 py-2 text-[14px] leading-[20px] text-[var(--text)] placeholder:text-[var(--muted)] outline-none disabled:cursor-not-allowed",
-          Boolean(prefix) && "pl-2",
-          Boolean(suffix) && "pr-2",
+          "orb:w-full orb:min-h-[42px] orb:md:min-h-[calc(var(--input-h)-2px)] orb:bg-transparent orb:px-3.5 orb:py-2 orb:text-[14px] orb:leading-[20px] orb:text-[var(--text)] orb:placeholder:text-[var(--muted)] orb:outline-none orb:disabled:cursor-not-allowed",
+          Boolean(prefix) && "orb:pl-2",
+          Boolean(suffix) && "orb:pr-2",
           className,
         )}
         {...props}
       />
       {suffix && (
-        <span className="pr-3 text-[var(--muted)] flex items-center shrink-0">{suffix}</span>
+        <span className="orb:pr-3 orb:text-[var(--muted)] orb:flex orb:items-center orb:shrink-0">{suffix}</span>
       )}
     </div>
   );
@@ -57,20 +57,20 @@ export function Input({
   }
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="orb:flex orb:flex-col orb:gap-1.5">
       {label && (
-        <label htmlFor={id} className="text-[14px] leading-[20px] font-medium text-[var(--text)]">
+        <label htmlFor={id} className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--text)]">
           {label}
         </label>
       )}
       {inputEl}
       {error && (
-        <p role="alert" className="text-[12px] leading-[18px] text-[var(--danger)]">
+        <p role="alert" className="orb:text-[12px] orb:leading-[18px] orb:text-[var(--danger)]">
           {error}
         </p>
       )}
       {!error && hint && (
-        <p className="text-[12px] leading-[18px] text-[var(--muted)]">{hint}</p>
+        <p className="orb:text-[12px] orb:leading-[18px] orb:text-[var(--muted)]">{hint}</p>
       )}
     </div>
   );

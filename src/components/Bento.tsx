@@ -183,7 +183,7 @@ export function BentoGrid({ children, columns: forcedColumns, onLayoutChange, cl
       ref={ref}
       data-bento-columns={activeColumns}
       style={{ gridTemplateColumns: `repeat(${activeColumns}, minmax(0, 1fr))` }}
-      className={cn("grid items-stretch gap-4 min-w-0", className)}
+      className={cn("orb:grid orb:items-stretch orb:gap-4 orb:min-w-0", className)}
     >
       {children}
     </div>
@@ -200,7 +200,7 @@ export interface BentoCellProps {
 export function BentoCell({ span, maxColumns = 12, children, className }: BentoCellProps) {
   const safeSpan = Math.max(1, Math.min(maxColumns, span));
   return (
-    <div style={{ gridColumn: `span ${safeSpan} / span ${safeSpan}` }} className={cn("min-w-0 flex", className)}>
+    <div style={{ gridColumn: `span ${safeSpan} / span ${safeSpan}` }} className={cn("orb:min-w-0 orb:flex", className)}>
       {children}
     </div>
   );
@@ -249,7 +249,7 @@ export function BentoCard({
     <a
       href={href}
       onClick={handleLinkClick}
-      className="inline-flex items-center min-w-0 max-w-full min-h-[44px] md:min-h-0 -my-2.5 md:my-0 hover:text-[var(--accent)] transition-colors focus:outline-none break-words"
+      className="orb:inline-flex orb:items-center orb:min-w-0 orb:max-w-full orb:min-h-[44px] orb:md:min-h-0 orb:-my-2.5 orb:md:my-0 orb:hover:text-[var(--accent)] orb:transition-colors orb:focus:outline-none orb:break-words"
     >
       <span>{title}</span>
     </a>
@@ -258,10 +258,10 @@ export function BentoCard({
   );
 
   return (
-    <Card className={cn("w-full flex flex-col justify-between gap-4 min-w-0", className)}>
+    <Card className={cn("orb:w-full orb:flex orb:flex-col orb:justify-between orb:gap-4 orb:min-w-0", className)}>
       <CardHeader title={titleNode} description={description} icon={icon} end={actions} headingLevel={2} />
-      <div className="flex-1 min-w-0">{children}</div>
-      {footer && <div className="pt-2 border-t border-[var(--divider)]">{footer}</div>}
+      <div className="orb:flex-1 orb:min-w-0">{children}</div>
+      {footer && <div className="orb:pt-2 orb:border-t orb:border-[var(--divider)]">{footer}</div>}
     </Card>
   );
 }
@@ -328,40 +328,40 @@ export function BentoMetric({
   }, []);
 
   const body = loading ? (
-    <SkeletonBlock className="h-12 w-full rounded-[12px]" />
+    <SkeletonBlock className="orb:h-12 orb:w-full orb:rounded-[12px]" />
   ) : error ? (
     <ErrorState message={error} onRetry={onRetry} />
   ) : (
-    <div className="space-y-1.5">
-      <div className="flex items-baseline gap-1.5 flex-wrap">
-        <span className="text-[28px] leading-[34px] font-semibold text-[var(--heading)] tabular-nums">
+    <div className="orb:space-y-1.5">
+      <div className="orb:flex orb:items-baseline orb:gap-1.5 orb:flex-wrap">
+        <span className="orb:text-[28px] orb:leading-[34px] orb:font-semibold orb:text-[var(--heading)] tabular-nums">
           {value}
         </span>
         {unit && (
-          <span className="text-[14px] leading-[20px] font-medium text-[var(--secondary)]">
+          <span className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--secondary)]">
             {unit}
           </span>
         )}
       </div>
-      {meta && <p className="text-[12px] leading-[16px] text-[var(--muted)] break-words">{meta}</p>}
+      {meta && <p className="orb:text-[12px] orb:leading-[16px] orb:text-[var(--muted)] orb:break-words">{meta}</p>}
     </div>
   );
 
   if (compactHeader) {
     return (
-      <div ref={cardRef} className="w-full min-w-0">
-        <Card className={cn("w-full flex flex-col justify-between gap-3 min-w-0 min-h-[120px]", className)}>
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              {icon && <div className="shrink-0">{icon}</div>}
-              {actions && <div className="shrink-0">{actions}</div>}
+      <div ref={cardRef} className="orb:w-full orb:min-w-0">
+        <Card className={cn("orb:w-full orb:flex orb:flex-col orb:justify-between orb:gap-3 orb:min-w-0 orb:min-h-[120px]", className)}>
+          <div className="orb:space-y-1.5 orb:min-w-0">
+            <div className="orb:flex orb:items-center orb:justify-between orb:gap-2 orb:min-w-0">
+              {icon && <div className="orb:shrink-0">{icon}</div>}
+              {actions && <div className="orb:shrink-0">{actions}</div>}
             </div>
-            <h2 className="text-[16px] leading-[22px] font-semibold text-[var(--heading)] break-words min-w-0">
+            <h2 className="orb:text-[16px] orb:leading-[22px] orb:font-semibold orb:text-[var(--heading)] orb:break-words orb:min-w-0">
               {href ? (
                 <a
                   href={href}
                   onClick={handleLinkClick}
-                  className="inline-flex items-center min-h-[44px] -my-2 hover:text-[var(--accent)] transition-colors focus:outline-none break-words"
+                  className="orb:inline-flex orb:items-center orb:min-h-[44px] orb:-my-2 orb:hover:text-[var(--accent)] orb:transition-colors orb:focus:outline-none orb:break-words"
                 >
                   <span>{title}</span>
                 </a>
@@ -370,15 +370,15 @@ export function BentoMetric({
               )}
             </h2>
           </div>
-          <div className="flex-1 min-w-0">{body}</div>
+          <div className="orb:flex-1 orb:min-w-0">{body}</div>
         </Card>
       </div>
     );
   }
 
   return (
-    <div ref={cardRef} className="w-full min-w-0">
-      <BentoCard title={title} href={href} icon={icon} actions={actions} className={cn("min-h-[120px]", className)}>
+    <div ref={cardRef} className="orb:w-full orb:min-w-0">
+      <BentoCard title={title} href={href} icon={icon} actions={actions} className={cn("orb:min-h-[120px]", className)}>
         {body}
       </BentoCard>
     </div>
@@ -431,33 +431,33 @@ export function BentoProgress({
       icon={icon}
       actions={actions}
       footer={footer}
-      className={cn("min-h-[160px]", className)}
+      className={cn("orb:min-h-[160px]", className)}
     >
       {loading ? (
-        <SkeletonBlock className="h-20 w-full rounded-[12px]" />
+        <SkeletonBlock className="orb:h-20 orb:w-full orb:rounded-[12px]" />
       ) : error ? (
         <ErrorState message={error} onRetry={onRetry} />
       ) : (
-        <div className="space-y-3">
-          <div className="flex items-baseline justify-between gap-2 flex-wrap">
-            <div className="flex items-baseline gap-1.5 flex-wrap">
-              <span className="text-[32px] leading-[38px] sm:text-[36px] sm:leading-[44px] font-semibold text-[var(--heading)] tabular-nums">
+        <div className="orb:space-y-3">
+          <div className="orb:flex orb:items-baseline orb:justify-between orb:gap-2 orb:flex-wrap">
+            <div className="orb:flex orb:items-baseline orb:gap-1.5 orb:flex-wrap">
+              <span className="orb:text-[32px] orb:leading-[38px] orb:sm:text-[36px] orb:sm:leading-[44px] orb:font-semibold orb:text-[var(--heading)] tabular-nums">
                 {value}
               </span>
               {unit && (
-                <span className="text-[14px] leading-[20px] font-medium text-[var(--secondary)]">
+                <span className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--secondary)]">
                   {unit}
                 </span>
               )}
             </div>
             {subtitle && (
-              <span className="text-[13px] leading-[18px] text-[var(--secondary)] tabular-nums">
+              <span className="orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)] tabular-nums">
                 {subtitle}
               </span>
             )}
           </div>
           <ProgressBar percent={percent} tone={tone} label={progressLabel} valueText={progressValueText} />
-          {meta && <div className="text-[13px] leading-[18px] text-[var(--secondary)]">{meta}</div>}
+          {meta && <div className="orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)]">{meta}</div>}
         </div>
       )}
     </BentoCard>
@@ -493,22 +493,22 @@ export function BentoChart({
 }: BentoChartProps) {
   return (
     <BentoCard title={title} href={href} icon={icon} actions={actions} footer={footer} className={className}>
-      <div className="space-y-3">
+      <div className="orb:space-y-3">
         {facts && facts.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-[12px] bg-[var(--input)] p-3">
+          <div className="orb:grid orb:grid-cols-2 orb:sm:grid-cols-4 orb:gap-3 orb:rounded-[12px] orb:bg-[var(--input)] orb:p-3">
             {facts.map((fact) => (
-              <div key={fact.id} className="min-w-0 flex flex-col justify-between gap-1">
-                <div data-stat-label="true" className="text-[12px] leading-[16px] text-[var(--secondary)] break-words">
+              <div key={fact.id} className="orb:min-w-0 orb:flex orb:flex-col orb:justify-between orb:gap-1">
+                <div data-stat-label="true" className="orb:text-[12px] orb:leading-[16px] orb:text-[var(--secondary)] orb:break-words">
                   {fact.label}
                 </div>
-                <div className="text-[16px] leading-[22px] font-semibold text-[var(--heading)] tabular-nums">
+                <div className="orb:text-[16px] orb:leading-[22px] orb:font-semibold orb:text-[var(--heading)] tabular-nums">
                   {fact.value}
                 </div>
               </div>
             ))}
           </div>
         )}
-        <div className="min-h-[180px] min-w-0">{children}</div>
+        <div className="orb:min-h-[180px] orb:min-w-0">{children}</div>
       </div>
     </BentoCard>
   );
@@ -546,16 +546,16 @@ export function BentoActivity({
   return (
     <BentoCard title={title} href={href} icon={icon} actions={actions} className={className}>
       {loading ? (
-        <div className="space-y-2">
-          <SkeletonBlock className="h-12 w-full rounded-[10px]" />
-          <SkeletonBlock className="h-12 w-full rounded-[10px]" />
+        <div className="orb:space-y-2">
+          <SkeletonBlock className="orb:h-12 orb:w-full orb:rounded-[10px]" />
+          <SkeletonBlock className="orb:h-12 orb:w-full orb:rounded-[10px]" />
         </div>
       ) : error ? (
         <ErrorState message={error} onRetry={onRetry} />
       ) : empty ? (
         <EmptyState variant="card" title={emptyTitle} description={emptyDescription} />
       ) : (
-        <div className="divide-y divide-[var(--divider)]">{children}</div>
+        <div className="orb:divide-y orb:divide-[var(--divider)]">{children}</div>
       )}
     </BentoCard>
   );
@@ -598,21 +598,21 @@ export function BentoCalendar({
   return (
     <BentoCard title={title} href={href} icon={icon} actions={actions} className={className}>
       {loading ? (
-        <div className="space-y-2">
-          <SkeletonBlock className="h-14 w-full rounded-[12px]" />
-          <SkeletonBlock className="h-14 w-full rounded-[12px]" />
+        <div className="orb:space-y-2">
+          <SkeletonBlock className="orb:h-14 orb:w-full orb:rounded-[12px]" />
+          <SkeletonBlock className="orb:h-14 orb:w-full orb:rounded-[12px]" />
         </div>
       ) : error ? (
         <ErrorState message={error} onRetry={onRetry} />
       ) : items.length === 0 ? (
         <EmptyState variant="card" title="Нет ближайших событий" description="Добавьте событие в разделе «События»." />
       ) : (
-        <div className="divide-y divide-[var(--divider)]">
+        <div className="orb:divide-y orb:divide-[var(--divider)]">
           {items.map((ev) => (
-            <div key={ev.id} className="py-2.5 first:pt-0 last:pb-0 flex items-center gap-3 min-w-0">
+            <div key={ev.id} className="orb:py-2.5 orb:first:pt-0 orb:last:pb-0 orb:flex orb:items-center orb:gap-3 orb:min-w-0">
               <DateTile date={ev.date} isToday={ev.date === todayDate} locale={locale} />
-              <div className="min-w-0 flex-1">
-                <p className="text-[14px] leading-[20px] font-medium text-[var(--heading)] truncate">
+              <div className="orb:min-w-0 orb:flex-1">
+                <p className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--heading)] orb:truncate">
                   {ev.title}
                 </p>
                 <RelativeDate date={ev.date} todayDate={todayDate} locale={locale} />
@@ -657,16 +657,16 @@ export function BentoStatus({
   return (
     <BentoCard title={title} href={href} icon={icon} actions={actions} className={className}>
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <SkeletonBlock className="h-14 w-full rounded-[12px]" />
-          <SkeletonBlock className="h-14 w-full rounded-[12px]" />
+        <div className="orb:grid orb:grid-cols-1 orb:sm:grid-cols-2 orb:gap-2.5">
+          <SkeletonBlock className="orb:h-14 orb:w-full orb:rounded-[12px]" />
+          <SkeletonBlock className="orb:h-14 orb:w-full orb:rounded-[12px]" />
         </div>
       ) : error ? (
         <ErrorState message={error} onRetry={onRetry} />
       ) : empty ? (
         <EmptyState variant="card" title={emptyTitle} description={emptyDescription} />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">{children}</div>
+        <div className="orb:grid orb:grid-cols-1 orb:sm:grid-cols-2 orb:gap-2.5">{children}</div>
       )}
     </BentoCard>
   );
@@ -706,7 +706,7 @@ export function BentoQuickActions({ children, columns = 2, className }: BentoQui
     <div
       ref={containerRef}
       data-bento-quick-actions="true"
-      className={cn("grid gap-2", colsClass, className)}
+      className={cn("orb:grid orb:gap-2", colsClass, className)}
     >
       {children}
     </div>

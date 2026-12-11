@@ -19,14 +19,14 @@ export function FluidLoader({
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className={cn("inline-flex items-center justify-center shrink-0", className)}
+      className={cn("orb:inline-flex orb:items-center orb:justify-center orb:shrink-0", className)}
     >
       <span
         aria-hidden="true"
         className="orbit-fluid-shape"
         style={{ width: size, height: size }}
       />
-      <span className="sr-only">{label}</span>
+      <span className="orb:sr-only">{label}</span>
     </span>
   );
 }
@@ -57,7 +57,7 @@ export function PageLoader({ label, className }: PageLoaderProps) {
       aria-live="polite"
       aria-busy="true"
       className={cn(
-        "flex-1 w-full min-h-[320px] flex flex-col items-center justify-center py-12",
+        "orb:flex-1 orb:w-full orb:min-h-[320px] orb:flex orb:flex-col orb:items-center orb:justify-center orb:py-12",
         className,
       )}
     >
@@ -67,11 +67,11 @@ export function PageLoader({ label, className }: PageLoaderProps) {
         style={{ width: 44, height: 44 }}
       />
       {label ? (
-        <p className="mt-[20px] text-[13px] leading-[18px] font-medium text-[var(--muted)] text-center">
+        <p className="orb:mt-[20px] orb:text-[13px] orb:leading-[18px] orb:font-medium orb:text-[var(--muted)] orb:text-center">
           {label}
         </p>
       ) : (
-        <span className="sr-only">Загрузка страницы...</span>
+        <span className="orb:sr-only">Загрузка страницы...</span>
       )}
     </div>
   );
@@ -98,19 +98,19 @@ export function AppLoader({
       aria-live="polite"
       aria-busy="true"
       className={cn(
-        "orb-canvas flex flex-col items-center justify-center px-4 text-center",
+        "orb-canvas orb:flex orb:flex-col orb:items-center orb:justify-center orb:px-4 orb:text-center",
         fullscreen
-          ? "fixed inset-0 z-[var(--z-dialog)] min-h-[100dvh]"
-          : "w-full min-h-[360px] rounded-[24px]",
+          ? "orb:fixed orb:inset-0 orb:z-[var(--z-dialog)] orb:min-h-[100dvh]"
+          : "orb:w-full orb:min-h-[360px] orb:rounded-[24px]",
         className,
       )}
     >
       {logo ? (
-        <div className="mb-6">{logo}</div>
+        <div className="orb:mb-6">{logo}</div>
       ) : appName ? (
-        <p className="mb-6 text-[32px] leading-[36px] font-bold tracking-tight text-[var(--text)]">
+        <p className="orb:mb-6 orb:text-[32px] orb:leading-[36px] orb:font-bold orb:tracking-tight orb:text-[var(--text)]">
           {appName}
-          <span className="text-[var(--accent)]">.</span>
+          <span className="orb:text-[var(--accent)]">.</span>
         </p>
       ) : null}
 
@@ -121,11 +121,11 @@ export function AppLoader({
       />
 
       {label ? (
-        <p className="mt-[20px] text-[13px] leading-[18px] font-medium text-[var(--muted)]">
+        <p className="orb:mt-[20px] orb:text-[13px] orb:leading-[18px] orb:font-medium orb:text-[var(--muted)]">
           {label}
         </p>
       ) : (
-        <span className="sr-only">Инициализация приложения...</span>
+        <span className="orb:sr-only">Инициализация приложения...</span>
       )}
     </div>
   );

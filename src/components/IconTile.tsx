@@ -15,18 +15,18 @@ export interface IconTileProps {
 }
 
 const SIZE_MAP: Record<IconTileSize, { box: string; icon: string }> = {
-  sm: { box: "w-7 h-7 rounded-[9px]", icon: "w-4 h-4" },
-  md: { box: "w-9 h-9 rounded-[11px]", icon: "w-5 h-5" },
-  lg: { box: "w-11 h-11 rounded-[14px]", icon: "w-6 h-6" },
-  xl: { box: "w-14 h-14 rounded-[18px]", icon: "w-7 h-7" },
+  sm: { box: "orb:w-7 orb:h-7 orb:rounded-[9px]", icon: "orb:w-4 orb:h-4" },
+  md: { box: "orb:w-9 orb:h-9 orb:rounded-[11px]", icon: "orb:w-5 orb:h-5" },
+  lg: { box: "orb:w-11 orb:h-11 orb:rounded-[14px]", icon: "orb:w-6 orb:h-6" },
+  xl: { box: "orb:w-14 orb:h-14 orb:rounded-[18px]", icon: "orb:w-7 orb:h-7" },
 };
 
 const TONE_MAP: Record<IconTileTone, string> = {
-  accent: "bg-[var(--icon-tile-bg)] text-[var(--icon-tile-ink)]",
-  neutral: "bg-[var(--input)] text-[var(--secondary)]",
-  success: "bg-[var(--icon-success-bg)] text-[var(--success)]",
-  warning: "bg-[var(--icon-warning-bg)] text-[var(--warning)]",
-  danger: "bg-[var(--icon-danger-bg)] text-[var(--danger)]",
+  accent: "orb:bg-[var(--icon-tile-bg)] orb:text-[var(--icon-tile-ink)]",
+  neutral: "orb:bg-[var(--input)] orb:text-[var(--secondary)]",
+  success: "orb:bg-[var(--icon-success-bg)] orb:text-[var(--success)]",
+  warning: "orb:bg-[var(--icon-warning-bg)] orb:text-[var(--warning)]",
+  danger: "orb:bg-[var(--icon-danger-bg)] orb:text-[var(--danger)]",
 };
 
 export function IconTile({
@@ -41,7 +41,7 @@ export function IconTile({
   return (
     <span
       className={cn(
-        "inline-grid place-items-center shrink-0",
+        "orb:inline-grid orb:place-items-center orb:shrink-0",
         box,
         TONE_MAP[tone],
         className,

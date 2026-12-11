@@ -104,19 +104,19 @@ export function Select({
         aria-label={ariaLabel}
         aria-invalid={Boolean(error) || undefined}
         className={cn(
-          "w-full min-h-[44px] md:min-h-[var(--input-h)] rounded-[12px] border bg-[var(--input)] pl-3.5 pr-3 py-2 text-[14px] leading-[20px] text-[var(--text)] flex items-center justify-between gap-2 text-left outline-none transition-colors duration-[120ms] cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed data-[placeholder]:text-[var(--muted)]",
+          "orb:w-full orb:min-h-[44px] orb:md:min-h-[var(--input-h)] orb:rounded-[12px] orb:border orb:bg-[var(--input)] orb:pl-3.5 orb:pr-3 orb:py-2 orb:text-[14px] orb:leading-[20px] orb:text-[var(--text)] orb:flex orb:items-center orb:justify-between orb:gap-2 orb:text-left orb:outline-none orb:transition-colors orb:duration-[120ms] orb:cursor-pointer orb:disabled:opacity-55 orb:disabled:cursor-not-allowed orb:data-[placeholder]:text-[var(--muted)]",
           error
-            ? "border-[var(--danger)]"
-            : "border-[var(--border)] focus:border-[var(--accent-ink)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30",
+            ? "orb:border-[var(--danger)]"
+            : "orb:border-[var(--border)] orb:focus:border-[var(--accent-ink)] orb:focus-visible:ring-2 orb:focus-visible:ring-[var(--accent)]/30",
           className,
         )}
       >
-        <span className="truncate flex-1">
+        <span className="orb:truncate orb:flex-1">
           <SelectPrimitive.Value placeholder={placeholder} />
         </span>
         <SelectPrimitive.Icon asChild>
           <ChevronDown
-            className="w-4 h-4 text-[var(--muted)] shrink-0"
+            className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0"
             strokeWidth={1.75}
             aria-hidden="true"
           />
@@ -128,9 +128,9 @@ export function Select({
           position="popper"
           sideOffset={6}
           collisionPadding={12}
-          className="orb-popover z-[var(--z-menu)] min-w-[var(--radix-select-trigger-width)] max-w-[min(420px,calc(100vw-24px))] max-h-[300px] rounded-[14px] p-[6px] outline-none overflow-hidden"
+          className="orb-popover orb:z-[var(--z-menu)] orb:min-w-[var(--radix-select-trigger-width)] orb:max-w-[min(420px,calc(100vw-24px))] orb:max-h-[300px] orb:rounded-[14px] orb:p-[6px] orb:outline-none orb:overflow-hidden"
         >
-          <SelectPrimitive.Viewport className="p-0.5 max-h-[280px] overflow-y-auto">
+          <SelectPrimitive.Viewport className="orb:p-0.5 orb:max-h-[280px] orb:overflow-y-auto">
             {resolvedOptions.map((opt) => {
               const itemVal = opt.value === "" ? EMPTY_SENTINEL : opt.value;
               return (
@@ -138,10 +138,10 @@ export function Select({
                   key={itemVal}
                   value={itemVal}
                   disabled={opt.disabled}
-                  className="relative flex items-center gap-2 min-h-[36px] pl-8 pr-3 py-1.5 rounded-[10px] text-[14px] leading-[20px] text-[var(--text)] outline-none cursor-pointer select-none transition-colors data-[highlighted]:bg-[var(--input)] data-[state=checked]:text-[var(--accent-ink)] data-[state=checked]:font-medium data-[disabled]:opacity-50 data-[disabled]:cursor-not-allowed"
+                  className="orb:relative orb:flex orb:items-center orb:gap-2 orb:min-h-[36px] orb:pl-8 orb:pr-3 orb:py-1.5 orb:rounded-[10px] orb:text-[14px] orb:leading-[20px] orb:text-[var(--text)] orb:outline-none orb:cursor-pointer orb:select-none orb:transition-colors orb:data-[highlighted]:bg-[var(--input)] orb:data-[state=checked]:text-[var(--accent-ink)] orb:data-[state=checked]:font-medium orb:data-[disabled]:opacity-50 orb:data-[disabled]:cursor-not-allowed"
                 >
-                  <SelectPrimitive.ItemIndicator className="absolute left-2.5 flex items-center justify-center text-[var(--accent-ink)]">
-                    <Check className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                  <SelectPrimitive.ItemIndicator className="orb:absolute orb:left-2.5 orb:flex orb:items-center orb:justify-center orb:text-[var(--accent-ink)]">
+                    <Check className="orb:w-4 orb:h-4" strokeWidth={2} aria-hidden="true" />
                   </SelectPrimitive.ItemIndicator>
                   <SelectPrimitive.ItemText>{opt.label}</SelectPrimitive.ItemText>
                 </SelectPrimitive.Item>
@@ -156,15 +156,15 @@ export function Select({
   if (!label && !error) return selectEl;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="orb:flex orb:flex-col orb:gap-1.5">
       {label && (
-        <label htmlFor={id} className="text-[14px] leading-[20px] font-medium text-[var(--text)]">
+        <label htmlFor={id} className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--text)]">
           {label}
         </label>
       )}
       {selectEl}
       {error && (
-        <p role="alert" className="text-[12px] leading-[18px] text-[var(--danger)]">
+        <p role="alert" className="orb:text-[12px] orb:leading-[18px] orb:text-[var(--danger)]">
           {error}
         </p>
       )}

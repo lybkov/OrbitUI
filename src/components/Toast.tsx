@@ -42,10 +42,10 @@ const TONE_ICONS = {
 };
 
 const TONE_COLORS: Record<ToastTone, string> = {
-  info: "text-[var(--info)]",
-  success: "text-[var(--success)]",
-  warning: "text-[var(--warning)]",
-  danger: "text-[var(--danger)]",
+  info: "orb:text-[var(--info)]",
+  success: "orb:text-[var(--success)]",
+  warning: "orb:text-[var(--warning)]",
+  danger: "orb:text-[var(--danger)]",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -95,7 +95,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="fixed z-[var(--z-toast)] right-3 md:right-6 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] md:bottom-6 flex flex-col gap-2.5 w-[min(380px,calc(100vw-24px))] pointer-events-none"
+        className="orb:fixed orb:z-[var(--z-toast)] orb:right-3 orb:md:right-6 orb:bottom-[calc(84px+env(safe-area-inset-bottom,0px))] orb:md:bottom-6 orb:flex orb:flex-col orb:gap-2.5 orb:w-[min(380px,calc(100vw-24px))] orb:pointer-events-none"
       >
         {toasts.map((item) => {
           const Icon = TONE_ICONS[item.tone];
@@ -112,27 +112,27 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   scheduleDismiss(item.id);
                 }
               }}
-              className="orb-popover pointer-events-auto rounded-[16px] p-3.5 flex items-start gap-3"
+              className="orb-popover orb:pointer-events-auto orb:rounded-[16px] orb:p-3.5 orb:flex orb:items-start orb:gap-3"
             >
               <Icon
-                className={cn("w-[22px] h-[22px] shrink-0 mt-0.5", TONE_COLORS[item.tone])}
+                className={cn("orb:w-[22px] orb:h-[22px] orb:shrink-0 orb:mt-0.5", TONE_COLORS[item.tone])}
                 strokeWidth={1.85}
                 aria-hidden="true"
               />
-              <div className="flex-1 min-w-0">
-                <p className="text-[14px] leading-[20px] font-semibold text-[var(--text)]">
+              <div className="orb:flex-1 orb:min-w-0">
+                <p className="orb:text-[14px] orb:leading-[20px] orb:font-semibold orb:text-[var(--text)]">
                   {item.title}
                 </p>
                 {item.description && (
-                  <p className="mt-0.5 text-[13px] leading-[18px] text-[var(--secondary)]">
+                  <p className="orb:mt-0.5 orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)]">
                     {item.description}
                   </p>
                 )}
                 {item.action && (
-                  <div className="mt-2">
+                  <div className="orb:mt-2">
                     <Button
                       variant="secondary"
-                      className="min-h-[32px] px-3 text-[12px]"
+                      className="orb:min-h-[32px] orb:px-3 orb:text-[12px]"
                       onClick={() => {
                         item.action?.onClick();
                         dismissToast(item.id);
@@ -147,9 +147,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 type="button"
                 aria-label="Закрыть уведомление"
                 onClick={() => dismissToast(item.id)}
-                className="w-7 h-7 rounded-full inline-flex items-center justify-center text-[var(--muted)] hover:bg-[var(--input)] hover:text-[var(--text)] cursor-pointer shrink-0"
+                className="orb:w-7 orb:h-7 orb:rounded-full orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--muted)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:cursor-pointer orb:shrink-0"
               >
-                <X className="w-4 h-4" aria-hidden="true" />
+                <X className="orb:w-4 orb:h-4" aria-hidden="true" />
               </button>
             </div>
           );

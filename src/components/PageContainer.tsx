@@ -17,13 +17,13 @@ export function PageContainer({
   return (
     <div
       className={cn(
-        "flex flex-col gap-[var(--toolbar-content-gap)] min-w-0",
-        contentWidth === "reading" ? "max-w-[880px] w-full" : "w-full",
+        "orb:flex orb:flex-col orb:gap-[var(--toolbar-content-gap)] orb:min-w-0",
+        contentWidth === "reading" ? "orb:max-w-[880px] orb:w-full" : "orb:w-full",
         className,
       )}
     >
       {toolbar}
-      <div className="flex flex-col gap-[var(--section-gap)] min-w-0">{children}</div>
+      <div className="orb:flex orb:flex-col orb:gap-[var(--section-gap)] orb:min-w-0">{children}</div>
     </div>
   );
 }

@@ -78,31 +78,31 @@ export function AuthScreen({
         : AlertTriangle;
 
   return (
-    <main className={cn("min-h-[100dvh] orb-canvas flex items-center justify-center px-4 py-6", className)}>
-      <Card radius="hero" className="w-full max-w-[420px] p-6 sm:p-8 space-y-6">
-        <header className="space-y-2">
+    <main className={cn("orb:min-h-[100dvh] orb-canvas orb:flex orb:items-center orb:justify-center orb:px-4 orb:py-6", className)}>
+      <Card radius="hero" className="orb:w-full orb:max-w-[420px] orb:p-6 orb:sm:p-8 orb:space-y-6">
+        <header className="orb:space-y-2">
           {logo ? (
-            <div className="flex items-center gap-3">{logo}</div>
+            <div className="orb:flex orb:items-center orb:gap-3">{logo}</div>
           ) : (
-            <h1 className="text-[42px] leading-[48px] font-bold tracking-tight text-[var(--text)]">
+            <h1 className="orb:text-[42px] orb:leading-[48px] orb:font-bold orb:tracking-tight orb:text-[var(--text)]">
               {appName}
-              <span className="text-[var(--accent)]">.</span>
+              <span className="orb:text-[var(--accent)]">.</span>
             </h1>
           )}
           {subtitle && (
-            <p className="text-[15px] leading-[22px] text-[var(--secondary)]">{subtitle}</p>
+            <p className="orb:text-[15px] orb:leading-[22px] orb:text-[var(--secondary)]">{subtitle}</p>
           )}
         </header>
 
-        <div className="space-y-4">
+        <div className="orb:space-y-4">
           {resolvedMessage && (
             <div
               role="alert"
               className={cn(
-                "rounded-[14px] border p-3.5 text-[13px] leading-[19px] flex items-start gap-3",
+                "orb:rounded-[14px] orb:border orb:p-3.5 orb:text-[13px] orb:leading-[19px] orb:flex orb:items-start orb:gap-3",
                 isDanger
-                  ? "border-[var(--danger)]/40 bg-[var(--icon-danger-bg)]/50 text-[var(--danger)]"
-                  : "border-[var(--border)] bg-[var(--input)] text-[var(--text)]",
+                  ? "orb:border-[var(--danger)]/40 orb:bg-[var(--icon-danger-bg)]/50 orb:text-[var(--danger)]"
+                  : "orb:border-[var(--border)] orb:bg-[var(--input)] orb:text-[var(--text)]",
               )}
             >
               <IconTile
@@ -110,7 +110,7 @@ export function AuthScreen({
                 size="sm"
                 tone={isDanger ? "danger" : "warning"}
               />
-              <span className="pt-0.5">{resolvedMessage}</span>
+              <span className="orb:pt-0.5">{resolvedMessage}</span>
             </div>
           )}
 
@@ -122,7 +122,7 @@ export function AuthScreen({
               variant="primary"
               disabled={isLoading || status === "offline"}
               onClick={onLogin}
-              className="w-full min-h-[44px]"
+              className="orb:w-full orb:min-h-[44px]"
             >
               {isLoading ? (
                 <>
@@ -131,7 +131,7 @@ export function AuthScreen({
                 </>
               ) : (
                 <>
-                  <LogIn className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <LogIn className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>{loginLabel}</span>
                 </>
               )}
@@ -139,18 +139,18 @@ export function AuthScreen({
           )}
 
           {onRetry && (status === "error" || status === "offline" || status === "access_denied") && (
-            <Button type="button" variant="secondary" className="w-full" onClick={onRetry}>
-              <RefreshCw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            <Button type="button" variant="secondary" className="orb:w-full" onClick={onRetry}>
+              <RefreshCw className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
               <span>{retryLabel}</span>
             </Button>
           )}
         </div>
 
         {(isHttps || footer) && (
-          <div className="pt-4 border-t border-[var(--divider)] space-y-2">
+          <div className="orb:pt-4 orb:border-t orb:border-[var(--divider)] orb:space-y-2">
             {isHttps && (
-              <div className="flex items-center gap-2 text-[12px] text-[var(--success)]">
-                <Lock className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <div className="orb:flex orb:items-center orb:gap-2 orb:text-[12px] orb:text-[var(--success)]">
+                <Lock className="orb:w-4 orb:h-4 orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>Защищённое соединение HTTPS</span>
               </div>
             )}

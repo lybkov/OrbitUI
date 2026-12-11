@@ -52,33 +52,33 @@ export function ProfileMenu({
       side={side}
       align={align}
       trigger={trigger}
-      className="w-[260px] !p-2.5 !rounded-[16px]"
+      className="orb:w-[260px] orb:!p-2.5 orb:!rounded-[16px]"
     >
-      <div className="space-y-1.5">
-        <div className="flex items-center gap-2.5 px-2 py-1.5">
+      <div className="orb:space-y-1.5">
+        <div className="orb:flex orb:items-center orb:gap-2.5 orb:px-2 orb:py-1.5">
           <span
             aria-hidden="true"
-            className="w-8 h-8 rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] text-[13px] font-semibold inline-flex items-center justify-center shrink-0"
+            className="orb:w-8 orb:h-8 orb:rounded-full orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:text-[13px] orb:font-semibold orb:inline-flex orb:items-center orb:justify-center orb:shrink-0"
           >
             {getUserInitials(userName)}
           </span>
-          <div className="min-w-0">
-            <p className="text-[14px] leading-[18px] font-semibold text-[var(--text)] truncate">
+          <div className="orb:min-w-0">
+            <p className="orb:text-[14px] orb:leading-[18px] orb:font-semibold orb:text-[var(--text)] orb:truncate">
               {userName}
             </p>
-            <p className="text-[12px] leading-[16px] text-[var(--muted)] truncate">
+            <p className="orb:text-[12px] orb:leading-[16px] orb:text-[var(--muted)] orb:truncate">
               {roleLabel}
             </p>
           </div>
         </div>
 
-        <div className="h-px bg-[var(--divider)]" />
+        <div className="orb:h-px orb:bg-[var(--divider)]" />
 
-        <p className="px-2 pt-1 text-[12px] leading-[16px] font-medium text-[var(--muted)]">
+        <p className="orb:px-2 orb:pt-1 orb:text-[12px] orb:leading-[16px] orb:font-medium orb:text-[var(--muted)]">
           Оформление
         </p>
 
-        <div className="space-y-0.5" role="radiogroup" aria-label="Выбор темы">
+        <div className="orb:space-y-0.5" role="radiogroup" aria-label="Выбор темы">
           {themeOptions.map((opt) => {
             const Icon = opt.icon;
             const active = theme === opt.id;
@@ -90,28 +90,28 @@ export function ProfileMenu({
                 aria-checked={active}
                 onClick={() => setThemeMode(opt.id)}
                 className={cn(
-                  "w-full min-h-[44px] px-2.5 rounded-[10px] flex items-center gap-2.5 text-left transition-colors cursor-pointer",
+                  "orb:w-full orb:min-h-[44px] orb:px-2.5 orb:rounded-[10px] orb:flex orb:items-center orb:gap-2.5 orb:text-left orb:transition-colors orb:cursor-pointer",
                   active
-                    ? "bg-[var(--accent-soft)] text-[var(--accent-ink)] font-medium"
-                    : "text-[var(--text)] hover:bg-[var(--input)]",
+                    ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:font-medium"
+                    : "orb:text-[var(--text)] orb:hover:bg-[var(--input)]",
                 )}
               >
-                <Icon className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span className="flex-1 min-w-0 text-[14px] leading-[20px] truncate">
+                <Icon className="orb:w-5 orb:h-5 orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span className="orb:flex-1 orb:min-w-0 orb:text-[14px] orb:leading-[20px] orb:truncate">
                   {opt.label}
                   {opt.sub && (
-                    <span className="ml-1.5 text-[12px] font-normal text-[var(--muted)]">
+                    <span className="orb:ml-1.5 orb:text-[12px] orb:font-normal orb:text-[var(--muted)]">
                       ({opt.sub})
                     </span>
                   )}
                 </span>
-                {active && <Check className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />}
+                {active && <Check className="orb:w-4 orb:h-4 orb:shrink-0" strokeWidth={2} aria-hidden="true" />}
               </button>
             );
           })}
         </div>
 
-        <div className="h-px bg-[var(--divider)]" />
+        <div className="orb:h-px orb:bg-[var(--divider)]" />
 
         <button
           type="button"
@@ -119,9 +119,9 @@ export function ProfileMenu({
             setOpen(false);
             onLogout();
           }}
-          className="w-full min-h-[44px] px-2.5 rounded-[10px] flex items-center gap-2.5 text-[14px] leading-[20px] font-medium text-[var(--danger)] hover:bg-[var(--icon-danger-bg)]/55 transition-colors cursor-pointer"
+          className="orb:w-full orb:min-h-[44px] orb:px-2.5 orb:rounded-[10px] orb:flex orb:items-center orb:gap-2.5 orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--danger)] orb:hover:bg-[var(--icon-danger-bg)]/55 orb:transition-colors orb:cursor-pointer"
         >
-          <LogOut className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <LogOut className="orb:w-5 orb:h-5 orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span>Выйти</span>
         </button>
       </div>

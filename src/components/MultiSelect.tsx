@@ -51,9 +51,9 @@ export function MultiSelect({
   const selectedOptions = options.filter((o) => selectedSet.has(o.value));
 
   return (
-    <div className={cn("space-y-1.5", className)}>
+    <div className={cn("orb:space-y-1.5", className)}>
       {label && (
-        <span className="block text-[13px] leading-[18px] font-medium text-[var(--secondary)]">
+        <span className="orb:block orb:text-[13px] orb:leading-[18px] orb:font-medium orb:text-[var(--secondary)]">
           {label}
         </span>
       )}
@@ -61,7 +61,7 @@ export function MultiSelect({
         open={open && !disabled}
         onOpenChange={setOpen}
         align="start"
-        className="w-[min(300px,calc(100vw-24px))] p-2"
+        className="orb:w-[min(300px,calc(100vw-24px))] orb:p-2"
         trigger={
           <div
             role="button"
@@ -69,14 +69,14 @@ export function MultiSelect({
             aria-disabled={disabled}
             aria-expanded={open}
             className={cn(
-              "w-full min-h-[var(--input-h)] px-3 py-1.5 rounded-[12px] bg-[var(--input)] border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer",
-              error ? "border-[var(--danger)]" : "border-[var(--border)] hover:border-[var(--secondary)]/50",
-              disabled && "opacity-55 cursor-not-allowed pointer-events-none",
+              "orb:w-full orb:min-h-[var(--input-h)] orb:px-3 orb:py-1.5 orb:rounded-[12px] orb:bg-[var(--input)] orb:border orb:text-left orb:flex orb:items-center orb:justify-between orb:gap-2 orb:transition-colors orb:cursor-pointer",
+              error ? "orb:border-[var(--danger)]" : "orb:border-[var(--border)] orb:hover:border-[var(--secondary)]/50",
+              disabled && "orb:opacity-55 orb:cursor-not-allowed orb:pointer-events-none",
             )}
           >
-            <div className="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
+            <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-1.5 orb:min-w-0 orb:flex-1">
               {selectedOptions.length === 0 ? (
-                <span className="text-[14px] text-[var(--muted)] truncate">{placeholder}</span>
+                <span className="orb:text-[14px] orb:text-[var(--muted)] orb:truncate">{placeholder}</span>
               ) : (
                 selectedOptions.map((opt) => (
                   <Chip
@@ -89,31 +89,31 @@ export function MultiSelect({
                 ))
               )}
             </div>
-            <ChevronDown className="w-4 h-4 text-[var(--muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <ChevronDown className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
           </div>
         }
       >
-        <div className="space-y-2">
+        <div className="orb:space-y-2">
           {searchable && (
-            <div className="flex items-center gap-2 px-2.5 h-9 rounded-[10px] bg-[var(--input)] border border-[var(--border)]">
-              <Search className="w-3.5 h-3.5 text-[var(--muted)] shrink-0" aria-hidden="true" />
+            <div className="orb:flex orb:items-center orb:gap-2 orb:px-2.5 orb:h-9 orb:rounded-[10px] orb:bg-[var(--input)] orb:border orb:border-[var(--border)]">
+              <Search className="orb:w-3.5 orb:h-3.5 orb:text-[var(--muted)] orb:shrink-0" aria-hidden="true" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Фильтр..."
-                className="flex-1 min-w-0 bg-transparent text-[13px] text-[var(--text)] placeholder:text-[var(--muted)] outline-none"
+                className="orb:flex-1 orb:min-w-0 orb:bg-transparent orb:text-[13px] orb:text-[var(--text)] orb:placeholder:text-[var(--muted)] orb:outline-none"
               />
             </div>
           )}
-          <div className="max-h-[220px] overflow-y-auto orb-scrollbar space-y-0.5">
+          <div className="orb:max-h-[220px] orb:overflow-y-auto orb-scrollbar orb:space-y-0.5">
             {filtered.length === 0 ? (
-              <p className="px-2 py-3 text-center text-[12px] text-[var(--muted)]">Ничего не найдено</p>
+              <p className="orb:px-2 orb:py-3 orb:text-center orb:text-[12px] orb:text-[var(--muted)]">Ничего не найдено</p>
             ) : (
               filtered.map((opt) => (
                 <div
                   key={opt.value}
-                  className="px-2 py-1 rounded-[10px] hover:bg-[var(--input)] transition-colors"
+                  className="orb:px-2 orb:py-1 orb:rounded-[10px] orb:hover:bg-[var(--input)] orb:transition-colors"
                 >
                   <Checkbox
                     checked={selectedSet.has(opt.value)}
@@ -127,7 +127,7 @@ export function MultiSelect({
           </div>
         </div>
       </Popover>
-      {error && <p className="text-[12px] text-[var(--danger)]">{error}</p>}
+      {error && <p className="orb:text-[12px] orb:text-[var(--danger)]">{error}</p>}
     </div>
   );
 }

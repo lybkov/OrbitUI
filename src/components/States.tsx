@@ -9,7 +9,7 @@ export function SkeletonBlock({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "animate-pulse motion-reduce:animate-none rounded-[10px] bg-[var(--input)]",
+        "orb:animate-pulse orb:motion-reduce:animate-none orb:rounded-[10px] orb:bg-[var(--input)]",
         className,
       )}
       aria-hidden="true"
@@ -32,38 +32,38 @@ export function EmptyState({
 }) {
   if (variant === "card") {
     return (
-      <div className="py-3 px-2 flex flex-col items-center text-center gap-2">
+      <div className="orb:py-3 orb:px-2 orb:flex orb:flex-col orb:items-center orb:text-center orb:gap-2">
         <IconTile icon={icon} size="sm" tone="neutral" />
-        <div className="space-y-0.5 max-w-[360px]">
-          <h3 className="text-[14px] leading-[20px] font-semibold text-[var(--text)]">{title}</h3>
-          <p className="text-[12px] leading-[17px] text-[var(--secondary)]">{description}</p>
+        <div className="orb:space-y-0.5 orb:max-w-[360px]">
+          <h3 className="orb:text-[14px] orb:leading-[20px] orb:font-semibold orb:text-[var(--text)]">{title}</h3>
+          <p className="orb:text-[12px] orb:leading-[17px] orb:text-[var(--secondary)]">{description}</p>
         </div>
-        {action && <div className="mt-0.5">{action}</div>}
+        {action && <div className="orb:mt-0.5">{action}</div>}
       </div>
     );
   }
 
   if (variant === "list" || variant === "overlay") {
     return (
-      <div className="p-4 flex flex-col items-center text-center gap-2">
+      <div className="orb:p-4 orb:flex orb:flex-col orb:items-center orb:text-center orb:gap-2">
         <IconTile icon={icon} size="md" tone="neutral" />
-        <div className="space-y-1 max-w-[380px]">
-          <h3 className="text-[15px] leading-[21px] font-semibold text-[var(--text)]">{title}</h3>
-          <p className="text-[13px] leading-[18px] text-[var(--secondary)]">{description}</p>
+        <div className="orb:space-y-1 orb:max-w-[380px]">
+          <h3 className="orb:text-[15px] orb:leading-[21px] orb:font-semibold orb:text-[var(--text)]">{title}</h3>
+          <p className="orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)]">{description}</p>
         </div>
-        {action && <div className="mt-1">{action}</div>}
+        {action && <div className="orb:mt-1">{action}</div>}
       </div>
     );
   }
 
   return (
-    <Card className="p-6 md:p-8 flex flex-col items-center text-center gap-3">
+    <Card className="orb:p-6 orb:md:p-8 orb:flex orb:flex-col orb:items-center orb:text-center orb:gap-3">
       <IconTile icon={icon} size="xl" tone="neutral" />
-      <div className="space-y-1 max-w-[420px]">
-        <h3 className="text-[18px] leading-[24px] font-semibold text-[var(--text)]">{title}</h3>
-        <p className="text-[14px] leading-[20px] text-[var(--secondary)]">{description}</p>
+      <div className="orb:space-y-1 orb:max-w-[420px]">
+        <h3 className="orb:text-[18px] orb:leading-[24px] orb:font-semibold orb:text-[var(--text)]">{title}</h3>
+        <p className="orb:text-[14px] orb:leading-[20px] orb:text-[var(--secondary)]">{description}</p>
       </div>
-      {action && <div className="mt-1">{action}</div>}
+      {action && <div className="orb:mt-1">{action}</div>}
     </Card>
   );
 }
@@ -78,13 +78,13 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <Card className="p-6 flex flex-col items-start gap-3">
-      <div className="flex items-start gap-3">
+    <Card className="orb:p-6 orb:flex orb:flex-col orb:items-start orb:gap-3">
+      <div className="orb:flex orb:items-start orb:gap-3">
         <IconTile icon={AlertCircle} size="md" tone="danger" />
-        <div className="min-w-0">
-          <p className="text-[15px] leading-[21px] font-semibold text-[var(--text)]">{message}</p>
+        <div className="orb:min-w-0">
+          <p className="orb:text-[15px] orb:leading-[21px] orb:font-semibold orb:text-[var(--text)]">{message}</p>
           {detail && (
-            <p className="mt-1 text-[13px] leading-[18px] text-[var(--secondary)]">{detail}</p>
+            <p className="orb:mt-1 orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)]">{detail}</p>
           )}
         </div>
       </div>
@@ -107,14 +107,14 @@ export function OfflineNotice({
   return (
     <div
       role="status"
-      className="rounded-[12px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[13px] leading-[18px] text-[var(--secondary)]"
+      className="orb:rounded-[12px] orb:border orb:border-[var(--border)] orb:bg-[var(--raised)] orb:px-3.5 orb:py-2.5 orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2 orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)]"
     >
-      <span className="inline-flex items-center gap-2">
-        <WifiOff className="w-4 h-4 text-[var(--muted)] shrink-0" aria-hidden="true" />
+      <span className="orb:inline-flex orb:items-center orb:gap-2">
+        <WifiOff className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" aria-hidden="true" />
         <span>{message}</span>
       </span>
       {onRetry && (
-        <Button variant="ghost" className="min-h-[32px] px-2.5 text-[12px]" onClick={onRetry}>
+        <Button variant="ghost" className="orb:min-h-[32px] orb:px-2.5 orb:text-[12px]" onClick={onRetry}>
           Повторить
         </Button>
       )}

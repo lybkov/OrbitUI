@@ -31,7 +31,7 @@ export function Popover({
           sideOffset={8}
           collisionPadding={12}
           className={cn(
-            "orb-popover z-[var(--z-menu)] w-[min(320px,calc(100vw-24px))] p-4 outline-none",
+            "orb-popover orb:z-[var(--z-menu)] orb:w-[min(320px,calc(100vw-24px))] orb:p-4 orb:outline-none",
             className,
           )}
         >

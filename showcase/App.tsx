@@ -174,7 +174,7 @@ const HISTORY_ROWS: HistoryRow[] = [
 
 const HISTORY_COLUMNS: HistoryColumn<HistoryRow>[] = [
   { id: "date", label: "Время", render: (r) => <span className="tabular-nums">{r.date}</span> },
-  { id: "service", label: "Сервис", render: (r) => <span className="font-medium">{r.service}</span> },
+  { id: "service", label: "Сервис", render: (r) => <span className="orb:font-medium">{r.service}</span> },
   { id: "duration", label: "Задержка", align: "end", render: (r) => <span className="tabular-nums">{r.duration}</span> },
   {
     id: "status",
@@ -296,16 +296,16 @@ function ShowcaseContent({
 
   if (activePath === "/loading") {
     return (
-      <div className="space-y-6">
+      <div className="orb:space-y-6">
         <PageHeading
           title="Загрузка и скелетоны"
           description="Единый стандарт Fluid Shape: FluidLoader, PageLoader, AppLoader, InlineLoader и PageSkeleton"
         />
 
         {showAppLoader && (
-          <div className="relative">
+          <div className="orb:relative">
             <AppLoader appName="OrbitUI" label="Проверка сессии и загрузка профиля..." />
-            <div className="fixed bottom-8 inset-x-0 z-[calc(var(--z-dialog)+1)] flex justify-center">
+            <div className="orb:fixed orb:bottom-8 orb:inset-x-0 orb:z-[calc(var(--z-dialog)+1)] orb:flex orb:justify-center">
               <Button variant="secondary" onClick={() => setShowAppLoader(false)}>
                 Завершить AppLoader
               </Button>
@@ -313,20 +313,20 @@ function ShowcaseContent({
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card className="space-y-4">
+        <div className="orb:grid orb:grid-cols-1 orb:lg:grid-cols-2 orb:gap-6">
+          <Card className="orb:space-y-4">
             <CardHeader title="FluidLoader — размеры" description="16, 24, 32, 44 (по умолчанию) и 64 px" />
-            <div className="flex flex-wrap items-center gap-6 py-2">
+            <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-6 orb:py-2">
               {([16, 24, 32, 44, 64] as const).map((sz) => (
-                <div key={sz} className="flex flex-col items-center gap-2">
+                <div key={sz} className="orb:flex orb:flex-col orb:items-center orb:gap-2">
                   <FluidLoader size={sz} />
-                  <span className="text-[12px] text-[var(--muted)] tabular-nums">{sz} px</span>
+                  <span className="orb:text-[12px] orb:text-[var(--muted)] tabular-nums">{sz} px</span>
                 </div>
               ))}
             </div>
             <Divider />
-            <div className="flex flex-wrap items-center gap-4">
-              <span className="text-[13px] text-[var(--secondary)]">InlineLoader:</span>
+            <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-4">
+              <span className="orb:text-[13px] orb:text-[var(--secondary)]">InlineLoader:</span>
               <InlineLoader size={16} />
               <InlineLoader size={24} />
               <Button
@@ -354,15 +354,15 @@ function ShowcaseContent({
             </div>
           </Card>
 
-          <Card className="space-y-4">
+          <Card className="orb:space-y-4">
             <CardHeader title="PageLoader" description="Центрирование в рабочей области (44 px, отступ 20 px)" />
-            <PageLoader label="Загрузка данных рабочего пространства..." className="min-h-[200px] py-4" />
+            <PageLoader label="Загрузка данных рабочего пространства..." className="orb:min-h-[200px] orb:py-4" />
           </Card>
         </div>
 
-        <Card className="space-y-4">
+        <Card className="orb:space-y-4">
           <CardHeader title="InlineQuickEntry — успешная и ошибочная отправка" />
-          <div className="flex items-center gap-3">
+          <div className="orb:flex orb:items-center orb:gap-3">
             <Switch
               checked={simulateEntryError}
               onCheckedChange={setSimulateEntryError}
@@ -381,7 +381,7 @@ function ShowcaseContent({
           />
         </Card>
 
-        <Card className="space-y-4">
+        <Card className="orb:space-y-4">
           <CardHeader
             title="Переход между состояниями"
             end={
@@ -397,7 +397,7 @@ function ShowcaseContent({
               />
             }
           />
-          {demoState === "loading" && <PageLoader label="Загрузка содержимого..." className="min-h-[160px] py-4" />}
+          {demoState === "loading" && <PageLoader label="Загрузка содержимого..." className="orb:min-h-[160px] orb:py-4" />}
           {demoState === "success" && (
             <Alert tone="success" title="Данные загружены">
               Все показатели успешно обновлены.
@@ -415,7 +415,7 @@ function ShowcaseContent({
           )}
         </Card>
 
-        <Card className="space-y-4">
+        <Card className="orb:space-y-4">
           <CardHeader
             title="PageSkeleton — варианты"
             end={
@@ -440,12 +440,12 @@ function ShowcaseContent({
 
   if (activePath === "/auth") {
     return (
-      <div className="space-y-6">
+      <div className="orb:space-y-6">
         <PageHeading
           title="AuthScreen"
           description="Готовое окно авторизации с поддержкой состояний загрузки, ошибок, истечения сессии и отсутствия доступа"
         />
-        <Card className="p-4 flex flex-wrap items-center gap-2">
+        <Card className="orb:p-4 orb:flex orb:flex-wrap orb:items-center orb:gap-2">
           <SegmentedControl
             value={authStatus}
             onChange={(v) => setAuthStatus(v as AuthScreenStatus)}
@@ -459,14 +459,14 @@ function ShowcaseContent({
             ]}
           />
         </Card>
-        <div className="rounded-[24px] overflow-hidden border border-[var(--border)]">
+        <div className="orb:rounded-[24px] orb:overflow-hidden orb:border orb:border-[var(--border)]">
           <AuthScreen
             appName="OrbitUI"
             subtitle="Вход в рабочее пространство"
             status={authStatus}
             onLogin={() => pushToast({ title: "Нажата кнопка входа", tone: "info" })}
             onRetry={() => setAuthStatus("idle")}
-            className="min-h-[460px]"
+            className="orb:min-h-[460px]"
           />
         </div>
       </div>
@@ -475,7 +475,7 @@ function ShowcaseContent({
 
   if (activePath === "/appearance") {
     return (
-      <div className="space-y-6">
+      <div className="orb:space-y-6">
         <PageHeading
           title="Оформление и темы"
           description="Светлая, тёмная и системная темы, акцентные цвета с WCAG-проверкой контраста, плотность и материалы"
@@ -534,7 +534,7 @@ function ShowcaseContent({
 
   if (activePath === "/components") {
     return (
-      <div className="space-y-6">
+      <div className="orb:space-y-6">
         <PageHeading
           title="Каталог компонентов"
           description="Все универсальные элементы OrbitUI в едином визуальном стиле"
@@ -549,7 +549,7 @@ function ShowcaseContent({
                 })
               }
             >
-              <Bell className="w-4 h-4" />
+              <Bell className="orb:w-4 orb:h-4" />
               <span>Показать Toast</span>
             </Button>
           }
@@ -564,10 +564,10 @@ function ShowcaseContent({
             <TabsTrigger value="overlays">Диалоги и состояния</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="basic" className="space-y-6">
-            <Card className="space-y-4">
+          <TabsContent value="basic" className="orb:space-y-6">
+            <Card className="orb:space-y-4">
               <CardHeader title="Кнопки и действия" description="Варианты primary, secondary, ghost, danger" />
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-3">
                 <Button variant="primary">Primary</Button>
                 <Button variant="secondary">Secondary</Button>
                 <Button variant="ghost">Ghost</Button>
@@ -576,17 +576,17 @@ function ShowcaseContent({
                   Disabled
                 </Button>
                 <IconButton aria-label="Добавить">
-                  <Plus className="w-4 h-4" />
+                  <Plus className="orb:w-4 orb:h-4" />
                 </IconButton>
                 <IconButton aria-label="Удалить">
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="orb:w-4 orb:h-4" />
                 </IconButton>
               </div>
             </Card>
 
-            <Card className="space-y-4">
+            <Card className="orb:space-y-4">
               <CardHeader title="Бейджи, чипы, иконки и статусы" />
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-3">
                 <Badge tone="neutral">Neutral</Badge>
                 <Badge tone="accent">Accent</Badge>
                 <Badge tone="success">Success</Badge>
@@ -596,7 +596,7 @@ function ShowcaseContent({
                 <Chip>Обычный чип</Chip>
               </div>
               <Divider />
-              <div className="flex flex-wrap items-center gap-4">
+              <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-4">
                 <IconTile icon={Server} tone="accent" />
                 <IconTile icon={ShieldCheck} tone="success" />
                 <IconTile icon={Activity} tone="warning" />
@@ -609,7 +609,7 @@ function ShowcaseContent({
               </div>
             </Card>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="orb:grid orb:grid-cols-1 orb:md:grid-cols-2 orb:gap-4">
               <Alert tone="info" title="Информация">
                 Стандартное информационное сообщение.
               </Alert>
@@ -625,10 +625,10 @@ function ShowcaseContent({
             </div>
           </TabsContent>
 
-          <TabsContent value="forms" className="space-y-6">
-            <Card className="space-y-4">
+          <TabsContent value="forms" className="orb:space-y-6">
+            <Card className="orb:space-y-4">
               <CardHeader title="Поля ввода и переключатели" />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="orb:grid orb:grid-cols-1 orb:md:grid-cols-2 orb:gap-4">
                 <Input
                   label="Название"
                   value={inputVal}
@@ -645,12 +645,12 @@ function ShowcaseContent({
                     { value: "wide", label: "Расширенный" },
                   ]}
                 />
-                <div className="space-y-1.5">
-                  <span className="text-[13px] font-medium text-[var(--secondary)]">Дата</span>
+                <div className="orb:space-y-1.5">
+                  <span className="orb:text-[13px] orb:font-medium orb:text-[var(--secondary)]">Дата</span>
                   <DatePicker value={dateVal} onChange={setDateVal} />
                 </div>
-                <div className="space-y-1.5">
-                  <span className="text-[13px] font-medium text-[var(--secondary)]">Период</span>
+                <div className="orb:space-y-1.5">
+                  <span className="orb:text-[13px] orb:font-medium orb:text-[var(--secondary)]">Период</span>
                   <DateRangePicker value={periodVal} onChange={setPeriodVal} timeZone="UTC" />
                 </div>
               </div>
@@ -660,7 +660,7 @@ function ShowcaseContent({
                 onChange={(e) => setTextareaVal(e.target.value)}
                 rows={3}
               />
-              <div className="flex flex-wrap items-center gap-6 pt-2">
+              <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-6 orb:pt-2">
                 <Checkbox
                   checked={checked}
                   onCheckedChange={(v) => setChecked(Boolean(v))}
@@ -681,7 +681,7 @@ function ShowcaseContent({
                 />
               </div>
               <Divider />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="orb:grid orb:grid-cols-1 orb:md:grid-cols-2 orb:gap-4">
                 <NumberInput
                   label="Количество воркеров"
                   value={numVal}
@@ -714,7 +714,7 @@ function ShowcaseContent({
             </Card>
           </TabsContent>
 
-          <TabsContent value="data" className="space-y-6">
+          <TabsContent value="data" className="orb:space-y-6">
             <PageToolbar
               rows={[
                 {
@@ -724,14 +724,14 @@ function ShowcaseContent({
                       value={searchFilter}
                       onChange={(e) => setSearchFilter(e.target.value)}
                       placeholder="Фильтр записей..."
-                      className="w-full sm:w-[260px]"
+                      className="orb:w-full orb:sm:w-[260px]"
                     />
                   ),
                   actions: [
                     {
                       id: "refresh",
                       label: "Обновить",
-                      icon: <RefreshCw className="w-4 h-4" />,
+                      icon: <RefreshCw className="orb:w-4 orb:h-4" />,
                       variant: "primary",
                       primary: true,
                       onClick: () => pushToast({ title: "Обновлено", tone: "info" }),
@@ -746,7 +746,7 @@ function ShowcaseContent({
               chips={activeFilters}
               onReset={() => setSearchFilter("")}
             >
-              <p className="text-[13px] text-[var(--secondary)]">Панель фильтров в Popover/BottomSheet</p>
+              <p className="orb:text-[13px] orb:text-[var(--secondary)]">Панель фильтров в Popover/BottomSheet</p>
             </FilterPanel>
 
             <HistoryCard
@@ -774,8 +774,8 @@ function ShowcaseContent({
               />
             </HistoryCard>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card className="space-y-4">
+            <div className="orb:grid orb:grid-cols-1 orb:lg:grid-cols-2 orb:gap-6">
+              <Card className="orb:space-y-4">
                 <CardHeader title="Прогресс и уведомления" />
                 <ProgressCell
                   label="Рабочее время"
@@ -793,22 +793,22 @@ function ShowcaseContent({
                 />
               </Card>
 
-              <Card className="space-y-4">
+              <Card className="orb:space-y-4">
                 <CardHeader title="Сортируемый список (DnD)" />
                 <SortableList
                   items={sortableItems}
                   onReorder={setSortableItems}
                   renderItem={(item) => (
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-[14px]">{item.name}</span>
-                      <span className="text-[12px] text-[var(--muted)]">{item.url}</span>
+                    <div className="orb:flex orb:items-center orb:justify-between orb:gap-2">
+                      <span className="orb:font-medium orb:text-[14px]">{item.name}</span>
+                      <span className="orb:text-[12px] orb:text-[var(--muted)]">{item.url}</span>
                     </div>
                   )}
                 />
               </Card>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="orb:grid orb:grid-cols-1 orb:lg:grid-cols-2 orb:gap-6">
               <CalendarView
                 events={SAMPLE_EVENTS}
                 month={calMonth}
@@ -820,13 +820,13 @@ function ShowcaseContent({
               />
               <Card>
                 <CardHeader title="Ближайшие события" />
-                <div className="mt-4">
+                <div className="orb:mt-4">
                   <AgendaList events={SAMPLE_EVENTS} timeZone="UTC" todayDate="2026-12-11" />
                 </div>
               </Card>
             </div>
 
-            <Card className="space-y-4">
+            <Card className="orb:space-y-4">
               <CardHeader title="DataTable (сортировка и выбор)" />
               <DataTable
                 rows={HISTORY_ROWS}
@@ -847,8 +847,8 @@ function ShowcaseContent({
               />
             </Card>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card className="space-y-4">
+            <div className="orb:grid orb:grid-cols-1 orb:lg:grid-cols-2 orb:gap-6">
+              <Card className="orb:space-y-4">
                 <CardHeader title="DonutChart и Sparkline" />
                 <DonutChart
                   centerValue="128"
@@ -860,13 +860,13 @@ function ShowcaseContent({
                   ]}
                 />
                 <Divider />
-                <div className="flex items-center justify-between">
-                  <span className="text-[13px] text-[var(--secondary)]">Задержка за 7 дней</span>
+                <div className="orb:flex orb:items-center orb:justify-between">
+                  <span className="orb:text-[13px] orb:text-[var(--secondary)]">Задержка за 7 дней</span>
                   <Sparkline data={[22, 28, 19, 34, 25, 18, 21]} tone="success" />
                 </div>
               </Card>
 
-              <Card className="space-y-4">
+              <Card className="orb:space-y-4">
                 <CardHeader title="Timeline" />
                 <Timeline
                   items={[
@@ -879,8 +879,8 @@ function ShowcaseContent({
             </div>
           </TabsContent>
 
-          <TabsContent value="specialized" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <TabsContent value="specialized" className="orb:space-y-6">
+            <div className="orb:grid orb:grid-cols-1 orb:md:grid-cols-2 orb:gap-4">
               <EntityCard
                 title="Сервис My."
                 subtitle="my.lybkov.ru"
@@ -919,11 +919,11 @@ function ShowcaseContent({
                 collapsible
                 defaultOpen={false}
               >
-                <p className="text-[13px] text-[var(--secondary)]">Issuer: https://auth.lybkov.ru</p>
+                <p className="orb:text-[13px] orb:text-[var(--secondary)]">Issuer: https://auth.lybkov.ru</p>
               </IntegrationCard>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="orb:grid orb:grid-cols-1 orb:lg:grid-cols-2 orb:gap-6">
               <BentoTracker
                 title="Трекер фокуса"
                 current={trackerMinutes}
@@ -937,7 +937,7 @@ function ShowcaseContent({
                 ]}
                 onAdd={(amt) => setTrackerMinutes((m) => m + amt)}
               />
-              <Card className="space-y-3">
+              <Card className="orb:space-y-3">
                 <CardHeader title="InlineQuickEntry" description="Быстрое добавление задач или записей" />
                 <InlineQuickEntry
                   presets={["Проверить логи", "Обновить сервис", "Создать бэкап"]}
@@ -980,10 +980,10 @@ function ShowcaseContent({
             />
           </TabsContent>
 
-          <TabsContent value="overlays" className="space-y-6">
-            <Card className="space-y-4">
+          <TabsContent value="overlays" className="orb:space-y-6">
+            <Card className="orb:space-y-4">
               <CardHeader title="Диалоги, меню и всплывающие окна" />
-              <div className="flex flex-wrap gap-3">
+              <div className="orb:flex orb:flex-wrap orb:gap-3">
                 <Button variant="secondary" onClick={() => setModalOpen(true)}>
                   Modal
                 </Button>
@@ -1004,7 +1004,7 @@ function ShowcaseContent({
                 </Button>
 
                 <Popover trigger={<Button variant="ghost">Popover</Button>}>
-                  <div className="p-3 text-[13px] max-w-[220px]">
+                  <div className="orb:p-3 orb:text-[13px] orb:max-w-[220px]">
                     Стеклянный Popover с автоматическим позиционированием.
                   </div>
                 </Popover>
@@ -1020,7 +1020,7 @@ function ShowcaseContent({
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
-                      className="text-[var(--danger)]"
+                      className="orb:text-[var(--danger)]"
                       onSelect={() => pushToast({ title: "Удаление", tone: "danger" })}
                     >
                       Удалить
@@ -1030,7 +1030,7 @@ function ShowcaseContent({
               </div>
             </Card>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="orb:grid orb:grid-cols-1 orb:md:grid-cols-2 orb:gap-4">
               <EmptyState
                 icon={Layers}
                 title="Нет элементов"
@@ -1045,10 +1045,10 @@ function ShowcaseContent({
               <PermissionDenied />
             </div>
 
-            <Card className="space-y-3">
+            <Card className="orb:space-y-3">
               <CardHeader title="SkeletonBlock" />
-              <SkeletonBlock className="h-5 w-1/3" />
-              <SkeletonBlock className="h-12 w-full" />
+              <SkeletonBlock className="orb:h-5 orb:w-1/3" />
+              <SkeletonBlock className="orb:h-12 orb:w-full" />
             </Card>
 
             <Modal
@@ -1057,8 +1057,8 @@ function ShowcaseContent({
               title="Модальное окно"
               description="Базовый Modal на Radix Dialog"
             >
-              <div className="space-y-3">
-                <p className="text-[14px] text-[var(--secondary)]">Содержимое модального окна OrbitUI.</p>
+              <div className="orb:space-y-3">
+                <p className="orb:text-[14px] orb:text-[var(--secondary)]">Содержимое модального окна OrbitUI.</p>
                 <Button variant="secondary" onClick={() => setConfirmOpen(true)}>
                   Вложенный ConfirmDialog
                 </Button>
@@ -1066,13 +1066,13 @@ function ShowcaseContent({
             </Modal>
 
             <BottomSheet open={sheetOpen} onOpenChange={setSheetOpen} title="BottomSheet">
-              <p className="text-[14px] text-[var(--secondary)]">
+              <p className="orb:text-[14px] orb:text-[var(--secondary)]">
                 Нижняя шторка для мобильных и быстрых действий.
               </p>
             </BottomSheet>
 
             <AdaptiveDialog open={adaptiveOpen} onOpenChange={setAdaptiveOpen} title="AdaptiveDialog">
-              <p className="text-[14px] text-[var(--secondary)]">
+              <p className="orb:text-[14px] orb:text-[var(--secondary)]">
                 На десктопе — Modal, на мобильных — BottomSheet.
               </p>
             </AdaptiveDialog>
@@ -1121,13 +1121,13 @@ function ShowcaseContent({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="orb:space-y-6">
       <PageHeading
         title="OrbitUI Showcase"
         description="Демонстрация Bento-композиций, карточек метрик, графиков ECharts и интерактивных виджетов"
         actions={
           <Button variant="primary" onClick={() => onNavigate("/components")}>
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="orb:w-4 orb:h-4" />
             <span>Открыть каталог</span>
           </Button>
         }
@@ -1205,16 +1205,16 @@ function ShowcaseContent({
 
         <BentoCell span={4}>
           <BentoStatus title="Состояние узлов">
-            <div className="space-y-2.5 text-[13px]">
-              <div className="flex items-center justify-between">
+            <div className="orb:space-y-2.5 orb:text-[13px]">
+              <div className="orb:flex orb:items-center orb:justify-between">
                 <span>my.lybkov.ru</span>
                 <Badge tone="success">Online</Badge>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="orb:flex orb:items-center orb:justify-between">
                 <span>auth.lybkov.ru</span>
                 <Badge tone="success">Online</Badge>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="orb:flex orb:items-center orb:justify-between">
                 <span>proxmox-01</span>
                 <Badge tone="warning">Load 74%</Badge>
               </div>
@@ -1237,15 +1237,15 @@ function ShowcaseContent({
           <BentoCard title="Быстрые действия">
             <BentoQuickActions columns={2}>
               <Button variant="quick" onClick={() => onNavigate("/components")}>
-                <Layers className="w-4 h-4" />
+                <Layers className="orb:w-4 orb:h-4" />
                 <span>Каталог UI</span>
               </Button>
               <Button variant="quick" onClick={() => onNavigate("/appearance")}>
-                <Palette className="w-4 h-4" />
+                <Palette className="orb:w-4 orb:h-4" />
                 <span>Темы</span>
               </Button>
               <Button variant="quick" onClick={() => onNavigate("/auth")}>
-                <ShieldCheck className="w-4 h-4" />
+                <ShieldCheck className="orb:w-4 orb:h-4" />
                 <span>Окно входа</span>
               </Button>
             </BentoQuickActions>
@@ -1264,15 +1264,15 @@ function ShowcaseContent({
         </BentoCell>
         <BentoCell span={6}>
           <BentoActivity title="Последняя активность">
-            <div className="space-y-2.5 text-[13px]">
-              <div className="flex items-center justify-between">
+            <div className="orb:space-y-2.5 orb:text-[13px]">
+              <div className="orb:flex orb:items-center orb:justify-between">
                 <span>Сборка @lybkov/orbitui</span>
-                <span className="inline-flex items-center gap-1 text-[var(--success)]">
-                  <Check className="w-3.5 h-3.5" />
+                <span className="orb:inline-flex orb:items-center orb:gap-1 orb:text-[var(--success)]">
+                  <Check className="orb:w-3.5 orb:h-3.5" />
                   Готово
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[var(--secondary)]">
+              <div className="orb:flex orb:items-center orb:justify-between orb:text-[var(--secondary)]">
                 <span>Проверка ServiceSwitcher API</span>
                 <span>2 мин назад</span>
               </div>
@@ -1282,7 +1282,7 @@ function ShowcaseContent({
       </BentoGrid>
 
       <BentoCard title="Быстрый старт" description="Минимальный пример подключения OrbitUI">
-        <pre className="text-[12px] leading-[18px] p-3.5 rounded-[14px] bg-[var(--input)] border border-[var(--border)] overflow-x-auto text-[var(--text)]">
+        <pre className="orb:text-[12px] orb:leading-[18px] orb:p-3.5 orb:rounded-[14px] orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:overflow-x-auto orb:text-[var(--text)]">
 {`import { OrbitProvider, AppShell, BentoGrid, MetricCard } from "@lybkov/orbitui";
 import "@lybkov/orbitui/styles.css";`}
         </pre>
@@ -1320,7 +1320,7 @@ export default function App() {
           kind: "data",
           route: item.route,
           keywords: [item.category],
-          icon: <Sliders className="w-4 h-4" />,
+          icon: <Sliders className="orb:w-4 orb:h-4" />,
         }));
         return { entries, hasMore: false };
       },
@@ -1337,7 +1337,7 @@ export default function App() {
         kind: "setting",
         route: "/appearance",
         keywords: ["accent", "color", "цвет"],
-        icon: <Settings className="w-4 h-4" />,
+        icon: <Settings className="orb:w-4 orb:h-4" />,
       },
       {
         id: "action-calendar",
@@ -1346,7 +1346,7 @@ export default function App() {
         kind: "action",
         route: "/components",
         keywords: ["calendar", "events", "календарь"],
-        icon: <Calendar className="w-4 h-4" />,
+        icon: <Calendar className="orb:w-4 orb:h-4" />,
       },
     ],
     [],

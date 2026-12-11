@@ -110,31 +110,31 @@ export function ServiceStatus({
       role="status"
       aria-label={`Состояние сервиса: ${accessibleText}`}
       title={accessibleText}
-      className="min-h-[44px] md:min-h-[var(--button-h)] px-1.5 md:px-2 inline-flex items-center gap-1.5 select-none"
+      className="orb:min-h-[44px] orb:md:min-h-[var(--button-h)] orb:px-1.5 orb:md:px-2 orb:inline-flex orb:items-center orb:gap-1.5 orb:select-none"
     >
       <span
-        className="relative w-6 h-6 inline-flex items-center justify-center shrink-0"
+        className="orb:relative orb:w-6 orb:h-6 orb:inline-flex orb:items-center orb:justify-center orb:shrink-0"
         aria-hidden="true"
       >
         <span
           className={cn(
-            "absolute w-[22px] h-[22px] rounded-full",
+            "orb:absolute orb:w-[22px] orb:h-[22px] orb:rounded-full",
             meta.outerClass,
             meta.animateHalo && "lyb-status-halo",
           )}
         />
         <span
           className={cn(
-            "absolute w-[14px] h-[14px] rounded-full",
+            "orb:absolute orb:w-[14px] orb:h-[14px] orb:rounded-full",
             meta.haloClass,
             meta.animateHalo && "lyb-status-halo",
           )}
         />
-        <span className={cn("relative w-2 h-2 rounded-full", meta.dotClass)} />
+        <span className={cn("orb:relative orb:w-2 orb:h-2 orb:rounded-full", meta.dotClass)} />
       </span>
       <span
         className={cn(
-          "hidden md:inline text-[13px] leading-[18px] font-medium whitespace-nowrap",
+          "orb:hidden orb:md:inline orb:text-[13px] orb:leading-[18px] orb:font-medium orb:whitespace-nowrap",
           meta.colorClass,
         )}
       >
@@ -142,7 +142,7 @@ export function ServiceStatus({
       </span>
       {pendingCount > 0 && (
         <span
-          className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0"
+          className="orb:w-1.5 orb:h-1.5 orb:rounded-full orb:bg-[var(--accent)] orb:shrink-0"
           aria-hidden="true"
         />
       )}

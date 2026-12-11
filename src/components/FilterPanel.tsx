@@ -50,10 +50,10 @@ export function FilterPanel({
 
   const triggerLabel = (
     <>
-      <ListFilter className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <ListFilter className="orb:w-4 orb:h-4 orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
       <span>Фильтры</span>
       {activeCount > 0 && (
-        <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] text-[11px] leading-none font-semibold inline-flex items-center justify-center tabular-nums">
+        <span className="orb:min-w-[18px] orb:h-[18px] orb:px-1 orb:rounded-full orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:text-[11px] orb:leading-none orb:font-semibold orb:inline-flex orb:items-center orb:justify-center tabular-nums">
           {activeCount}
         </span>
       )}
@@ -61,10 +61,10 @@ export function FilterPanel({
   );
 
   const filterBody = (
-    <div className="space-y-4">
+    <div className="orb:space-y-4">
       {children}
       {(onReset || onApply) && (
-        <div className="pt-3 border-t border-[var(--divider)] flex items-center justify-end gap-2">
+        <div className="orb:pt-3 orb:border-t orb:border-[var(--divider)] orb:flex orb:items-center orb:justify-end orb:gap-2">
           {onReset && (
             <Button
               variant="ghost"
@@ -121,14 +121,14 @@ export function FilterPanel({
               {triggerLabel}
             </Button>
           }
-          className="w-[360px]"
+          className="orb:w-[360px]"
         >
           {filterBody}
         </Popover>
       )}
 
       {chips.length > 0 && (
-        <div className={cn("w-full basis-full flex flex-wrap items-center gap-2 pt-1")}>
+        <div className={cn("orb:w-full orb:basis-full orb:flex orb:flex-wrap orb:items-center orb:gap-2 orb:pt-1")}>
           {chips.map((chip) => (
             <Chip key={chip.id} onRemove={chip.onRemove}>
               {chip.label}
@@ -138,7 +138,7 @@ export function FilterPanel({
             <button
               type="button"
               onClick={onReset}
-              className="text-[12px] leading-[18px] font-medium text-[var(--accent-ink)] hover:underline cursor-pointer px-1"
+              className="orb:text-[12px] orb:leading-[18px] orb:font-medium orb:text-[var(--accent-ink)] orb:hover:underline orb:cursor-pointer orb:px-1"
             >
               Сбросить всё
             </button>

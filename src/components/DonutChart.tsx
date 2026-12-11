@@ -99,20 +99,20 @@ export function DonutChart({
   }, [segments, centerValue, centerLabel, resolvedTheme]);
 
   return (
-    <div className={cn("flex flex-col sm:flex-row items-center gap-4", className)}>
-      <div ref={hostRef} style={{ height, width: height }} className="shrink-0" />
-      <ul className="flex-1 min-w-0 w-full space-y-1.5 text-[13px]">
+    <div className={cn("orb:flex orb:flex-col orb:sm:flex-row orb:items-center orb:gap-4", className)}>
+      <div ref={hostRef} style={{ height, width: height }} className="orb:shrink-0" />
+      <ul className="orb:flex-1 orb:min-w-0 orb:w-full orb:space-y-1.5 orb:text-[13px]">
         {segments.map((seg, idx) => (
-          <li key={seg.id} className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2 min-w-0">
+          <li key={seg.id} className="orb:flex orb:items-center orb:justify-between orb:gap-2">
+            <span className="orb:flex orb:items-center orb:gap-2 orb:min-w-0">
               <span
                 aria-hidden="true"
-                className="w-2.5 h-2.5 rounded-full shrink-0"
+                className="orb:w-2.5 orb:h-2.5 orb:rounded-full orb:shrink-0"
                 style={{ backgroundColor: seg.color ?? DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length] }}
               />
-              <span className="text-[var(--secondary)] truncate">{seg.label}</span>
+              <span className="orb:text-[var(--secondary)] orb:truncate">{seg.label}</span>
             </span>
-            <span className="font-semibold text-[var(--heading)] tabular-nums shrink-0">
+            <span className="orb:font-semibold orb:text-[var(--heading)] tabular-nums orb:shrink-0">
               {seg.value}
             </span>
           </li>

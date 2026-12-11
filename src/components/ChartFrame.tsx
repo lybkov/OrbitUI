@@ -402,15 +402,15 @@ export function ChartFrame({
   const latestPoint = numericValues[numericValues.length - 1];
 
   return (
-    <div className={cn("orb-card flex flex-col gap-4", className)}>
+    <div className={cn("orb-card orb:flex orb:flex-col orb:gap-4", className)}>
       {(title || controls) && (
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="orb:flex orb:flex-col orb:md:flex-row orb:md:items-center orb:justify-between orb:gap-3">
           {title && (
-            <h2 className="text-[18px] leading-[24px] md:text-[22px] md:leading-[28px] font-semibold text-[var(--text)]">
+            <h2 className="orb:text-[18px] orb:leading-[24px] orb:md:text-[22px] orb:md:leading-[28px] orb:font-semibold orb:text-[var(--text)]">
               {title}
             </h2>
           )}
-          {controls && <div className="shrink-0">{controls}</div>}
+          {controls && <div className="orb:shrink-0">{controls}</div>}
         </div>
       )}
 
@@ -419,7 +419,7 @@ export function ChartFrame({
       <div
         ref={containerRef}
         style={{ height: `${height}px` }}
-        className="w-full min-w-0"
+        className="orb:w-full orb:min-w-0"
         role="img"
         aria-label={
           summaryLabel ??
@@ -427,7 +427,7 @@ export function ChartFrame({
         }
       />
 
-      <div className="sr-only">
+      <div className="orb:sr-only">
         <table aria-label={title ?? "Данные графика"}>
           <thead>
             <tr>

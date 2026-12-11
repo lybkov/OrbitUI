@@ -94,7 +94,7 @@ function HeaderRightActions({
     typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
   return (
-    <div className="flex items-center gap-2 md:gap-3 shrink-0">
+    <div className="orb:flex orb:items-center orb:gap-2 orb:md:gap-3 orb:shrink-0">
       {headerActions}
 
       {serviceStatus && (
@@ -111,15 +111,15 @@ function HeaderRightActions({
           type="button"
           aria-label={`Поиск · ${isMac ? "⌘ K" : "Ctrl+K"}`}
           onClick={openSearch}
-          className="w-[44px] h-[44px] md:w-[164px] md:h-[var(--button-h)] rounded-full bg-[var(--input)] border border-[var(--border)] text-[var(--secondary)] hover:bg-[var(--raised)] hover:text-[var(--text)] active:scale-[0.98] transition-[background-color,transform] duration-[120ms] ease-[var(--ease)] inline-flex items-center justify-center md:justify-between px-0 md:px-3 gap-2 cursor-pointer shrink-0"
+          className="orb:w-[44px] orb:h-[44px] orb:md:w-[164px] orb:md:h-[var(--button-h)] orb:rounded-full orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:text-[var(--secondary)] orb:hover:bg-[var(--raised)] orb:hover:text-[var(--text)] orb:active:scale-[0.98] orb:transition-[background-color,transform] orb:duration-[120ms] orb:ease-[var(--ease)] orb:inline-flex orb:items-center orb:justify-center orb:md:justify-between orb:px-0 orb:md:px-3 orb:gap-2 orb:cursor-pointer orb:shrink-0"
         >
-          <span className="inline-flex items-center gap-2 min-w-0">
-            <Search className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span className="hidden md:inline text-[14px] leading-[20px] font-medium truncate">
+          <span className="orb:inline-flex orb:items-center orb:gap-2 orb:min-w-0">
+            <Search className="orb:w-[18px] orb:h-[18px] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span className="orb:hidden orb:md:inline orb:text-[14px] orb:leading-[20px] orb:font-medium orb:truncate">
               Поиск
             </span>
           </span>
-          <kbd className="hidden md:inline-flex items-center px-[5px] py-[2px] text-[11px] leading-[14px] font-medium text-[var(--muted)] border border-[var(--border)] rounded-[5px] shrink-0">
+          <kbd className="orb:hidden orb:md:inline-flex orb:items-center orb:px-[5px] orb:py-[2px] orb:text-[11px] orb:leading-[14px] orb:font-medium orb:text-[var(--muted)] orb:border orb:border-[var(--border)] orb:rounded-[5px] orb:shrink-0">
             {isMac ? "⌘ K" : "Ctrl+K"}
           </kbd>
         </button>
@@ -156,10 +156,10 @@ function OrbitSidebar({
         <span
           aria-label={`Уведомлений: ${badgeCount}`}
           className={cn(
-            "rounded-full bg-[var(--accent-solid)] text-[var(--on-accent)] text-[10px] font-semibold inline-flex items-center justify-center tabular-nums",
+            "orb:rounded-full orb:bg-[var(--accent-solid)] orb:text-[var(--on-accent)] orb:text-[10px] orb:font-semibold orb:inline-flex orb:items-center orb:justify-center tabular-nums",
             sidebarCollapsed
-              ? "absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1"
-              : "min-w-[20px] h-[20px] px-1.5 shrink-0",
+              ? "orb:absolute orb:-top-1.5 orb:-right-2 orb:min-w-[16px] orb:h-[16px] orb:px-1"
+              : "orb:min-w-[20px] orb:h-[20px] orb:px-1.5 orb:shrink-0",
           )}
         >
           {badgeCount > 99 ? "99+" : badgeCount}
@@ -174,21 +174,21 @@ function OrbitSidebar({
         aria-current={isActive ? "page" : undefined}
         aria-label={sidebarCollapsed ? item.label : undefined}
         className={cn(
-          "relative flex items-center text-left transition-[background-color,color] duration-[120ms] ease-[var(--ease)] cursor-pointer",
+          "orb:relative orb:flex orb:items-center orb:text-left orb:transition-[background-color,color] orb:duration-[120ms] orb:ease-[var(--ease)] orb:cursor-pointer",
           sidebarCollapsed
-            ? "w-[52px] h-[54px] mx-auto justify-center rounded-[16px]"
-            : "w-full h-[48px] px-3.5 gap-3 rounded-[14px]",
+            ? "orb:w-[52px] orb:h-[54px] orb:mx-auto orb:justify-center orb:rounded-[16px]"
+            : "orb:w-full orb:h-[48px] orb:px-3.5 orb:gap-3 orb:rounded-[14px]",
           isActive
-            ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-            : "bg-transparent text-[var(--secondary)] hover:bg-[var(--input)] hover:text-[var(--text)]",
+            ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+            : "orb:bg-transparent orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)]",
         )}
       >
-        <span className="relative inline-flex items-center justify-center shrink-0">
-          <Icon className="w-[24px] h-[24px] shrink-0" strokeWidth={1.85} aria-hidden="true" />
+        <span className="orb:relative orb:inline-flex orb:items-center orb:justify-center orb:shrink-0">
+          <Icon className="orb:w-[24px] orb:h-[24px] orb:shrink-0" strokeWidth={1.85} aria-hidden="true" />
           {sidebarCollapsed && badge}
         </span>
         {!sidebarCollapsed && (
-          <span className="truncate flex-1 text-[14px] leading-[20px] font-medium">
+          <span className="orb:truncate orb:flex-1 orb:text-[14px] orb:leading-[20px] orb:font-medium">
             {item.label}
           </span>
         )}
@@ -211,24 +211,24 @@ function OrbitSidebar({
       title={sidebarCollapsed ? userName : undefined}
       aria-label={`Профиль: ${userName}`}
       className={cn(
-        "flex items-center text-[var(--text)] hover:bg-[var(--input)] transition-colors cursor-pointer",
+        "orb:flex orb:items-center orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-colors orb:cursor-pointer",
         sidebarCollapsed
-          ? "w-[52px] h-[54px] mx-auto justify-center rounded-[16px]"
-          : "h-[48px] px-3 gap-2.5 rounded-[14px] w-full text-left",
+          ? "orb:w-[52px] orb:h-[54px] orb:mx-auto orb:justify-center orb:rounded-[16px]"
+          : "orb:h-[48px] orb:px-3 orb:gap-2.5 orb:rounded-[14px] orb:w-full orb:text-left",
       )}
     >
       <span
         aria-hidden="true"
-        className="w-8 h-8 rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] text-[13px] font-semibold inline-flex items-center justify-center shrink-0"
+        className="orb:w-8 orb:h-8 orb:rounded-full orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:text-[13px] orb:font-semibold orb:inline-flex orb:items-center orb:justify-center orb:shrink-0"
       >
         {getUserInitials(userName)}
       </span>
       {!sidebarCollapsed && (
         <>
-          <span className="flex-1 min-w-0 truncate text-[14px] leading-[20px] font-medium">
+          <span className="orb:flex-1 orb:min-w-0 orb:truncate orb:text-[14px] orb:leading-[20px] orb:font-medium">
             {userName}
           </span>
-          <ChevronsUpDown className="w-4 h-4 text-[var(--muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <ChevronsUpDown className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
         </>
       )}
     </button>
@@ -237,15 +237,15 @@ function OrbitSidebar({
   return (
     <aside
       className={cn(
-        "hidden md:flex md:flex-col fixed left-[18px] top-[104px] bottom-[24px] z-[var(--z-shell)] rounded-[28px] glass py-4 transition-[width] duration-[240ms] ease-[var(--ease)]",
-        sidebarCollapsed ? "w-[82px]" : "w-[224px]",
+        "orb:hidden orb:md:flex orb:md:flex-col orb:fixed orb:left-[18px] orb:top-[104px] orb:bottom-[24px] orb:z-[var(--z-shell)] orb:rounded-[28px] glass orb:py-4 orb:transition-[width] orb:duration-[240ms] orb:ease-[var(--ease)]",
+        sidebarCollapsed ? "orb:w-[82px]" : "orb:w-[224px]",
       )}
       aria-label="Основная навигация"
     >
       <nav
         className={cn(
-          "flex flex-col flex-1 overflow-y-auto orb-scrollbar",
-          sidebarCollapsed ? "gap-[14px] px-2" : "gap-1.5 px-3",
+          "orb:flex orb:flex-col orb:flex-1 orb:overflow-y-auto orb-scrollbar",
+          sidebarCollapsed ? "orb:gap-[14px] orb:px-2" : "orb:gap-1.5 orb:px-3",
         )}
       >
         {mainItems.map(renderItem)}
@@ -253,8 +253,8 @@ function OrbitSidebar({
 
       <div
         className={cn(
-          "pt-3 border-t border-[var(--divider)] flex flex-col gap-1.5 shrink-0",
-          sidebarCollapsed ? "px-2" : "px-3",
+          "orb:pt-3 orb:border-t orb:border-[var(--divider)] orb:flex orb:flex-col orb:gap-1.5 orb:shrink-0",
+          sidebarCollapsed ? "orb:px-2" : "orb:px-3",
         )}
       >
         {bottomItems.map(renderItem)}
@@ -277,17 +277,17 @@ function OrbitSidebar({
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
             aria-label={sidebarCollapsed ? "Развернуть меню" : "Свернуть меню"}
             className={cn(
-              "flex items-center text-[var(--muted)] hover:bg-[var(--input)] hover:text-[var(--text)] transition-colors cursor-pointer",
+              "orb:flex orb:items-center orb:text-[var(--muted)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer",
               sidebarCollapsed
-                ? "w-[52px] h-[44px] mx-auto justify-center rounded-[14px]"
-                : "h-[44px] px-3.5 gap-3 rounded-[14px] text-[13px] font-medium",
+                ? "orb:w-[52px] orb:h-[44px] orb:mx-auto orb:justify-center orb:rounded-[14px]"
+                : "orb:h-[44px] orb:px-3.5 orb:gap-3 orb:rounded-[14px] orb:text-[13px] orb:font-medium",
             )}
           >
             {sidebarCollapsed ? (
-              <PanelLeftOpen className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
+              <PanelLeftOpen className="orb:w-[18px] orb:h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             ) : (
               <>
-                <PanelLeftClose className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                <PanelLeftClose className="orb:w-[18px] orb:h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                 <span>Свернуть</span>
               </>
             )}
@@ -337,11 +337,11 @@ function OrbitMobileNav({
   return (
     <>
       <nav
-        className="md:hidden fixed bottom-[calc(8px+env(safe-area-inset-bottom,0px))] inset-x-[12px] z-[var(--z-shell)] h-[64px] rounded-[28px] orb-dock px-[6px] flex items-center"
+        className="orb:md:hidden orb:fixed orb:bottom-[calc(8px+env(safe-area-inset-bottom,0px))] orb:inset-x-[12px] orb:z-[var(--z-shell)] orb:h-[64px] orb:rounded-[28px] orb-dock orb:px-[6px] orb:flex orb:items-center"
         aria-label="Мобильная навигация"
       >
         <div
-          className="grid w-full h-full items-center"
+          className="orb:grid orb:w-full orb:h-full orb:items-center"
           style={{ gridTemplateColumns: `repeat(${dockItems.length + 1}, minmax(0, 1fr))` }}
         >
           {dockItems.map((item) => {
@@ -354,14 +354,14 @@ function OrbitMobileNav({
                 onClick={() => onSelect(item)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 min-w-0 min-h-[48px] rounded-[16px] px-1 text-[10px] leading-[14px] font-medium transition-colors cursor-pointer",
+                  "orb:flex orb:flex-col orb:items-center orb:justify-center orb:gap-0.5 orb:min-w-0 orb:min-h-[48px] orb:rounded-[16px] orb:px-1 orb:text-[10px] orb:leading-[14px] orb:font-medium orb:transition-colors orb:cursor-pointer",
                   active
-                    ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                    : "text-[var(--secondary)]",
+                    ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+                    : "orb:text-[var(--secondary)]",
                 )}
               >
-                <Icon className="w-[21px] h-[21px]" strokeWidth={1.8} aria-hidden="true" />
-                <span className="truncate max-w-full">{item.mobileLabel ?? item.label}</span>
+                <Icon className="orb:w-[21px] orb:h-[21px]" strokeWidth={1.8} aria-hidden="true" />
+                <span className="orb:truncate orb:max-w-full">{item.mobileLabel ?? item.label}</span>
               </button>
             );
           })}
@@ -372,33 +372,33 @@ function OrbitMobileNav({
             aria-label="Ещё"
             aria-expanded={moreOpen}
             className={cn(
-              "flex flex-col items-center justify-center gap-0.5 min-w-0 min-h-[48px] rounded-[16px] px-1 text-[10px] leading-[14px] font-medium transition-colors cursor-pointer",
+              "orb:flex orb:flex-col orb:items-center orb:justify-center orb:gap-0.5 orb:min-w-0 orb:min-h-[48px] orb:rounded-[16px] orb:px-1 orb:text-[10px] orb:leading-[14px] orb:font-medium orb:transition-colors orb:cursor-pointer",
               isMoreActive || moreOpen
-                ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                : "text-[var(--secondary)]",
+                ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+                : "orb:text-[var(--secondary)]",
             )}
           >
-            <span className="relative inline-flex items-center justify-center">
-              <MoreHorizontal className="w-[21px] h-[21px]" strokeWidth={1.8} aria-hidden="true" />
+            <span className="orb:relative orb:inline-flex orb:items-center orb:justify-center">
+              <MoreHorizontal className="orb:w-[21px] orb:h-[21px]" strokeWidth={1.8} aria-hidden="true" />
               {overflowBadge > 0 && (
                 <span
                   aria-label={`Уведомлений: ${overflowBadge}`}
-                  className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-[var(--accent-solid)] text-[var(--on-accent)] text-[10px] font-semibold inline-flex items-center justify-center tabular-nums"
+                  className="orb:absolute orb:-top-1.5 orb:-right-2 orb:min-w-[16px] orb:h-[16px] orb:px-1 orb:rounded-full orb:bg-[var(--accent-solid)] orb:text-[var(--on-accent)] orb:text-[10px] orb:font-semibold orb:inline-flex orb:items-center orb:justify-center tabular-nums"
                 >
                   {overflowBadge > 99 ? "99+" : overflowBadge}
                 </span>
               )}
             </span>
-            <span className="truncate max-w-full">Ещё</span>
+            <span className="orb:truncate orb:max-w-full">Ещё</span>
           </button>
         </div>
       </nav>
 
       <BottomSheet open={moreOpen} onOpenChange={setMoreOpen} title="Меню и профиль">
-        <div className="space-y-4">
+        <div className="orb:space-y-4">
           {overflowItems.length > 0 && (
             <>
-              <div className="space-y-1">
+              <div className="orb:space-y-1">
                 {overflowItems.map((item) => {
                   const Icon = item.icon;
                   const badgeCount = item.badge ?? 0;
@@ -410,12 +410,12 @@ function OrbitMobileNav({
                         setMoreOpen(false);
                         onSelect(item);
                       }}
-                      className="w-full min-h-[48px] px-3 rounded-[12px] flex items-center gap-3 text-[14px] font-medium text-[var(--text)] hover:bg-[var(--input)] transition-colors cursor-pointer"
+                      className="orb:w-full orb:min-h-[48px] orb:px-3 orb:rounded-[12px] orb:flex orb:items-center orb:gap-3 orb:text-[14px] orb:font-medium orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-colors orb:cursor-pointer"
                     >
-                      <Icon className="w-5 h-5 text-[var(--secondary)]" strokeWidth={1.75} aria-hidden="true" />
-                      <span className="flex-1 text-left">{item.label}</span>
+                      <Icon className="orb:w-5 orb:h-5 orb:text-[var(--secondary)]" strokeWidth={1.75} aria-hidden="true" />
+                      <span className="orb:flex-1 orb:text-left">{item.label}</span>
                       {badgeCount > 0 && (
-                        <span className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-[var(--accent-solid)] text-[var(--on-accent)] text-[11px] font-semibold inline-flex items-center justify-center tabular-nums">
+                        <span className="orb:min-w-[22px] orb:h-[22px] orb:px-1.5 orb:rounded-full orb:bg-[var(--accent-solid)] orb:text-[var(--on-accent)] orb:text-[11px] orb:font-semibold orb:inline-flex orb:items-center orb:justify-center tabular-nums">
                           {badgeCount > 99 ? "99+" : badgeCount}
                         </span>
                       )}
@@ -423,26 +423,26 @@ function OrbitMobileNav({
                   );
                 })}
               </div>
-              <div className="h-px bg-[var(--divider)]" />
+              <div className="orb:h-px orb:bg-[var(--divider)]" />
             </>
           )}
 
-          <div className="flex items-center gap-3 px-2">
+          <div className="orb:flex orb:items-center orb:gap-3 orb:px-2">
             <span
               aria-hidden="true"
-              className="w-9 h-9 rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] text-[14px] font-semibold inline-flex items-center justify-center shrink-0"
+              className="orb:w-9 orb:h-9 orb:rounded-full orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:text-[14px] orb:font-semibold orb:inline-flex orb:items-center orb:justify-center orb:shrink-0"
             >
               {getUserInitials(userName)}
             </span>
-            <div className="min-w-0">
-              <p className="text-[14px] font-semibold text-[var(--text)] truncate">{userName}</p>
-              <p className="text-[12px] text-[var(--muted)] truncate">{roleLabel}</p>
+            <div className="orb:min-w-0">
+              <p className="orb:text-[14px] orb:font-semibold orb:text-[var(--text)] orb:truncate">{userName}</p>
+              <p className="orb:text-[12px] orb:text-[var(--muted)] orb:truncate">{roleLabel}</p>
             </div>
           </div>
 
-          <div className="space-y-2" role="radiogroup" aria-label="Выбор темы">
-            <p className="px-2 text-[12px] font-medium text-[var(--muted)]">Оформление</p>
-            <div className="grid grid-cols-3 gap-2">
+          <div className="orb:space-y-2" role="radiogroup" aria-label="Выбор темы">
+            <p className="orb:px-2 orb:text-[12px] orb:font-medium orb:text-[var(--muted)]">Оформление</p>
+            <div className="orb:grid orb:grid-cols-3 orb:gap-2">
               {themeOptions.map((opt) => {
                 const Icon = opt.icon;
                 const active = theme === opt.id;
@@ -454,14 +454,14 @@ function OrbitMobileNav({
                     aria-checked={active}
                     onClick={() => setThemeMode(opt.id)}
                     className={cn(
-                      "min-h-[44px] px-2 py-2 rounded-[12px] border flex flex-col items-center justify-center gap-1 text-center transition-colors cursor-pointer",
+                      "orb:min-h-[44px] orb:px-2 orb:py-2 orb:rounded-[12px] orb:border orb:flex orb:flex-col orb:items-center orb:justify-center orb:gap-1 orb:text-center orb:transition-colors orb:cursor-pointer",
                       active
-                        ? "bg-[var(--accent-soft)] border-[color-mix(in_srgb,var(--accent)_35%,transparent)] text-[var(--accent-ink)] font-medium"
-                        : "bg-[var(--input)] border-[var(--border)] text-[var(--text)] hover:bg-[var(--raised)]",
+                        ? "orb:bg-[var(--accent-soft)] orb:border-[color-mix(in_srgb,var(--accent)_35%,transparent)] orb:text-[var(--accent-ink)] orb:font-medium"
+                        : "orb:bg-[var(--input)] orb:border-[var(--border)] orb:text-[var(--text)] orb:hover:bg-[var(--raised)]",
                     )}
                   >
-                    <Icon className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                    <span className="text-[12px] leading-[16px] truncate max-w-full">
+                    <Icon className="orb:w-4 orb:h-4 orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="orb:text-[12px] orb:leading-[16px] orb:truncate orb:max-w-full">
                       {opt.label}
                     </span>
                   </button>
@@ -472,16 +472,16 @@ function OrbitMobileNav({
 
           {onLogout && (
             <>
-              <div className="h-px bg-[var(--divider)]" />
+              <div className="orb:h-px orb:bg-[var(--divider)]" />
               <button
                 type="button"
                 onClick={() => {
                   setMoreOpen(false);
                   onLogout();
                 }}
-                className="w-full min-h-[48px] px-3 rounded-[12px] flex items-center gap-3 text-[14px] font-medium text-[var(--danger)] hover:bg-[var(--icon-danger-bg)]/55 transition-colors cursor-pointer"
+                className="orb:w-full orb:min-h-[48px] orb:px-3 orb:rounded-[12px] orb:flex orb:items-center orb:gap-3 orb:text-[14px] orb:font-medium orb:text-[var(--danger)] orb:hover:bg-[var(--icon-danger-bg)]/55 orb:transition-colors orb:cursor-pointer"
               >
-                <LogOut className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <LogOut className="orb:w-5 orb:h-5 orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>Выйти</span>
               </button>
             </>
@@ -530,19 +530,19 @@ function AppShellFrame({
   const brandNode = appLogo ?? (
     <>
       {appName}
-      <span className="text-[var(--accent)]">.</span>
+      <span className="orb:text-[var(--accent)]">.</span>
     </>
   );
 
   return (
-    <div className="min-h-[100dvh] w-full orb-canvas text-[var(--text)]">
-      <header className="hidden md:flex fixed top-0 inset-x-0 z-[var(--z-shell)] h-[80px] px-6 items-center justify-between gap-4 glass border-x-0 border-t-0">
-        <div className="flex items-center gap-4 min-w-0">
-          <div className="flex items-center gap-1.5 shrink-0">
+    <div className="orb:min-h-[100dvh] orb:w-full orb-canvas orb:text-[var(--text)]">
+      <header className="orb:hidden orb:md:flex orb:fixed orb:top-0 orb:inset-x-0 orb:z-[var(--z-shell)] orb:h-[80px] orb:px-6 orb:items-center orb:justify-between orb:gap-4 glass orb:border-x-0 orb:border-t-0">
+        <div className="orb:flex orb:items-center orb:gap-4 orb:min-w-0">
+          <div className="orb:flex orb:items-center orb:gap-1.5 orb:shrink-0">
             <button
               type="button"
               onClick={() => homeItem && onSelectNav(homeItem)}
-              className="text-[28px] leading-[32px] font-bold tracking-tight text-[var(--text)] rounded-lg px-2 shrink-0 cursor-pointer"
+              className="orb:text-[28px] orb:leading-[32px] orb:font-bold orb:tracking-tight orb:text-[var(--text)] orb:rounded-lg orb:px-2 orb:shrink-0 orb:cursor-pointer"
             >
               {brandNode}
             </button>
@@ -551,9 +551,9 @@ function AppShellFrame({
               currentServiceUrl={currentServiceUrl}
             />
           </div>
-          <span className="h-7 w-px bg-[var(--divider)] shrink-0" aria-hidden="true" />
+          <span className="orb:h-7 orb:w-px orb:bg-[var(--divider)] orb:shrink-0" aria-hidden="true" />
           <h1
-            className="text-[16px] leading-[24px] font-medium text-[var(--secondary)] truncate"
+            className="orb:text-[16px] orb:leading-[24px] orb:font-medium orb:text-[var(--secondary)] orb:truncate"
             title={sectionTitle}
           >
             {sectionTitle}
@@ -569,14 +569,14 @@ function AppShellFrame({
 
       <header
         aria-hidden={isMobileOverlayOpen || undefined}
-        className="md:hidden sticky top-0 z-[var(--z-shell)] h-[calc(56px+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] px-3 flex items-center justify-between gap-2 glass border-x-0 border-t-0"
+        className="orb:md:hidden orb:sticky orb:top-0 orb:z-[var(--z-shell)] orb:h-[calc(56px+env(safe-area-inset-top,0px))] orb:pt-[env(safe-area-inset-top,0px)] orb:px-3 orb:flex orb:items-center orb:justify-between orb:gap-2 glass orb:border-x-0 orb:border-t-0"
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="flex items-center gap-1 shrink-0">
+        <div className="orb:flex orb:items-center orb:gap-2 orb:min-w-0">
+          <div className="orb:flex orb:items-center orb:gap-1 orb:shrink-0">
             <button
               type="button"
               onClick={() => homeItem && onSelectNav(homeItem)}
-              className="text-[24px] leading-[28px] font-bold tracking-tight text-[var(--text)] rounded-lg px-1 min-h-[44px] inline-flex items-center shrink-0 cursor-pointer"
+              className="orb:text-[24px] orb:leading-[28px] orb:font-bold orb:tracking-tight orb:text-[var(--text)] orb:rounded-lg orb:px-1 orb:min-h-[44px] orb:inline-flex orb:items-center orb:shrink-0 orb:cursor-pointer"
             >
               {brandNode}
             </button>
@@ -587,7 +587,7 @@ function AppShellFrame({
           </div>
           {sectionTitle && (
             <span
-              className="text-[14px] leading-[20px] font-medium text-[var(--secondary)] truncate border-l border-[var(--divider)] pl-2.5"
+              className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--secondary)] orb:truncate orb:border-l orb:border-[var(--divider)] orb:pl-2.5"
               title={sectionTitle}
             >
               {sectionTitle}
@@ -613,12 +613,12 @@ function AppShellFrame({
 
       <div
         className={cn(
-          "min-h-[100dvh] flex flex-col transition-[padding-left] duration-[240ms] ease-[var(--ease)]",
-          sidebarCollapsed ? "md:pl-[118px]" : "md:pl-[258px]",
+          "orb:min-h-[100dvh] orb:flex orb:flex-col orb:transition-[padding-left] orb:duration-[240ms] orb:ease-[var(--ease)]",
+          sidebarCollapsed ? "orb:md:pl-[118px]" : "orb:md:pl-[258px]",
         )}
       >
-        <main className="flex-1 flex flex-col w-full min-w-0 md:pt-[80px] pb-[calc(88px+env(safe-area-inset-bottom,0px))] md:pb-8">
-          <div className="flex-1 flex flex-col w-full max-w-[1360px] mx-auto px-3 min-[375px]:px-4 md:px-[var(--page-padding-inline)] pt-4 md:pt-[var(--page-padding-top)]">
+        <main className="orb:flex-1 orb:flex orb:flex-col orb:w-full orb:min-w-0 orb:md:pt-[80px] orb:pb-[calc(88px+env(safe-area-inset-bottom,0px))] orb:md:pb-8">
+          <div className="orb:flex-1 orb:flex orb:flex-col orb:w-full orb:max-w-[1360px] orb:mx-auto orb:px-3 orb:min-[375px]:px-4 orb:md:px-[var(--page-padding-inline)] orb:pt-4 orb:md:pt-[var(--page-padding-top)]">
             {children}
           </div>
         </main>
@@ -699,7 +699,7 @@ export function AppShell({
         kind: "page",
         route: target,
         keywords: item.keywords ?? [],
-        icon: <Icon className="w-4 h-4" strokeWidth={1.75} />,
+        icon: <Icon className="orb:w-4 orb:h-4" strokeWidth={1.75} />,
         onSelect: () => handleSelectNav(item),
       };
     });
@@ -711,7 +711,7 @@ export function AppShell({
         subtitle: "Оформление",
         kind: "appearance",
         keywords: ["theme", "light", "светлая", "тема"],
-        icon: <Sun className="w-4 h-4" strokeWidth={1.75} />,
+        icon: <Sun className="orb:w-4 orb:h-4" strokeWidth={1.75} />,
         onSelect: () => setThemeMode("light"),
       },
       {
@@ -720,7 +720,7 @@ export function AppShell({
         subtitle: "Оформление",
         kind: "appearance",
         keywords: ["theme", "dark", "тёмная", "темная", "тема"],
-        icon: <Moon className="w-4 h-4" strokeWidth={1.75} />,
+        icon: <Moon className="orb:w-4 orb:h-4" strokeWidth={1.75} />,
         onSelect: () => setThemeMode("dark"),
       },
       {
@@ -729,7 +729,7 @@ export function AppShell({
         subtitle: "Оформление",
         kind: "appearance",
         keywords: ["theme", "system", "авто", "системная", "тема"],
-        icon: <Monitor className="w-4 h-4" strokeWidth={1.75} />,
+        icon: <Monitor className="orb:w-4 orb:h-4" strokeWidth={1.75} />,
         onSelect: () => setThemeMode("system"),
       },
     ];

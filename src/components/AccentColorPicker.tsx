@@ -57,29 +57,29 @@ export function AccentColorPicker({ disabled = false }: AccentColorPickerProps) 
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="orb:space-y-4">
+      <div className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2">
         <div>
-          <h3 className="text-[15px] leading-[22px] font-semibold text-[var(--text)]">
+          <h3 className="orb:text-[15px] orb:leading-[22px] orb:font-semibold orb:text-[var(--text)]">
             Акцентный цвет
           </h3>
-          <p className="text-[13px] leading-[18px] text-[var(--secondary)]">
+          <p className="orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)]">
             Персонализация активных элементов, графиков и фокуса
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-[12px] font-mono tabular-nums text-[var(--muted)]">
+        <div className="orb:flex orb:items-center orb:gap-2">
+          <span className="orb:text-[12px] orb:font-mono tabular-nums orb:text-[var(--muted)]">
             {isDefault ? `По умолчанию (${DEFAULT_ACCENT_COLOR})` : effectiveHex}
           </span>
           {!isDefault && (
             <Button
               variant="ghost"
               disabled={disabled}
-              className="min-h-[34px] px-2.5 text-[12px]"
+              className="orb:min-h-[34px] orb:px-2.5 orb:text-[12px]"
               onClick={() => setAccentColor(null)}
             >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <RotateCcw className="orb:w-3.5 orb:h-3.5" aria-hidden="true" />
               <span>Сбросить</span>
             </Button>
           )}
@@ -89,7 +89,7 @@ export function AccentColorPicker({ disabled = false }: AccentColorPickerProps) 
       <div
         role="group"
         aria-label="Выбор акцентного цвета"
-        className="flex flex-wrap items-center gap-2"
+        className="orb:flex orb:flex-wrap orb:items-center orb:gap-2"
       >
         <button
           type="button"
@@ -97,19 +97,19 @@ export function AccentColorPicker({ disabled = false }: AccentColorPickerProps) 
           disabled={disabled}
           onClick={() => setAccentColor(null)}
           className={cn(
-            "min-h-[44px] px-3 rounded-full border inline-flex items-center gap-2 text-[13px] font-medium transition-colors cursor-pointer disabled:opacity-50",
+            "orb:min-h-[44px] orb:px-3 orb:rounded-full orb:border orb:inline-flex orb:items-center orb:gap-2 orb:text-[13px] orb:font-medium orb:transition-colors orb:cursor-pointer orb:disabled:opacity-50",
             isDefault
-              ? "bg-[var(--accent-soft)] border-[var(--accent-ink)] text-[var(--accent-ink)]"
-              : "bg-[var(--raised)] border-[var(--border)] text-[var(--text)] hover:bg-[var(--input)]",
+              ? "orb:bg-[var(--accent-soft)] orb:border-[var(--accent-ink)] orb:text-[var(--accent-ink)]"
+              : "orb:bg-[var(--raised)] orb:border-[var(--border)] orb:text-[var(--text)] orb:hover:bg-[var(--input)]",
           )}
         >
           <span
-            className="w-4 h-4 rounded-full border border-black/10 shrink-0"
+            className="orb:w-4 orb:h-4 orb:rounded-full orb:border orb:border-black/10 orb:shrink-0"
             style={{ backgroundColor: DEFAULT_ACCENT_COLOR }}
             aria-hidden="true"
           />
           <span>По умолчанию</span>
-          {isDefault && <Check className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />}
+          {isDefault && <Check className="orb:w-3.5 orb:h-3.5" strokeWidth={2.25} aria-hidden="true" />}
         </button>
 
         {ACCENT_PRESETS.map((preset) => {
@@ -124,20 +124,20 @@ export function AccentColorPicker({ disabled = false }: AccentColorPickerProps) 
               disabled={disabled}
               title={preset.label}
               onClick={() => setAccentColor(preset.hex)}
-              className="w-[44px] h-[44px] rounded-full inline-flex items-center justify-center cursor-pointer disabled:opacity-50"
+              className="orb:w-[44px] orb:h-[44px] orb:rounded-full orb:inline-flex orb:items-center orb:justify-center orb:cursor-pointer orb:disabled:opacity-50"
             >
               <span
                 style={{ backgroundColor: preset.hex }}
                 className={cn(
-                  "w-8 h-8 rounded-full inline-flex items-center justify-center transition-transform duration-[120ms]",
+                  "orb:w-8 orb:h-8 orb:rounded-full orb:inline-flex orb:items-center orb:justify-center orb:transition-transform orb:duration-[120ms]",
                   selected
-                    ? "ring-2 ring-offset-2 ring-offset-[var(--raised)] ring-[var(--text)] scale-105"
-                    : "ring-1 ring-black/15 dark:ring-white/20 hover:scale-105",
+                    ? "orb:ring-2 orb:ring-offset-2 orb:ring-offset-[var(--raised)] orb:ring-[var(--text)] orb:scale-105"
+                    : "orb:ring-1 orb:ring-black/15 orb:dark:ring-white/20 orb:hover:scale-105",
                 )}
               >
                 {selected && (
                   <Check
-                    className="w-4 h-4"
+                    className="orb:w-4 orb:h-4"
                     style={{ color: checkColor }}
                     strokeWidth={2.5}
                     aria-hidden="true"
@@ -152,39 +152,39 @@ export function AccentColorPicker({ disabled = false }: AccentColorPickerProps) 
           open={customOpen}
           onOpenChange={setCustomOpen}
           align="start"
-          className="w-[min(320px,calc(100vw-24px))]"
+          className="orb:w-[min(320px,calc(100vw-24px))]"
           trigger={
             <Button
               variant="secondary"
               disabled={disabled}
-              className="min-h-[44px] px-3.5 rounded-full text-[13px]"
+              className="orb:min-h-[44px] orb:px-3.5 orb:rounded-full orb:text-[13px]"
             >
-              <Pipette className="w-4 h-4" aria-hidden="true" />
+              <Pipette className="orb:w-4 orb:h-4" aria-hidden="true" />
               <span>Свой цвет</span>
             </Button>
           }
         >
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[14px] font-semibold text-[var(--text)]">
+          <div className="orb:space-y-3">
+            <div className="orb:flex orb:items-center orb:justify-between orb:gap-2">
+              <span className="orb:text-[14px] orb:font-semibold orb:text-[var(--text)]">
                 Произвольный цвет
               </span>
               <span
-                className="w-6 h-6 rounded-full border border-[var(--border)]"
+                className="orb:w-6 orb:h-6 orb:rounded-full orb:border orb:border-[var(--border)]"
                 style={{ backgroundColor: normalizeHexColor(draftHex) ?? effectiveHex }}
                 aria-hidden="true"
               />
             </div>
 
-            <div className="flex items-start gap-2.5">
+            <div className="orb:flex orb:items-start orb:gap-2.5">
               <input
                 type="color"
                 aria-label="Палитра акцентного цвета"
                 value={normalizeHexColor(draftHex) ?? effectiveHex}
                 onChange={(e) => handleDraftInput(e.target.value)}
-                className="w-11 h-11 rounded-[10px] border border-[var(--border)] bg-[var(--input)] p-0.5 cursor-pointer shrink-0"
+                className="orb:w-11 orb:h-11 orb:rounded-[10px] orb:border orb:border-[var(--border)] orb:bg-[var(--input)] orb:p-0.5 orb:cursor-pointer orb:shrink-0"
               />
-              <div className="flex-1 min-w-0">
+              <div className="orb:flex-1 orb:min-w-0">
                 <Input
                   aria-label="Свой HEX-цвет"
                   value={draftHex}
@@ -196,10 +196,10 @@ export function AccentColorPicker({ disabled = false }: AccentColorPickerProps) 
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-1">
+            <div className="orb:flex orb:justify-end orb:gap-2 orb:pt-1">
               <Button
                 variant="ghost"
-                className="min-h-[36px] px-3 text-[13px]"
+                className="orb:min-h-[36px] orb:px-3 orb:text-[13px]"
                 onClick={() => setCustomOpen(false)}
               >
                 Отмена
@@ -207,7 +207,7 @@ export function AccentColorPicker({ disabled = false }: AccentColorPickerProps) 
               <Button
                 variant="primary"
                 disabled={Boolean(draftError)}
-                className="min-h-[36px] px-3 text-[13px]"
+                className="orb:min-h-[36px] orb:px-3 orb:text-[13px]"
                 onClick={applyCustomDraft}
               >
                 Применить
@@ -218,10 +218,10 @@ export function AccentColorPicker({ disabled = false }: AccentColorPickerProps) 
       </div>
 
       {/* Live Preview */}
-      <div className="rounded-[14px] border border-[var(--border)] bg-[var(--input)] p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+      <div className="orb:rounded-[14px] orb:border orb:border-[var(--border)] orb:bg-[var(--input)] orb:p-3.5 orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-3">
+        <div className="orb:flex orb:items-center orb:gap-3">
           <IconTile icon={Layers} size="md" tone="accent" />
-          <div className="flex items-center gap-3">
+          <div className="orb:flex orb:items-center orb:gap-3">
             <div className="checkbox-field">
               <Checkbox
                 aria-label="Предпросмотр чекбокса"
@@ -237,19 +237,19 @@ export function AccentColorPicker({ disabled = false }: AccentColorPickerProps) 
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-2">
           <Badge tone="accent">Активный</Badge>
-          <Button variant="quick" className="min-h-[34px] px-3 text-[13px]">
+          <Button variant="quick" className="orb:min-h-[34px] orb:px-3 orb:text-[13px]">
             Быстрое
           </Button>
-          <Button variant="primary" className="min-h-[34px] px-3 text-[13px]">
+          <Button variant="primary" className="orb:min-h-[34px] orb:px-3 orb:text-[13px]">
             Основное
           </Button>
         </div>
       </div>
 
       {syncStatus.pending && (
-        <p className="inline-flex items-center gap-1.5 text-[12px] text-[var(--accent-ink)]">
+        <p className="orb:inline-flex orb:items-center orb:gap-1.5 orb:text-[12px] orb:text-[var(--accent-ink)]">
           <InlineLoader size={16} />
           <span>Сохранение...</span>
         </p>

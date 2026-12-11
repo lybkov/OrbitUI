@@ -43,43 +43,43 @@ export function BentoTracker({
   const fmt = (v: number) => (formatValue ? formatValue(v) : `${v}${unit ? ` ${unit}` : ""}`);
 
   return (
-    <Card className={cn("flex flex-col justify-between gap-4", className)}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+    <Card className={cn("orb:flex orb:flex-col orb:justify-between orb:gap-4", className)}>
+      <div className="orb:flex orb:items-start orb:justify-between orb:gap-3">
+        <div className="orb:flex orb:items-center orb:gap-3 orb:min-w-0">
           <IconTile icon={Clock} size="md" tone={tone === "success" ? "success" : "accent"} />
-          <div className="min-w-0">
-            <h3 className="text-[16px] leading-[22px] font-semibold text-[var(--heading)] truncate">
+          <div className="orb:min-w-0">
+            <h3 className="orb:text-[16px] orb:leading-[22px] orb:font-semibold orb:text-[var(--heading)] orb:truncate">
               {title}
             </h3>
             {subtitle && (
-              <p className="text-[12px] leading-[17px] text-[var(--muted)] truncate">{subtitle}</p>
+              <p className="orb:text-[12px] orb:leading-[17px] orb:text-[var(--muted)] orb:truncate">{subtitle}</p>
             )}
           </div>
         </div>
         {actions}
       </div>
 
-      <div className="space-y-2">
-        <div className="flex items-baseline justify-between tabular-nums">
-          <span className="text-[24px] leading-[30px] font-bold text-[var(--heading)]">
+      <div className="orb:space-y-2">
+        <div className="orb:flex orb:items-baseline orb:justify-between tabular-nums">
+          <span className="orb:text-[24px] orb:leading-[30px] orb:font-bold orb:text-[var(--heading)]">
             {fmt(current)}
           </span>
-          <span className="text-[13px] text-[var(--muted)]">Цель: {fmt(target)}</span>
+          <span className="orb:text-[13px] orb:text-[var(--muted)]">Цель: {fmt(target)}</span>
         </div>
         <ProgressBar percent={percent} tone={tone} />
       </div>
 
       {presets.length > 0 && onAdd && (
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-2 orb:pt-1">
           {presets.map((p) => (
             <Button
               key={p.id}
               type="button"
               variant="quick"
               onClick={() => onAdd(p.amount)}
-              className="h-8 px-2.5 text-[12px]"
+              className="orb:h-8 orb:px-2.5 orb:text-[12px]"
             >
-              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              <Plus className="orb:w-3.5 orb:h-3.5" aria-hidden="true" />
               <span>{p.label}</span>
             </Button>
           ))}

@@ -42,53 +42,53 @@ export function EntityCard({
     <Card
       onClick={onClick}
       className={cn(
-        "flex flex-col justify-between gap-4 transition-colors",
-        onClick && "cursor-pointer hover:border-[var(--accent)]/40",
+        "orb:flex orb:flex-col orb:justify-between orb:gap-4 orb:transition-colors",
+        onClick && "orb:cursor-pointer orb:hover:border-[var(--accent)]/40",
         className,
       )}
     >
-      <div className="space-y-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+      <div className="orb:space-y-3">
+        <div className="orb:flex orb:items-start orb:justify-between orb:gap-3">
+          <div className="orb:flex orb:items-center orb:gap-3 orb:min-w-0">
             {icon ? (
-              <div className="shrink-0">{icon}</div>
+              <div className="orb:shrink-0">{icon}</div>
             ) : avatarName || avatarSrc ? (
               <Avatar name={avatarName} src={avatarSrc} size="md" />
             ) : null}
-            <div className="min-w-0">
-              <h3 className="text-[16px] leading-[22px] font-semibold text-[var(--heading)] truncate">
+            <div className="orb:min-w-0">
+              <h3 className="orb:text-[16px] orb:leading-[22px] orb:font-semibold orb:text-[var(--heading)] orb:truncate">
                 {title}
               </h3>
               {subtitle && (
-                <p className="text-[13px] leading-[18px] text-[var(--secondary)] truncate">
+                <p className="orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)] orb:truncate">
                   {subtitle}
                 </p>
               )}
             </div>
           </div>
-          {actions && <div className="flex items-center gap-1.5 shrink-0">{actions}</div>}
+          {actions && <div className="orb:flex orb:items-center orb:gap-1.5 orb:shrink-0">{actions}</div>}
         </div>
 
-        {badges && <div className="flex flex-wrap items-center gap-1.5">{badges}</div>}
+        {badges && <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-1.5">{badges}</div>}
         {description && (
-          <p className="text-[13px] leading-[19px] text-[var(--secondary)] line-clamp-2">
+          <p className="orb:text-[13px] orb:leading-[19px] orb:text-[var(--secondary)] orb:line-clamp-2">
             {description}
           </p>
         )}
 
         {meta && meta.length > 0 && (
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 pt-1 text-[12px]">
+          <dl className="orb:grid orb:grid-cols-2 orb:gap-x-4 orb:gap-y-2 orb:pt-1 orb:text-[12px]">
             {meta.map((item) => (
-              <div key={item.id} className="min-w-0">
-                <dt className="text-[var(--muted)] truncate">{item.label}</dt>
-                <dd className="font-medium text-[var(--text)] truncate tabular-nums">{item.value}</dd>
+              <div key={item.id} className="orb:min-w-0">
+                <dt className="orb:text-[var(--muted)] orb:truncate">{item.label}</dt>
+                <dd className="orb:font-medium orb:text-[var(--text)] orb:truncate tabular-nums">{item.value}</dd>
               </div>
             ))}
           </dl>
         )}
       </div>
 
-      {footer && <div className="pt-3 border-t border-[var(--divider)]">{footer}</div>}
+      {footer && <div className="orb:pt-3 orb:border-t orb:border-[var(--divider)]">{footer}</div>}
     </Card>
   );
 }

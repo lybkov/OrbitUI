@@ -17,23 +17,23 @@ export function PageHeading({
   className,
 }: PageHeadingProps) {
   return (
-    <header className={cn("flex flex-wrap items-start justify-between gap-4", className)}>
-      <div className="min-w-0">
+    <header className={cn("orb:flex orb:flex-wrap orb:items-start orb:justify-between orb:gap-4", className)}>
+      <div className="orb:min-w-0">
         {eyebrow && (
-          <p className="text-[12px] leading-[18px] md:text-[13px] md:leading-[18px] font-medium text-[var(--muted)] mb-1">
+          <p className="orb:text-[12px] orb:leading-[18px] orb:md:text-[13px] orb:md:leading-[18px] orb:font-medium orb:text-[var(--muted)] orb:mb-1">
             {eyebrow}
           </p>
         )}
-        <h1 className="text-[24px] leading-[29px] md:text-[32px] md:leading-[39px] font-[650] tracking-tight text-[var(--text)]">
+        <h1 className="orb:text-[24px] orb:leading-[29px] orb:md:text-[32px] orb:md:leading-[39px] orb:font-[650] orb:tracking-tight orb:text-[var(--text)]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 text-[14px] leading-[20px] text-[var(--secondary)]">
+          <p className="orb:mt-1 orb:text-[14px] orb:leading-[20px] orb:text-[var(--secondary)]">
             {description}
           </p>
         )}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
+      {actions && <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-2 orb:shrink-0">{actions}</div>}
     </header>
   );
 }

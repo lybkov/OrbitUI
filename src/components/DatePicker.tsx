@@ -239,31 +239,31 @@ function MonthGrid({
   }, []);
 
   return (
-    <div ref={gridContainerRef} className="space-y-3 w-full min-w-0">
-      <div className="flex items-center justify-between gap-2">
+    <div ref={gridContainerRef} className="orb:space-y-3 orb:w-full orb:min-w-0">
+      <div className="orb:flex orb:items-center orb:justify-between orb:gap-2">
         <button
           type="button"
           aria-label="Предыдущий месяц"
           onClick={() => onMonthChange(shiftMonthKey(monthKey, -1))}
-          className="w-11 h-11 md:w-8 md:h-8 rounded-[10px] inline-flex items-center justify-center text-[var(--secondary)] hover:bg-[var(--input)] hover:text-[var(--text)] cursor-pointer shrink-0"
+          className="orb:w-11 orb:h-11 orb:md:w-8 orb:md:h-8 orb:rounded-[10px] orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:cursor-pointer orb:shrink-0"
         >
-          <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+          <ChevronLeft className="orb:w-4 orb:h-4" aria-hidden="true" />
         </button>
-        <span className="text-[14px] leading-[20px] font-semibold text-[var(--text)] truncate">
+        <span className="orb:text-[14px] orb:leading-[20px] orb:font-semibold orb:text-[var(--text)] orb:truncate">
           {monthTitle}
         </span>
         <button
           type="button"
           aria-label="Следующий месяц"
           onClick={() => onMonthChange(shiftMonthKey(monthKey, 1))}
-          className="w-11 h-11 md:w-8 md:h-8 rounded-[10px] inline-flex items-center justify-center text-[var(--secondary)] hover:bg-[var(--input)] hover:text-[var(--text)] cursor-pointer shrink-0"
+          className="orb:w-11 orb:h-11 orb:md:w-8 orb:md:h-8 orb:rounded-[10px] orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:cursor-pointer orb:shrink-0"
         >
-          <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          <ChevronRight className="orb:w-4 orb:h-4" aria-hidden="true" />
         </button>
       </div>
 
       {narrowCalendar ? (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="orb:flex orb:flex-wrap orb:gap-1.5">
           {cells
             .filter((c) => c.inMonth)
             .map(({ date }) => {
@@ -280,13 +280,13 @@ function MonthGrid({
                   aria-pressed={isSelected}
                   onClick={() => onSelectDate(date)}
                   className={cn(
-                    "min-h-[44px] min-w-[44px] rounded-[10px] text-[13px] tabular-nums inline-flex items-center justify-center transition-colors cursor-pointer",
+                    "orb:min-h-[44px] orb:min-w-[44px] orb:rounded-[10px] orb:text-[13px] tabular-nums orb:inline-flex orb:items-center orb:justify-center orb:transition-colors orb:cursor-pointer",
                     isSelected
-                      ? "bg-[var(--accent)] text-[var(--on-accent)] font-semibold"
+                      ? "orb:bg-[var(--accent)] orb:text-[var(--on-accent)] orb:font-semibold"
                       : isToday
-                        ? "border border-[var(--accent)] text-[var(--accent)] font-semibold hover:bg-[var(--accent-soft)]"
-                        : "text-[var(--text)] bg-[var(--input)] hover:bg-[var(--raised)]",
-                    isDisabled && "opacity-30 cursor-not-allowed pointer-events-none",
+                        ? "orb:border orb:border-[var(--accent)] orb:text-[var(--accent)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
+                        : "orb:text-[var(--text)] orb:bg-[var(--input)] orb:hover:bg-[var(--raised)]",
+                    isDisabled && "orb:opacity-30 orb:cursor-not-allowed orb:pointer-events-none",
                   )}
                 >
                   {dayNum}
@@ -295,11 +295,11 @@ function MonthGrid({
             })}
         </div>
       ) : (
-      <div className="grid grid-cols-7 gap-1 text-center">
+      <div className="orb:grid orb:grid-cols-7 orb:gap-1 orb:text-center">
         {WEEKDAYS_RU.map((wd) => (
           <span
             key={wd}
-            className="text-[11px] leading-[16px] font-medium text-[var(--muted)] py-1"
+            className="orb:text-[11px] orb:leading-[16px] orb:font-medium orb:text-[var(--muted)] orb:py-1"
           >
             {wd}
           </span>
@@ -318,15 +318,15 @@ function MonthGrid({
               aria-pressed={isSelected}
               onClick={() => onSelectDate(date)}
               className={cn(
-                "h-9 w-9 mx-auto rounded-[10px] text-[13px] tabular-nums inline-flex items-center justify-center transition-colors cursor-pointer",
+                "orb:h-9 orb:w-9 orb:mx-auto orb:rounded-[10px] orb:text-[13px] tabular-nums orb:inline-flex orb:items-center orb:justify-center orb:transition-colors orb:cursor-pointer",
                 isSelected
-                  ? "bg-[var(--accent)] text-[var(--on-accent)] font-semibold"
+                  ? "orb:bg-[var(--accent)] orb:text-[var(--on-accent)] orb:font-semibold"
                   : isToday
-                    ? "border border-[var(--accent)] text-[var(--accent)] font-semibold hover:bg-[var(--accent-soft)]"
+                    ? "orb:border orb:border-[var(--accent)] orb:text-[var(--accent)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
                     : inMonth
-                      ? "text-[var(--text)] hover:bg-[var(--input)]"
-                      : "text-[var(--muted)] opacity-55 hover:bg-[var(--input)]",
-                isDisabled && "opacity-30 cursor-not-allowed pointer-events-none",
+                      ? "orb:text-[var(--text)] orb:hover:bg-[var(--input)]"
+                      : "orb:text-[var(--muted)] orb:opacity-55 orb:hover:bg-[var(--input)]",
+                isDisabled && "orb:opacity-30 orb:cursor-not-allowed orb:pointer-events-none",
               )}
             >
               {dayNum}
@@ -389,10 +389,10 @@ export function DatePicker({
       disabled={disabled}
       aria-label={ariaLabel ?? label}
       onClick={() => setOpen((v) => !v)}
-      className={cn("w-full justify-between font-normal", className)}
+      className={cn("orb:w-full orb:justify-between orb:font-normal", className)}
     >
-      <span className={cn("truncate", !value && "text-[var(--muted)]")}>{label}</span>
-      <CalendarIcon className="w-4 h-4 text-[var(--secondary)] shrink-0" aria-hidden="true" />
+      <span className={cn("orb:truncate", !value && "orb:text-[var(--muted)]")}>{label}</span>
+      <CalendarIcon className="orb:w-4 orb:h-4 orb:text-[var(--secondary)] orb:shrink-0" aria-hidden="true" />
     </Button>
   );
 
@@ -424,7 +424,7 @@ export function DatePicker({
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen} align="start" trigger={trigger} className="w-[310px] p-4 rounded-[16px]">
+    <Popover open={open} onOpenChange={setOpen} align="start" trigger={trigger} className="orb:w-[310px] orb:p-4 orb:rounded-[16px]">
       {calendar}
     </Popover>
   );
@@ -519,25 +519,25 @@ export function DateRangePicker({
       disabled={disabled}
       aria-label={`Период: ${triggerLabel}`}
       onClick={() => setOpen((v) => !v)}
-      className={cn("gap-2 font-medium", className)}
+      className={cn("orb:gap-2 orb:font-medium", className)}
     >
-      <CalendarRange className="w-4 h-4 text-[var(--secondary)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-      <span className="text-[13px] leading-[18px] truncate max-w-[200px]">{triggerLabel}</span>
-      <ChevronDown className="w-4 h-4 text-[var(--secondary)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <CalendarRange className="orb:w-4 orb:h-4 orb:text-[var(--secondary)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <span className="orb:text-[13px] orb:leading-[18px] orb:truncate orb:max-w-[200px]">{triggerLabel}</span>
+      <ChevronDown className="orb:w-4 orb:h-4 orb:text-[var(--secondary)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
     </Button>
   );
 
   const body = (
-    <div className="space-y-3">
+    <div className="orb:space-y-3">
       {!isMobile && (
-        <div className="flex items-center justify-between">
-          <span id={titleId} className="text-[14px] leading-[20px] font-semibold text-[var(--text)]">
+        <div className="orb:flex orb:items-center orb:justify-between">
+          <span id={titleId} className="orb:text-[14px] orb:leading-[20px] orb:font-semibold orb:text-[var(--text)]">
             Выбрать период
           </span>
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="orb:grid orb:grid-cols-2 orb:gap-2">
         {presets.map((presetId) => {
           const selected = activePresetId === presetId;
           return (
@@ -548,9 +548,9 @@ export function DateRangePicker({
               aria-pressed={selected}
               onClick={() => handleSelectPreset(presetId)}
               className={cn(
-                "justify-start text-[13px] font-medium",
+                "orb:justify-start orb:text-[13px] orb:font-medium",
                 selected &&
-                  "bg-[var(--accent-soft)] text-[var(--accent)] border-[color-mix(in_srgb,var(--accent)_35%,transparent)]",
+                  "orb:bg-[var(--accent-soft)] orb:text-[var(--accent)] orb:border-[color-mix(in_srgb,var(--accent)_35%,transparent)]",
               )}
             >
               {PRESET_LABELS[presetId] ?? presetId}
@@ -560,10 +560,10 @@ export function DateRangePicker({
       </div>
 
       {draft.kind === "custom" && (
-        <div className="space-y-2 pt-2 border-t border-[var(--divider)]">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div className="orb:space-y-2 orb:pt-2 orb:border-t orb:border-[var(--divider)]">
+          <div className="orb:grid orb:grid-cols-1 orb:sm:grid-cols-2 orb:gap-2">
             <div>
-              <label className="block text-[12px] text-[var(--secondary)] mb-1">От</label>
+              <label className="orb:block orb:text-[12px] orb:text-[var(--secondary)] orb:mb-1">От</label>
               <DatePicker
                 value={draft.range.from}
                 max={max}
@@ -581,7 +581,7 @@ export function DateRangePicker({
               />
             </div>
             <div>
-              <label className="block text-[12px] text-[var(--secondary)] mb-1">До</label>
+              <label className="orb:block orb:text-[12px] orb:text-[var(--secondary)] orb:mb-1">До</label>
               <DatePicker
                 value={draft.range.to}
                 max={max}
@@ -600,14 +600,14 @@ export function DateRangePicker({
             </div>
           </div>
           {customError && (
-            <p role="alert" className="text-[12px] text-[var(--danger)]">
+            <p role="alert" className="orb:text-[12px] orb:text-[var(--danger)]">
               {customError}
             </p>
           )}
         </div>
       )}
 
-      <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--divider)]">
+      <div className="orb:flex orb:items-center orb:justify-end orb:gap-2 orb:pt-2 orb:border-t orb:border-[var(--divider)]">
         <Button type="button" variant="secondary" onClick={handleCancel}>
           Отмена
         </Button>
@@ -638,7 +638,7 @@ export function DateRangePicker({
       }}
       align="end"
       trigger={trigger}
-      className="w-[344px] p-4 rounded-[16px]"
+      className="orb:w-[344px] orb:p-4 orb:rounded-[16px]"
     >
       {body}
     </Popover>

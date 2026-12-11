@@ -22,7 +22,7 @@ export function Spinner({ size = "md", label, className }: SpinnerProps) {
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className={cn("inline-flex items-center gap-2 text-[var(--secondary)]", className)}
+      className={cn("orb:inline-flex orb:items-center orb:gap-2 orb:text-[var(--secondary)]", className)}
     >
       <span
         aria-hidden="true"
@@ -30,9 +30,9 @@ export function Spinner({ size = "md", label, className }: SpinnerProps) {
         style={{ width: px, height: px }}
       />
       {label ? (
-        <span className="text-[13px] leading-[18px] font-medium">{label}</span>
+        <span className="orb:text-[13px] orb:leading-[18px] orb:font-medium">{label}</span>
       ) : (
-        <span className="sr-only">Загрузка...</span>
+        <span className="orb:sr-only">Загрузка...</span>
       )}
     </span>
   );

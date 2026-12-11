@@ -83,10 +83,10 @@ export function DataTable<T>({
 
   if (loading) {
     return (
-      <div className={cn("space-y-2", className)}>
-        <SkeletonBlock className="h-10 w-full" />
-        <SkeletonBlock className="h-12 w-full" />
-        <SkeletonBlock className="h-12 w-full" />
+      <div className={cn("orb:space-y-2", className)}>
+        <SkeletonBlock className="orb:h-10 orb:w-full" />
+        <SkeletonBlock className="orb:h-12 orb:w-full" />
+        <SkeletonBlock className="orb:h-12 orb:w-full" />
       </div>
     );
   }
@@ -100,12 +100,12 @@ export function DataTable<T>({
   }
 
   return (
-    <div className={cn("w-full overflow-x-auto orb-scrollbar rounded-[16px] border border-[var(--border)] bg-[var(--raised)]", className)}>
-      <table className="w-full border-collapse text-left text-[13px]">
+    <div className={cn("orb:w-full orb:overflow-x-auto orb-scrollbar orb:rounded-[16px] orb:border orb:border-[var(--border)] orb:bg-[var(--raised)]", className)}>
+      <table className="orb:w-full orb:border-collapse orb:text-left orb:text-[13px]">
         <thead>
-          <tr className="border-b border-[var(--divider)] bg-[var(--input)]/60">
+          <tr className="orb:border-b orb:border-[var(--divider)] orb:bg-[var(--input)]/60">
             {selectable && (
-              <th className="w-10 px-3 py-2.5">
+              <th className="orb:w-10 orb:px-3 orb:py-2.5">
                 <Checkbox
                   checked={allSelected}
                   onCheckedChange={toggleAll}
@@ -119,8 +119,8 @@ export function DataTable<T>({
                 <th
                   key={col.id}
                   className={cn(
-                    "px-3.5 py-2.5 font-medium text-[var(--secondary)] whitespace-nowrap",
-                    col.align === "end" && "text-right",
+                    "orb:px-3.5 orb:py-2.5 orb:font-medium orb:text-[var(--secondary)] orb:whitespace-nowrap",
+                    col.align === "end" && "orb:text-right",
                   )}
                 >
                   {col.sortable && col.sortValue ? (
@@ -128,19 +128,19 @@ export function DataTable<T>({
                       type="button"
                       onClick={() => toggleSort(col.id)}
                       className={cn(
-                        "inline-flex items-center gap-1 hover:text-[var(--text)] transition-colors cursor-pointer",
-                        col.align === "end" && "flex-row-reverse",
+                        "orb:inline-flex orb:items-center orb:gap-1 orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer",
+                        col.align === "end" && "orb:flex-row-reverse",
                       )}
                     >
                       <span>{col.label}</span>
                       {isSorted ? (
                         sortDir === "asc" ? (
-                          <ArrowUp className="w-3.5 h-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+                          <ArrowUp className="orb:w-3.5 orb:h-3.5 orb:text-[var(--accent-ink)]" aria-hidden="true" />
                         ) : (
-                          <ArrowDown className="w-3.5 h-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+                          <ArrowDown className="orb:w-3.5 orb:h-3.5 orb:text-[var(--accent-ink)]" aria-hidden="true" />
                         )
                       ) : (
-                        <ArrowUpDown className="w-3.5 h-3.5 opacity-50" aria-hidden="true" />
+                        <ArrowUpDown className="orb:w-3.5 orb:h-3.5 orb:opacity-50" aria-hidden="true" />
                       )}
                     </button>
                   ) : (
@@ -151,7 +151,7 @@ export function DataTable<T>({
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[var(--divider)]">
+        <tbody className="orb:divide-y orb:divide-[var(--divider)]">
           {sortedRows.map((row) => {
             const id = rowId(row);
             const isSelected = selectedSet.has(id);
@@ -160,14 +160,14 @@ export function DataTable<T>({
                 key={id}
                 onClick={() => onRowClick?.(row)}
                 className={cn(
-                  "transition-colors",
-                  isSelected && "bg-[var(--accent-soft)]/35",
-                  onRowClick ? "cursor-pointer hover:bg-[var(--input)]/70" : "hover:bg-[var(--input)]/40",
+                  "orb:transition-colors",
+                  isSelected && "orb:bg-[var(--accent-soft)]/35",
+                  onRowClick ? "orb:cursor-pointer orb:hover:bg-[var(--input)]/70" : "orb:hover:bg-[var(--input)]/40",
                 )}
               >
                 {selectable && (
                   <td
-                    className="px-3 py-2.5"
+                    className="orb:px-3 orb:py-2.5"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <Checkbox
@@ -181,8 +181,8 @@ export function DataTable<T>({
                   <td
                     key={col.id}
                     className={cn(
-                      "px-3.5 py-2.5 text-[var(--text)]",
-                      col.align === "end" && "text-right",
+                      "orb:px-3.5 orb:py-2.5 orb:text-[var(--text)]",
+                      col.align === "end" && "orb:text-right",
                     )}
                   >
                     {col.render(row)}

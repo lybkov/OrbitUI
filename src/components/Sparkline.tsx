@@ -54,7 +54,7 @@ export function Sparkline({
       height={height}
       role="img"
       aria-label={ariaLabel}
-      className={cn("overflow-visible shrink-0", className)}
+      className={cn("orb:overflow-visible orb:shrink-0", className)}
     >
       {fill && (
         <defs>

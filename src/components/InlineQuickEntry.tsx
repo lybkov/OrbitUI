@@ -77,8 +77,8 @@ export function InlineQuickEntry({
   };
 
   return (
-    <div className={cn("space-y-2", className)}>
-      <form onSubmit={handleManualSubmit} className="flex items-center gap-2">
+    <div className={cn("orb:space-y-2", className)}>
+      <form onSubmit={handleManualSubmit} className="orb:flex orb:items-center orb:gap-2">
         <input
           type="text"
           value={value}
@@ -91,10 +91,10 @@ export function InlineQuickEntry({
           }}
           placeholder={placeholder}
           className={cn(
-            "flex-1 min-w-0 h-[var(--input-h)] px-3.5 rounded-[12px] bg-[var(--input)] border text-[14px] text-[var(--text)] placeholder:text-[var(--muted)] outline-none transition-colors",
+            "orb:flex-1 orb:min-w-0 orb:h-[var(--input-h)] orb:px-3.5 orb:rounded-[12px] orb:bg-[var(--input)] orb:border orb:text-[14px] orb:text-[var(--text)] orb:placeholder:text-[var(--muted)] orb:outline-none orb:transition-colors",
             error
-              ? "border-[var(--danger)]"
-              : "border-[var(--border)] focus:border-[var(--accent-ink)]",
+              ? "orb:border-[var(--danger)]"
+              : "orb:border-[var(--border)] orb:focus:border-[var(--accent-ink)]",
           )}
         />
         <Button
@@ -102,22 +102,22 @@ export function InlineQuickEntry({
           variant="primary"
           disabled={disabled || submitting || !value.trim()}
           loading={submitting}
-          className="min-w-[44px] sm:min-w-[120px] shrink-0"
+          className="orb:min-w-[44px] orb:sm:min-w-[120px] orb:shrink-0"
         >
-          {!submitting && <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />}
-          <span className="hidden sm:inline">{submitLabel}</span>
+          {!submitting && <Plus className="orb:w-4 orb:h-4 orb:shrink-0" aria-hidden="true" />}
+          <span className="orb:hidden orb:sm:inline">{submitLabel}</span>
         </Button>
       </form>
 
       {presets && presets.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-1.5">
           {presets.map((preset) => (
             <button
               key={preset}
               type="button"
               disabled={disabled || submitting}
               onClick={() => void runSubmit(preset, "preset")}
-              className="px-2.5 py-1 rounded-full bg-[var(--input)] border border-[var(--border)] text-[12px] text-[var(--secondary)] hover:bg-[var(--raised)] hover:text-[var(--text)] disabled:opacity-55 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="orb:px-2.5 orb:py-1 orb:rounded-full orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:text-[12px] orb:text-[var(--secondary)] orb:hover:bg-[var(--raised)] orb:hover:text-[var(--text)] orb:disabled:opacity-55 orb:disabled:cursor-not-allowed orb:transition-colors orb:cursor-pointer"
             >
               {preset}
             </button>
@@ -125,10 +125,10 @@ export function InlineQuickEntry({
         </div>
       )}
 
-      <div className="min-h-[20px] flex items-center" aria-live="polite">
+      <div className="orb:min-h-[20px] orb:flex orb:items-center" aria-live="polite">
         {error && (
-          <p role="alert" className="inline-flex items-center gap-1.5 text-[12px] text-[var(--danger)]">
-            <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <p role="alert" className="orb:inline-flex orb:items-center orb:gap-1.5 orb:text-[12px] orb:text-[var(--danger)]">
+            <AlertCircle className="orb:w-3.5 orb:h-3.5 orb:shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </p>
         )}

@@ -76,9 +76,9 @@ export function Modal({
     >
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay
-          className={cn("modal-overlay", nested && "!z-[calc(var(--z-scrim)+20)]")}
+          className={cn("modal-overlay", nested && "orb:!z-[calc(var(--z-scrim)+20)]")}
         />
-        <div className={cn("modal-positioner", nested && "!z-[calc(var(--z-dialog)+20)]")}>
+        <div className={cn("modal-positioner", nested && "orb:!z-[calc(var(--z-dialog)+20)]")}>
           <DialogPrimitive.Content
             role={role}
             data-modal="true"
@@ -98,13 +98,13 @@ export function Modal({
             className={cn("modal-panel", className)}
           >
             {!hideHeader && (
-              <div className="modal-header flex items-start justify-between gap-3 pb-4 sm:pb-6">
-                <div className="min-w-0 flex-1">
-                  <DialogPrimitive.Title className="text-[20px] leading-[26px] sm:text-[22px] sm:leading-[28px] font-semibold text-[var(--text)] break-words">
+              <div className="modal-header orb:flex orb:items-start orb:justify-between orb:gap-3 orb:pb-4 orb:sm:pb-6">
+                <div className="orb:min-w-0 orb:flex-1">
+                  <DialogPrimitive.Title className="orb:text-[20px] orb:leading-[26px] orb:sm:text-[22px] orb:sm:leading-[28px] orb:font-semibold orb:text-[var(--text)] orb:break-words">
                     {title}
                   </DialogPrimitive.Title>
                   {description && (
-                    <DialogPrimitive.Description className="mt-1.5 text-[14px] leading-[20px] text-[var(--secondary)] break-words">
+                    <DialogPrimitive.Description className="orb:mt-1.5 orb:text-[14px] orb:leading-[20px] orb:text-[var(--secondary)] orb:break-words">
                       {description}
                     </DialogPrimitive.Description>
                   )}
@@ -112,17 +112,17 @@ export function Modal({
                 <DialogPrimitive.Close
                   aria-label="Закрыть"
                   disabled={preventClose}
-                  className="w-11 h-11 md:w-8 md:h-8 -mr-1.5 -mt-1.5 md:m-0 rounded-full inline-flex items-center justify-center text-[var(--secondary)] hover:bg-[var(--input)] hover:text-[var(--text)] transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="orb:w-11 orb:h-11 orb:md:w-8 orb:md:h-8 orb:-mr-1.5 orb:-mt-1.5 orb:md:m-0 orb:rounded-full orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer orb:shrink-0 orb:disabled:opacity-50 orb:disabled:cursor-not-allowed"
                 >
-                  <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <X className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
                 </DialogPrimitive.Close>
               </div>
             )}
 
-            <div className="modal-body orb-scrollbar flex-1 min-h-0">{children}</div>
+            <div className="modal-body orb-scrollbar orb:flex-1 orb:min-h-0">{children}</div>
 
             {footer && (
-              <div className="modal-footer pt-4 sm:pt-6 flex flex-col-reverse sm:flex-row sm:flex-wrap sm:items-center sm:justify-end gap-2.5 sm:gap-3">
+              <div className="modal-footer orb:pt-4 orb:sm:pt-6 orb:flex orb:flex-col-reverse orb:sm:flex-row orb:sm:flex-wrap orb:sm:items-center orb:sm:justify-end orb:gap-2.5 orb:sm:gap-3">
                 {footer}
               </div>
             )}
@@ -172,12 +172,12 @@ export function BottomSheet({
     >
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay
-          className={cn("modal-overlay", nested && "!z-[calc(var(--z-scrim)+20)]")}
+          className={cn("modal-overlay", nested && "orb:!z-[calc(var(--z-scrim)+20)]")}
         />
         <div
           className={cn(
-            "fixed inset-x-0 bottom-0 flex justify-center pointer-events-none px-0 sm:px-3",
-            nested ? "z-[calc(var(--z-dialog)+20)]" : "z-[var(--z-dialog)]",
+            "orb:fixed orb:inset-x-0 orb:bottom-0 orb:flex orb:justify-center orb:pointer-events-none orb:px-0 orb:sm:px-3",
+            nested ? "orb:z-[calc(var(--z-dialog)+20)]" : "orb:z-[var(--z-dialog)]",
           )}
         >
           <DialogPrimitive.Content
@@ -196,18 +196,18 @@ export function BottomSheet({
               if (preventClose) e.preventDefault();
             }}
             className={cn(
-              "box-border pointer-events-auto w-full max-w-[560px] rounded-t-[22px] border border-b-0 border-[var(--modal-border)] bg-[var(--modal-fallback)] shadow-xl p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] max-h-[calc(100dvh-env(safe-area-inset-top,0px)-12px)] flex flex-col min-w-0",
+              "orb:box-border orb:pointer-events-auto orb:w-full orb:max-w-[560px] orb:rounded-t-[22px] orb:border orb:border-b-0 orb:border-[var(--modal-border)] orb:bg-[var(--modal-fallback)] orb:shadow-xl orb:p-4 orb:pb-[calc(16px+env(safe-area-inset-bottom,0px))] orb:max-h-[calc(100dvh-env(safe-area-inset-top,0px)-12px)] orb:flex orb:flex-col orb:min-w-0",
               className,
             )}
           >
-            <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[var(--border)] shrink-0" aria-hidden="true" />
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[var(--divider)] shrink-0">
-              <div className="min-w-0 flex-1">
-                <DialogPrimitive.Title className="text-[18px] leading-[24px] font-semibold text-[var(--text)] break-words">
+            <div className="orb:mx-auto orb:mb-2 orb:h-1 orb:w-10 orb:rounded-full orb:bg-[var(--border)] orb:shrink-0" aria-hidden="true" />
+            <div className="orb:flex orb:items-start orb:justify-between orb:gap-3 orb:pb-3 orb:border-b orb:border-[var(--divider)] orb:shrink-0">
+              <div className="orb:min-w-0 orb:flex-1">
+                <DialogPrimitive.Title className="orb:text-[18px] orb:leading-[24px] orb:font-semibold orb:text-[var(--text)] orb:break-words">
                   {title}
                 </DialogPrimitive.Title>
                 {description && (
-                  <DialogPrimitive.Description className="mt-1 text-[13px] leading-[18px] text-[var(--secondary)] break-words">
+                  <DialogPrimitive.Description className="orb:mt-1 orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)] orb:break-words">
                     {description}
                   </DialogPrimitive.Description>
                 )}
@@ -215,14 +215,14 @@ export function BottomSheet({
               <DialogPrimitive.Close
                 aria-label="Закрыть"
                 disabled={preventClose}
-                className="w-[44px] h-[44px] md:w-8 md:h-8 -mr-1.5 -mt-1.5 md:m-0 rounded-full inline-flex items-center justify-center text-[var(--secondary)] hover:bg-[var(--input)] hover:text-[var(--text)] transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                className="orb:w-[44px] orb:h-[44px] orb:md:w-8 orb:md:h-8 orb:-mr-1.5 orb:-mt-1.5 orb:md:m-0 orb:rounded-full orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer orb:shrink-0 orb:disabled:opacity-50"
               >
-                <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                <X className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
               </DialogPrimitive.Close>
             </div>
-            <div className="py-3 overflow-y-auto orb-scrollbar flex-1 min-h-0 min-w-0">{children}</div>
+            <div className="orb:py-3 orb:overflow-y-auto orb-scrollbar orb:flex-1 orb:min-h-0 orb:min-w-0">{children}</div>
             {footer && (
-              <div className="pt-3 border-t border-[var(--divider)] flex flex-col-reverse sm:flex-row sm:flex-wrap sm:items-center sm:justify-end gap-2 shrink-0">
+              <div className="orb:pt-3 orb:border-t orb:border-[var(--divider)] orb:flex orb:flex-col-reverse orb:sm:flex-row orb:sm:flex-wrap orb:sm:items-center orb:sm:justify-end orb:gap-2 orb:shrink-0">
                 {footer}
               </div>
             )}

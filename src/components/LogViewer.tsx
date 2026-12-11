@@ -51,17 +51,17 @@ export function LogViewer({
   }, [logs, levelFilter, query]);
 
   return (
-    <div className={cn("rounded-[20px] border border-[var(--border)] bg-[var(--raised)] overflow-hidden", className)}>
-      <div className="px-3.5 py-2.5 border-b border-[var(--divider)] bg-[var(--surface)]/70 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 flex-1 min-w-[180px]">
-          <div className="flex items-center gap-2 px-2.5 h-8 rounded-[10px] bg-[var(--input)] border border-[var(--border)] flex-1 max-w-[240px]">
-            <Search className="w-3.5 h-3.5 text-[var(--muted)] shrink-0" aria-hidden="true" />
+    <div className={cn("orb:rounded-[20px] orb:border orb:border-[var(--border)] orb:bg-[var(--raised)] orb:overflow-hidden", className)}>
+      <div className="orb:px-3.5 orb:py-2.5 orb:border-b orb:border-[var(--divider)] orb:bg-[var(--surface)]/70 orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2">
+        <div className="orb:flex orb:items-center orb:gap-2 orb:flex-1 orb:min-w-[180px]">
+          <div className="orb:flex orb:items-center orb:gap-2 orb:px-2.5 orb:h-8 orb:rounded-[10px] orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:flex-1 orb:max-w-[240px]">
+            <Search className="orb:w-3.5 orb:h-3.5 orb:text-[var(--muted)] orb:shrink-0" aria-hidden="true" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Фильтр логов..."
-              className="w-full min-w-0 bg-transparent text-[12px] text-[var(--text)] placeholder:text-[var(--muted)] outline-none"
+              className="orb:w-full orb:min-w-0 orb:bg-transparent orb:text-[12px] orb:text-[var(--text)] orb:placeholder:text-[var(--muted)] orb:outline-none"
             />
           </div>
           <SegmentedControl
@@ -76,31 +76,31 @@ export function LogViewer({
           />
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="orb:flex orb:items-center orb:gap-1.5 orb:shrink-0">
           <button
             type="button"
             onClick={() => setWrap((w) => !w)}
             aria-pressed={wrap}
             aria-label="Перенос строк"
             className={cn(
-              "h-8 px-2.5 rounded-[10px] text-[12px] font-medium inline-flex items-center gap-1.5 border transition-colors cursor-pointer",
+              "orb:h-8 orb:px-2.5 orb:rounded-[10px] orb:text-[12px] orb:font-medium orb:inline-flex orb:items-center orb:gap-1.5 orb:border orb:transition-colors orb:cursor-pointer",
               wrap
-                ? "bg-[var(--accent-soft)] border-[var(--accent-ink)]/30 text-[var(--accent-ink)]"
-                : "bg-[var(--input)] border-[var(--border)] text-[var(--secondary)]",
+                ? "orb:bg-[var(--accent-soft)] orb:border-[var(--accent-ink)]/30 orb:text-[var(--accent-ink)]"
+                : "orb:bg-[var(--input)] orb:border-[var(--border)] orb:text-[var(--secondary)]",
             )}
           >
-            <WrapText className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Перенос</span>
+            <WrapText className="orb:w-3.5 orb:h-3.5" aria-hidden="true" />
+            <span className="orb:hidden orb:sm:inline">Перенос</span>
           </button>
           {onClear && (
             <button
               type="button"
               onClick={onClear}
               aria-label="Очистить логи"
-              className="h-8 px-2.5 rounded-[10px] bg-[var(--input)] border border-[var(--border)] text-[12px] font-medium text-[var(--secondary)] hover:text-[var(--danger)] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="orb:h-8 orb:px-2.5 orb:rounded-[10px] orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:text-[12px] orb:font-medium orb:text-[var(--secondary)] orb:hover:text-[var(--danger)] orb:inline-flex orb:items-center orb:gap-1.5 orb:transition-colors orb:cursor-pointer"
             >
-              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Очистить</span>
+              <Trash2 className="orb:w-3.5 orb:h-3.5" aria-hidden="true" />
+              <span className="orb:hidden orb:sm:inline">Очистить</span>
             </button>
           )}
         </div>
@@ -108,27 +108,27 @@ export function LogViewer({
 
       <div
         style={{ maxHeight }}
-        className="overflow-y-auto orb-scrollbar p-3 font-mono text-[12px] leading-[18px] space-y-1 bg-[var(--input)]/40"
+        className="orb:overflow-y-auto orb-scrollbar orb:p-3 orb:font-mono orb:text-[12px] orb:leading-[18px] orb:space-y-1 orb:bg-[var(--input)]/40"
       >
         {filtered.length === 0 ? (
-          <p className="py-6 text-center text-[var(--muted)] font-sans">Записей не найдено</p>
+          <p className="orb:py-6 orb:text-center orb:text-[var(--muted)] orb:font-sans">Записей не найдено</p>
         ) : (
           filtered.map((entry) => (
             <div
               key={entry.id}
               className={cn(
-                "flex items-baseline gap-2.5 px-2 py-1 rounded-[8px] hover:bg-[var(--raised)]",
-                wrap ? "whitespace-pre-wrap break-words" : "whitespace-nowrap",
+                "orb:flex orb:items-baseline orb:gap-2.5 orb:px-2 orb:py-1 orb:rounded-[8px] orb:hover:bg-[var(--raised)]",
+                wrap ? "orb:whitespace-pre-wrap orb:break-words" : "orb:whitespace-nowrap",
               )}
             >
-              <span className="text-[var(--muted)] tabular-nums shrink-0">{entry.timestamp}</span>
-              <Badge tone={LEVEL_TONE[entry.level]} className="shrink-0 uppercase text-[10px]">
+              <span className="orb:text-[var(--muted)] tabular-nums orb:shrink-0">{entry.timestamp}</span>
+              <Badge tone={LEVEL_TONE[entry.level]} className="orb:shrink-0 orb:uppercase orb:text-[10px]">
                 {entry.level}
               </Badge>
               {entry.source && (
-                <span className="text-[var(--accent-ink)] shrink-0">[{entry.source}]</span>
+                <span className="orb:text-[var(--accent-ink)] orb:shrink-0">[{entry.source}]</span>
               )}
-              <span className="text-[var(--text)] min-w-0 flex-1">{entry.message}</span>
+              <span className="orb:text-[var(--text)] orb:min-w-0 orb:flex-1">{entry.message}</span>
             </div>
           ))
         )}

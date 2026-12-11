@@ -30,37 +30,37 @@ function ThemePreviewThumbnail({
   if (mode === "system") {
     return (
       <div
-        className="relative w-[96px] h-[56px] rounded-[8px] overflow-hidden border border-[var(--border)] shrink-0 flex"
+        className="orb:relative orb:w-[96px] orb:h-[56px] orb:rounded-[8px] orb:overflow-hidden orb:border orb:border-[var(--border)] orb:shrink-0 orb:flex"
         aria-hidden="true"
       >
-        <div className="w-1/2 h-full bg-[#e8ebf0] p-1.5 flex flex-col justify-between">
-          <div className="h-1.5 w-8 rounded-full bg-[#ffffff] flex items-center justify-end pr-0.5">
+        <div className="orb:w-1/2 orb:h-full orb:bg-[#e8ebf0] orb:p-1.5 orb:flex orb:flex-col orb:justify-between">
+          <div className="orb:h-1.5 orb:w-8 orb:rounded-full orb:bg-[#ffffff] orb:flex orb:items-center orb:justify-end orb:pr-0.5">
             <span
-              className="w-1 h-1 rounded-full"
+              className="orb:w-1 orb:h-1 orb:rounded-full"
               style={{ backgroundColor: lightTokens.accentSolid }}
             />
           </div>
-          <div className="flex gap-1 flex-1 mt-1">
-            <div className="w-2.5 rounded-[3px] bg-[#ffffff]/80 flex items-start justify-center pt-0.5">
+          <div className="orb:flex orb:gap-1 orb:flex-1 orb:mt-1">
+            <div className="orb:w-2.5 orb:rounded-[3px] orb:bg-[#ffffff]/80 orb:flex orb:items-start orb:justify-center orb:pt-0.5">
               <span
-                className="w-1.5 h-1.5 rounded-[1px]"
+                className="orb:w-1.5 orb:h-1.5 orb:rounded-[1px]"
                 style={{ backgroundColor: lightTokens.accentSoft }}
               />
             </div>
-            <div className="flex-1 rounded-[3px] bg-[#f7f8fb] border border-[#ffffff]" />
+            <div className="orb:flex-1 orb:rounded-[3px] orb:bg-[#f7f8fb] orb:border orb:border-[#ffffff]" />
           </div>
         </div>
-        <div className="w-1/2 h-full bg-[#191a1d] p-1.5 flex flex-col justify-between">
-          <div className="h-1.5 w-7 rounded-full bg-[#2d2f33] flex items-center justify-end pr-0.5">
+        <div className="orb:w-1/2 orb:h-full orb:bg-[#191a1d] orb:p-1.5 orb:flex orb:flex-col orb:justify-between">
+          <div className="orb:h-1.5 orb:w-7 orb:rounded-full orb:bg-[#2d2f33] orb:flex orb:items-center orb:justify-end orb:pr-0.5">
             <span
-              className="w-1 h-1 rounded-full"
+              className="orb:w-1 orb:h-1 orb:rounded-full"
               style={{ backgroundColor: darkTokens.accentSolid }}
             />
           </div>
-          <div className="flex gap-1 flex-1 mt-1">
-            <div className="flex-1 rounded-[3px] bg-[#27292d] border border-white/10 p-1 flex items-end">
+          <div className="orb:flex orb:gap-1 orb:flex-1 orb:mt-1">
+            <div className="orb:flex-1 orb:rounded-[3px] orb:bg-[#27292d] orb:border orb:border-white/10 orb:p-1 orb:flex orb:items-end">
               <div
-                className="w-full h-2.5 rounded-[2px]"
+                className="orb:w-full orb:h-2.5 orb:rounded-[2px]"
                 style={{ backgroundColor: darkTokens.accentSoft }}
               />
             </div>
@@ -75,52 +75,52 @@ function ThemePreviewThumbnail({
   return (
     <div
       className={cn(
-        "relative w-[96px] h-[56px] rounded-[8px] overflow-hidden border p-1.5 flex flex-col gap-1 shrink-0",
-        isDark ? "bg-[#191a1d] border-white/10" : "bg-[#e8ebf0] border-[#d9dde6]",
+        "orb:relative orb:w-[96px] orb:h-[56px] orb:rounded-[8px] orb:overflow-hidden orb:border orb:p-1.5 orb:flex orb:flex-col orb:gap-1 orb:shrink-0",
+        isDark ? "orb:bg-[#191a1d] orb:border-white/10" : "orb:bg-[#e8ebf0] orb:border-[#d9dde6]",
       )}
       aria-hidden="true"
     >
       <div
         className={cn(
-          "h-2 w-full rounded-[3px] flex items-center justify-between px-1",
-          isDark ? "bg-[#24262d]" : "bg-white/75",
+          "orb:h-2 orb:w-full orb:rounded-[3px] orb:flex orb:items-center orb:justify-between orb:px-1",
+          isDark ? "orb:bg-[#24262d]" : "orb:bg-white/75",
         )}
       >
         <span
-          className={cn("w-3 h-1 rounded-full", isDark ? "bg-[#f2f3f6]/70" : "bg-[#101318]/70")}
+          className={cn("orb:w-3 orb:h-1 orb:rounded-full", isDark ? "orb:bg-[#f2f3f6]/70" : "orb:bg-[#101318]/70")}
         />
         <span
-          className="w-1.5 h-1.5 rounded-full"
+          className="orb:w-1.5 orb:h-1.5 orb:rounded-full"
           style={{ backgroundColor: tokens.accentSolid }}
         />
       </div>
-      <div className="flex-1 flex gap-1">
+      <div className="orb:flex-1 orb:flex orb:gap-1">
         <div
           className={cn(
-            "w-3 rounded-[4px] flex flex-col items-center pt-1",
-            isDark ? "bg-[#24262d]" : "bg-white/80",
+            "orb:w-3 orb:rounded-[4px] orb:flex orb:flex-col orb:items-center orb:pt-1",
+            isDark ? "orb:bg-[#24262d]" : "orb:bg-white/80",
           )}
         >
           <span
-            className="w-2 h-2 rounded-[2px]"
+            className="orb:w-2 orb:h-2 orb:rounded-[2px]"
             style={{ backgroundColor: tokens.accentSoft }}
           />
         </div>
-        <div className="flex-1 grid grid-cols-2 gap-1">
+        <div className="orb:flex-1 orb:grid orb:grid-cols-2 orb:gap-1">
           <div
             className={cn(
-              "rounded-[4px] border",
-              isDark ? "bg-[#2d2f33] border-white/8" : "bg-[#f7f8fb] border-white",
+              "orb:rounded-[4px] orb:border",
+              isDark ? "orb:bg-[#2d2f33] orb:border-white/8" : "orb:bg-[#f7f8fb] orb:border-white",
             )}
           />
           <div
             className={cn(
-              "rounded-[4px] border flex items-end p-0.5",
-              isDark ? "bg-[#2d2f33] border-white/8" : "bg-[#f7f8fb] border-white",
+              "orb:rounded-[4px] orb:border orb:flex orb:items-end orb:p-0.5",
+              isDark ? "orb:bg-[#2d2f33] orb:border-white/8" : "orb:bg-[#f7f8fb] orb:border-white",
             )}
           >
             <div
-              className="w-full h-2 rounded-[2px]"
+              className="orb:w-full orb:h-2 orb:rounded-[2px]"
               style={{ backgroundColor: tokens.accentSolid, opacity: 0.7 }}
             />
           </div>
@@ -146,11 +146,11 @@ export function ThemeSelector({ onSelect, disabled = false }: ThemeSelectorProps
   }
 
   return (
-    <div className="space-y-3">
+    <div className="orb:space-y-3">
       <div
         role="group"
         aria-label="Выбор оформления"
-        className="grid grid-cols-1 sm:grid-cols-3 gap-2"
+        className="orb:grid orb:grid-cols-1 orb:sm:grid-cols-3 orb:gap-2"
       >
         {THEME_OPTIONS.map((opt) => {
           const Icon = opt.icon;
@@ -163,28 +163,28 @@ export function ThemeSelector({ onSelect, disabled = false }: ThemeSelectorProps
               disabled={disabled}
               onClick={() => handleChoose(opt.id)}
               className={cn(
-                "relative min-h-[44px] rounded-[14px] border p-2 text-left transition-[background-color,border-color] duration-[120ms] ease-[var(--ease)] cursor-pointer flex sm:flex-col items-center sm:items-stretch gap-3 sm:gap-2",
+                "orb:relative orb:min-h-[44px] orb:rounded-[14px] orb:border orb:p-2 orb:text-left orb:transition-[background-color,border-color] orb:duration-[120ms] orb:ease-[var(--ease)] orb:cursor-pointer orb:flex orb:sm:flex-col orb:items-center orb:sm:items-stretch orb:gap-3 orb:sm:gap-2",
                 selected
-                  ? "bg-[var(--accent-soft)] border-[var(--accent-ink)] text-[var(--accent-ink)]"
-                  : "bg-[var(--raised)] border-[var(--border)] text-[var(--text)] hover:bg-[var(--input)]",
+                  ? "orb:bg-[var(--accent-soft)] orb:border-[var(--accent-ink)] orb:text-[var(--accent-ink)]"
+                  : "orb:bg-[var(--raised)] orb:border-[var(--border)] orb:text-[var(--text)] orb:hover:bg-[var(--input)]",
               )}
             >
-              <div className="flex items-center justify-center">
+              <div className="orb:flex orb:items-center orb:justify-center">
                 <ThemePreviewThumbnail mode={opt.id} accentHex={effectiveAccent} />
               </div>
-              <div className="flex items-center justify-between gap-2 min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <Icon className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span className="text-[13px] leading-[18px] font-medium truncate">
+              <div className="orb:flex orb:items-center orb:justify-between orb:gap-2 orb:min-w-0 orb:flex-1">
+                <div className="orb:flex orb:items-center orb:gap-1.5 orb:min-w-0">
+                  <Icon className="orb:w-4 orb:h-4 orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="orb:text-[13px] orb:leading-[18px] orb:font-medium orb:truncate">
                     {opt.label}
                   </span>
                 </div>
                 {selected && (
                   <span
-                    className="w-5 h-5 rounded-full bg-[var(--accent-solid)] text-[var(--on-accent)] inline-flex items-center justify-center shrink-0"
+                    className="orb:w-5 orb:h-5 orb:rounded-full orb:bg-[var(--accent-solid)] orb:text-[var(--on-accent)] orb:inline-flex orb:items-center orb:justify-center orb:shrink-0"
                     aria-hidden="true"
                   >
-                    <Check className="w-3.5 h-3.5" strokeWidth={2.25} />
+                    <Check className="orb:w-3.5 orb:h-3.5" strokeWidth={2.25} />
                   </span>
                 )}
               </div>
@@ -195,7 +195,7 @@ export function ThemeSelector({ onSelect, disabled = false }: ThemeSelectorProps
 
       <div
         aria-live="polite"
-        className="flex flex-wrap items-center justify-between gap-2 text-[12px] leading-[18px] text-[var(--muted)]"
+        className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2 orb:text-[12px] orb:leading-[18px] orb:text-[var(--muted)]"
       >
         <span>
           {theme === "system"
@@ -204,23 +204,23 @@ export function ThemeSelector({ onSelect, disabled = false }: ThemeSelectorProps
           Оформление сохраняется в аккаунте и синхронизируется между устройствами
         </span>
         {syncStatus.pending && (
-          <span className="inline-flex items-center gap-1.5 text-[var(--accent-ink)]">
+          <span className="orb:inline-flex orb:items-center orb:gap-1.5 orb:text-[var(--accent-ink)]">
             <InlineLoader size={16} />
             <span>Сохранение...</span>
           </span>
         )}
         {syncStatus.offlinePending && (
-          <span className="text-[var(--warning)]">Не синхронизировано</span>
+          <span className="orb:text-[var(--warning)]">Не синхронизировано</span>
         )}
         {(syncStatus.conflict || syncStatus.phase === "error") && (
-          <div className="flex items-center gap-2">
-            <span className="text-[var(--danger)]">
+          <div className="orb:flex orb:items-center orb:gap-2">
+            <span className="orb:text-[var(--danger)]">
               {syncStatus.error ?? "Не удалось сохранить"}
             </span>
             {syncStatus.retry && (
               <Button
                 variant="secondary"
-                className="min-h-[28px] px-2.5 text-[11px]"
+                className="orb:min-h-[28px] orb:px-2.5 orb:text-[11px]"
                 onClick={syncStatus.retry}
               >
                 Повторить
@@ -229,7 +229,7 @@ export function ThemeSelector({ onSelect, disabled = false }: ThemeSelectorProps
             {syncStatus.cancel && (
               <Button
                 variant="ghost"
-                className="min-h-[28px] px-2 text-[11px]"
+                className="orb:min-h-[28px] orb:px-2 orb:text-[11px]"
                 onClick={syncStatus.cancel}
               >
                 Отменить

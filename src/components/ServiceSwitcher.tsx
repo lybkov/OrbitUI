@@ -140,48 +140,48 @@ export function ServiceSwitcher({
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => isMobile && handleOpenChange(!open)}
-        className="w-[44px] h-[44px] md:w-8 md:h-8 rounded-[10px] text-[var(--secondary)] hover:bg-[var(--input)] hover:text-[var(--text)] active:scale-[0.98] transition-[background-color,color,transform] duration-[120ms] ease-[var(--ease)] motion-reduce:transition-none motion-reduce:active:scale-100 inline-flex items-center justify-center cursor-pointer shrink-0"
+        className="orb:w-[44px] orb:h-[44px] orb:md:w-8 orb:md:h-8 orb:rounded-[10px] orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:active:scale-[0.98] orb:transition-[background-color,color,transform] orb:duration-[120ms] orb:ease-[var(--ease)] orb:motion-reduce:transition-none orb:motion-reduce:active:scale-100 orb:inline-flex orb:items-center orb:justify-center orb:cursor-pointer orb:shrink-0"
       >
-        <Grip className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+        <Grip className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
       </button>
     </Tooltip>
   );
 
   const body = (
-    <div className="space-y-3">
+    <div className="orb:space-y-3">
       {!isMobile && (
-        <div className="text-[14px] leading-[20px] font-semibold text-[var(--text)]">Сервисы</div>
+        <div className="orb:text-[14px] orb:leading-[20px] orb:font-semibold orb:text-[var(--text)]">Сервисы</div>
       )}
       {isLoading && !data ? (
-        <div className="grid grid-cols-3 gap-3" aria-label="Загрузка меню сервисов">
+        <div className="orb:grid orb:grid-cols-3 orb:gap-3" aria-label="Загрузка меню сервисов">
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="rounded-[14px] p-1.5 flex flex-col items-center gap-1"
+              className="orb:rounded-[14px] orb:p-1.5 orb:flex orb:flex-col orb:items-center orb:gap-1"
             >
-              <SkeletonBlock className="w-[44px] h-[44px] rounded-[12px]" />
-              <span className="h-8 flex items-start justify-center w-full">
-                <SkeletonBlock className="w-12 h-3 rounded mt-0.5" />
+              <SkeletonBlock className="orb:w-[44px] orb:h-[44px] orb:rounded-[12px]" />
+              <span className="orb:h-8 orb:flex orb:items-start orb:justify-center orb:w-full">
+                <SkeletonBlock className="orb:w-12 orb:h-3 orb:rounded orb:mt-0.5" />
               </span>
-              <span className="w-1 h-1" aria-hidden="true" />
+              <span className="orb:w-1 orb:h-1" aria-hidden="true" />
             </div>
           ))}
         </div>
       ) : isError && !data ? (
-        <div className="py-3 text-center space-y-2.5">
-          <p className="text-[13px] leading-[18px] text-[var(--secondary)]">
+        <div className="orb:py-3 orb:text-center orb:space-y-2.5">
+          <p className="orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)]">
             Не удалось загрузить сервисы
           </p>
-          <Button variant="secondary" className="min-w-[44px]" onClick={() => void refetch()}>
+          <Button variant="secondary" className="orb:min-w-[44px]" onClick={() => void refetch()}>
             Повторить
           </Button>
         </div>
       ) : !data || data.length === 0 ? (
-        <p className="py-4 text-center text-[13px] leading-[18px] text-[var(--muted)]">
+        <p className="orb:py-4 orb:text-center orb:text-[13px] orb:leading-[18px] orb:text-[var(--muted)]">
           Нет добавленных сервисов
         </p>
       ) : (
-        <div className="grid grid-cols-3 gap-3 max-h-[320px] overflow-y-auto">
+        <div className="orb:grid orb:grid-cols-3 orb:gap-3 orb:max-h-[320px] orb:overflow-y-auto">
           {data.map((item) => {
             const itemOrigin = normalizeServiceOrigin(item.url);
             const isCurrent = Boolean(currentOrigin && itemOrigin && itemOrigin === currentOrigin);
@@ -192,26 +192,26 @@ export function ServiceSwitcher({
                 title={item.name}
                 aria-current={isCurrent ? "page" : undefined}
                 onClick={() => handleSelectItem(item)}
-                className="min-w-0 rounded-[14px] p-1.5 flex flex-col items-center justify-start gap-1 text-center text-[var(--text)] hover:bg-[var(--input)] transition-[background-color,transform] duration-[120ms] ease-[var(--ease)] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                className="orb:min-w-0 orb:rounded-[14px] orb:p-1.5 orb:flex orb:flex-col orb:items-center orb:justify-start orb:gap-1 orb:text-center orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-[background-color,transform] orb:duration-[120ms] orb:ease-[var(--ease)] orb:active:scale-[0.98] orb:motion-reduce:transition-none orb:motion-reduce:active:scale-100 orb:cursor-pointer orb:focus-visible:outline-none orb:focus-visible:ring-2 orb:focus-visible:ring-[var(--accent)]"
               >
                 <span
                   className={cn(
-                    "w-[44px] h-[44px] rounded-[12px] inline-grid place-items-center shrink-0 transition-colors duration-[120ms] ease-[var(--ease)] motion-reduce:transition-none",
+                    "orb:w-[44px] orb:h-[44px] orb:rounded-[12px] orb:inline-grid orb:place-items-center orb:shrink-0 orb:transition-colors orb:duration-[120ms] orb:ease-[var(--ease)] orb:motion-reduce:transition-none",
                     isCurrent
-                      ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                      : "bg-[var(--input)] text-[var(--secondary)]",
+                      ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+                      : "orb:bg-[var(--input)] orb:text-[var(--secondary)]",
                   )}
                 >
-                  <SafeSvgIcon svg={item.icon_svg} className="w-[22px] h-[22px]" />
+                  <SafeSvgIcon svg={item.icon_svg} className="orb:w-[22px] orb:h-[22px]" />
                 </span>
-                <span className="h-8 w-full text-[12px] leading-[16px] font-medium text-[var(--text)] break-words line-clamp-2">
+                <span className="orb:h-8 orb:w-full orb:text-[12px] orb:leading-[16px] orb:font-medium orb:text-[var(--text)] orb:break-words orb:line-clamp-2">
                   {item.name}
                 </span>
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "w-1 h-1 rounded-full shrink-0",
-                    isCurrent ? "bg-[var(--accent)]" : "bg-transparent",
+                    "orb:w-1 orb:h-1 orb:rounded-full orb:shrink-0",
+                    isCurrent ? "orb:bg-[var(--accent)]" : "orb:bg-transparent",
                   )}
                 />
               </button>
@@ -239,7 +239,7 @@ export function ServiceSwitcher({
       onOpenChange={handleOpenChange}
       trigger={triggerButton}
       align="start"
-      className="w-[min(320px,calc(100vw-24px))] !rounded-[20px] p-4"
+      className="orb:w-[min(320px,calc(100vw-24px))] orb:!rounded-[20px] orb:p-4"
     >
       {body}
     </Popover>

@@ -48,20 +48,20 @@ function SortableRow({
       ref={setNodeRef}
       style={style}
       className={cn(
-        "flex items-center gap-3 rounded-[14px] border border-[var(--border)] bg-[var(--raised)] px-3 py-2.5 transition-shadow",
-        isDragging && "shadow-lg opacity-90 z-10",
+        "orb:flex orb:items-center orb:gap-3 orb:rounded-[14px] orb:border orb:border-[var(--border)] orb:bg-[var(--raised)] orb:px-3 orb:py-2.5 orb:transition-shadow",
+        isDragging && "orb:shadow-lg orb:opacity-90 orb:z-10",
       )}
     >
       <button
         type="button"
         aria-label="Переместить"
-        className="p-1 rounded-md text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--input)] cursor-grab active:cursor-grabbing shrink-0"
+        className="orb:p-1 orb:rounded-md orb:text-[var(--muted)] orb:hover:text-[var(--text)] orb:hover:bg-[var(--input)] orb:cursor-grab orb:active:cursor-grabbing orb:shrink-0"
         {...attributes}
         {...listeners}
       >
-        <GripVertical className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+        <GripVertical className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
       </button>
-      <div className="flex-1 min-w-0">{children}</div>
+      <div className="orb:flex-1 orb:min-w-0">{children}</div>
     </div>
   );
 }
@@ -92,7 +92,7 @@ export function SortableList<T extends SortableItemData>({
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
       <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
-        <div className={cn("space-y-2", className)}>
+        <div className={cn("orb:space-y-2", className)}>
           {items.map((item, idx) => (
             <SortableRow key={item.id} id={item.id}>
               {renderItem(item, idx)}

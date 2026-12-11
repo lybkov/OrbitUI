@@ -87,7 +87,7 @@ export function ConfirmDialog({
               variant="secondary"
               disabled={isPending}
               onClick={handleClose}
-              className="w-full"
+              className="orb:w-full"
             >
               {cancelLabel}
             </Button>
@@ -95,19 +95,19 @@ export function ConfirmDialog({
               variant={effectiveTone === "danger" ? "destructive" : "primary"}
               loading={isPending}
               onClick={() => void onConfirm()}
-              className="w-full"
+              className="orb:w-full"
             >
               {confirmLabel}
             </Button>
           </>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+          <div className="orb:grid orb:grid-cols-1 orb:sm:grid-cols-2 orb:gap-3 orb:w-full">
             <Button
               ref={cancelRef}
               variant="secondary"
               disabled={isPending}
               onClick={handleClose}
-              className="w-full"
+              className="orb:w-full"
             >
               {cancelLabel}
             </Button>
@@ -115,7 +115,7 @@ export function ConfirmDialog({
               variant={effectiveTone === "danger" ? "destructive" : "primary"}
               loading={isPending}
               onClick={() => void onConfirm()}
-              className="w-full"
+              className="orb:w-full"
             >
               {confirmLabel}
             </Button>
@@ -123,35 +123,35 @@ export function ConfirmDialog({
         )
       }
     >
-      <div className="space-y-4">
+      <div className="orb:space-y-4">
         {isMobile ? (
-          <div className="flex items-start gap-3.5 min-w-0">
+          <div className="orb:flex orb:items-start orb:gap-3.5 orb:min-w-0">
             <IconTile
               tone={TONE_ICON_TILE[effectiveTone]}
               size="lg"
-              className="w-11 h-11 rounded-[14px] shrink-0"
+              className="orb:w-11 orb:h-11 orb:rounded-[14px] orb:shrink-0"
             >
-              <Icon className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+              <Icon className="orb:w-5 orb:h-5" strokeWidth={1.75} aria-hidden="true" />
             </IconTile>
-            <DialogPrimitive.Description className="text-[14px] leading-[20px] text-[var(--secondary)] break-words pt-0.5 min-w-0 flex-1">
+            <DialogPrimitive.Description className="orb:text-[14px] orb:leading-[20px] orb:text-[var(--secondary)] orb:break-words orb:pt-0.5 orb:min-w-0 orb:flex-1">
               {description}
             </DialogPrimitive.Description>
           </div>
         ) : (
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3.5 min-w-0">
+          <div className="orb:flex orb:items-start orb:justify-between orb:gap-3">
+            <div className="orb:flex orb:items-start orb:gap-3.5 orb:min-w-0">
               <IconTile
                 tone={TONE_ICON_TILE[effectiveTone]}
                 size="lg"
-                className="w-12 h-12 rounded-[14px] shrink-0"
+                className="orb:w-12 orb:h-12 orb:rounded-[14px] orb:shrink-0"
               >
-                <Icon className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+                <Icon className="orb:w-6 orb:h-6" strokeWidth={1.75} aria-hidden="true" />
               </IconTile>
-              <div className="min-w-0 pt-0.5">
-                <DialogPrimitive.Title className="text-[18px] leading-[24px] font-semibold text-[var(--text)] break-words">
+              <div className="orb:min-w-0 orb:pt-0.5">
+                <DialogPrimitive.Title className="orb:text-[18px] orb:leading-[24px] orb:font-semibold orb:text-[var(--text)] orb:break-words">
                   {title}
                 </DialogPrimitive.Title>
-                <DialogPrimitive.Description className="mt-1.5 text-[14px] leading-[20px] text-[var(--secondary)] break-words">
+                <DialogPrimitive.Description className="orb:mt-1.5 orb:text-[14px] orb:leading-[20px] orb:text-[var(--secondary)] orb:break-words">
                   {description}
                 </DialogPrimitive.Description>
               </div>
@@ -159,9 +159,9 @@ export function ConfirmDialog({
             <DialogPrimitive.Close
               aria-label="Закрыть"
               disabled={isPending}
-              className="w-11 h-11 md:w-8 md:h-8 -mr-1.5 -mt-1.5 md:m-0 rounded-full inline-flex items-center justify-center text-[var(--secondary)] hover:bg-[var(--input)] hover:text-[var(--text)] transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="orb:w-11 orb:h-11 orb:md:w-8 orb:md:h-8 orb:-mr-1.5 orb:-mt-1.5 orb:md:m-0 orb:rounded-full orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer orb:shrink-0 orb:disabled:opacity-50 orb:disabled:cursor-not-allowed"
             >
-              <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              <X className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
             </DialogPrimitive.Close>
           </div>
         )}
@@ -169,7 +169,7 @@ export function ConfirmDialog({
         {error && (
           <div
             role="alert"
-            className="rounded-[12px] border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-soft)] px-3 py-2.5 text-[13px] leading-[18px] text-[var(--danger)] break-words"
+            className="orb:rounded-[12px] orb:border orb:border-[color-mix(in_srgb,var(--danger)_30%,transparent)] orb:bg-[var(--danger-soft)] orb:px-3 orb:py-2.5 orb:text-[13px] orb:leading-[18px] orb:text-[var(--danger)] orb:break-words"
           >
             {error}
           </div>
@@ -231,13 +231,13 @@ export function FormDialog({
         e.preventDefault();
         if (!pending) void onSubmit(e);
       }}
-      className="space-y-4 min-w-0"
+      className="orb:space-y-4 orb:min-w-0"
     >
       {children}
       {error && (
         <div
           role="alert"
-          className="rounded-[12px] border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-soft)] px-3 py-2.5 text-[13px] leading-[18px] text-[var(--danger)] break-words"
+          className="orb:rounded-[12px] orb:border orb:border-[color-mix(in_srgb,var(--danger)_30%,transparent)] orb:bg-[var(--danger-soft)] orb:px-3 orb:py-2.5 orb:text-[13px] orb:leading-[18px] orb:text-[var(--danger)] orb:break-words"
         >
           {error}
         </div>
@@ -252,7 +252,7 @@ export function FormDialog({
         variant="secondary"
         disabled={pending}
         onClick={requestClose}
-        className="w-full sm:w-auto"
+        className="orb:w-full orb:sm:w-auto"
       >
         {cancelLabel}
       </Button>
@@ -261,7 +261,7 @@ export function FormDialog({
         form={formId}
         variant="primary"
         loading={pending}
-        className="w-full sm:w-auto"
+        className="orb:w-full orb:sm:w-auto"
       >
         {submitLabel}
       </Button>

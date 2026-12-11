@@ -24,8 +24,8 @@ export function SettingsGroup({
   className,
 }: SettingsGroupProps) {
   return (
-    <section className={cn("orb-card !p-0 !rounded-[16px] overflow-hidden", className)}>
-      <div className="px-4 md:px-6 py-4 border-b border-[var(--divider)]">
+    <section className={cn("orb-card orb:!p-0 orb:!rounded-[16px] orb:overflow-hidden", className)}>
+      <div className="orb:px-4 orb:md:px-6 orb:py-4 orb:border-b orb:border-[var(--divider)]">
         <CardHeader
           title={title}
           description={description}
@@ -33,7 +33,7 @@ export function SettingsGroup({
           end={end}
         />
       </div>
-      <div className="divide-y divide-[var(--divider)]">{children}</div>
+      <div className="orb:divide-y orb:divide-[var(--divider)]">{children}</div>
     </section>
   );
 }
@@ -62,21 +62,21 @@ export function SettingRow({
   return (
     <div
       className={cn(
-        "min-h-[var(--settings-h)] px-4 md:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+        "orb:min-h-[var(--settings-h)] orb:px-4 orb:md:px-6 orb:py-3.5 orb:flex orb:flex-col orb:sm:flex-row orb:sm:items-center orb:justify-between orb:gap-3",
         className,
       )}
     >
-      <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+      <div className="orb:flex orb:items-start orb:sm:items-center orb:gap-3 orb:min-w-0 orb:flex-1">
         {icon && <IconTile icon={icon} size="md" tone={iconTone} />}
-        <div className="min-w-0 flex-1">
-          <div className="text-[14px] leading-[20px] font-medium text-[var(--text)]">{title}</div>
+        <div className="orb:min-w-0 orb:flex-1">
+          <div className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--text)]">{title}</div>
           {subtitle && (
-            <div className="mt-0.5 text-[12px] leading-[18px] text-[var(--muted)]">{subtitle}</div>
+            <div className="orb:mt-0.5 orb:text-[12px] orb:leading-[18px] orb:text-[var(--muted)]">{subtitle}</div>
           )}
           {children}
         </div>
       </div>
-      {control && <div className="shrink-0 sm:pl-4">{control}</div>}
+      {control && <div className="orb:shrink-0 orb:sm:pl-4">{control}</div>}
     </div>
   );
 }

@@ -4,11 +4,11 @@ import { cn } from "../lib/cn";
 export type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger";
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral: "bg-[var(--input)] text-[var(--secondary)]",
-  accent: "bg-[var(--accent-soft)] text-[var(--accent-ink)]",
-  success: "bg-[var(--icon-success-bg)] text-[var(--success)]",
-  warning: "bg-[var(--icon-warning-bg)] text-[var(--warning)]",
-  danger: "bg-[var(--icon-danger-bg)] text-[var(--danger)]",
+  neutral: "orb:bg-[var(--input)] orb:text-[var(--secondary)]",
+  accent: "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]",
+  success: "orb:bg-[var(--icon-success-bg)] orb:text-[var(--success)]",
+  warning: "orb:bg-[var(--icon-warning-bg)] orb:text-[var(--warning)]",
+  danger: "orb:bg-[var(--icon-danger-bg)] orb:text-[var(--danger)]",
 };
 
 export function Badge({
@@ -23,7 +23,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-[8px] px-[7px] py-[3px] text-[11px] leading-[16px] font-medium",
+        "orb:inline-flex orb:items-center orb:gap-1 orb:rounded-[8px] orb:px-[7px] orb:py-[3px] orb:text-[11px] orb:leading-[16px] orb:font-medium",
         TONE_CLASSES[tone],
         className,
       )}

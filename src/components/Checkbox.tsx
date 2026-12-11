@@ -40,16 +40,16 @@ export function Checkbox({
       aria-label={!label ? ariaLabel : undefined}
       onCheckedChange={(val) => onCheckedChange?.(val === true)}
       className={cn(
-        "checkbox-control cursor-pointer shrink-0",
-        error && "!border-[var(--danger)]",
+        "checkbox-control orb:cursor-pointer orb:shrink-0",
+        error && "orb:!border-[var(--danger)]",
         !label && className,
       )}
     >
-      <CheckboxPrimitive.Indicator className="grid place-items-center">
+      <CheckboxPrimitive.Indicator className="orb:grid orb:place-items-center">
         {checked === "indeterminate" ? (
-          <Minus className="w-3 h-3" strokeWidth={2.25} aria-hidden="true" />
+          <Minus className="orb:w-3 orb:h-3" strokeWidth={2.25} aria-hidden="true" />
         ) : (
-          <Check className="w-[13px] h-[13px]" strokeWidth={2.25} aria-hidden="true" />
+          <Check className="orb:w-[13px] orb:h-[13px]" strokeWidth={2.25} aria-hidden="true" />
         )}
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
@@ -58,26 +58,26 @@ export function Checkbox({
   if (!label) return control;
 
   return (
-    <div className={cn("flex flex-col gap-1", className)}>
+    <div className={cn("orb:flex orb:flex-col orb:gap-1", className)}>
       <div className="checkbox-field">
         {control}
         <label
           htmlFor={controlId}
           className={cn(
-            "min-w-0 flex-1 text-[14px] leading-[20px] text-[var(--text)] select-none cursor-pointer break-words",
-            disabled && "opacity-55 cursor-not-allowed",
+            "orb:min-w-0 orb:flex-1 orb:text-[14px] orb:leading-[20px] orb:text-[var(--text)] orb:select-none orb:cursor-pointer orb:break-words",
+            disabled && "orb:opacity-55 orb:cursor-not-allowed",
           )}
         >
-          <span className="block">{label}</span>
+          <span className="orb:block">{label}</span>
           {description && (
-            <span className="block text-[12px] leading-[18px] text-[var(--muted)]">
+            <span className="orb:block orb:text-[12px] orb:leading-[18px] orb:text-[var(--muted)]">
               {description}
             </span>
           )}
         </label>
       </div>
       {error && (
-        <p role="alert" className="text-[12px] leading-[18px] text-[var(--danger)] pl-7">
+        <p role="alert" className="orb:text-[12px] orb:leading-[18px] orb:text-[var(--danger)] orb:pl-7">
           {error}
         </p>
       )}

@@ -61,7 +61,7 @@ export function RelativeDate({ date, todayDate, locale = "ru-RU", className }: R
   const rel = formatRelativeCalendarDate(date, todayDate, locale);
   const full = formatDateFull(date, locale);
   return (
-    <time dateTime={date} title={full} className={cn("text-[12px] leading-[16px] text-[var(--secondary)]", className)}>
+    <time dateTime={date} title={full} className={cn("orb:text-[12px] orb:leading-[16px] orb:text-[var(--secondary)]", className)}>
       {rel} · {full}
     </time>
   );
@@ -87,15 +87,15 @@ export function DateTile({ date, isToday = false, locale = "ru-RU", className }:
     <div
       aria-hidden="true"
       className={cn(
-        "w-12 h-[52px] rounded-[12px] flex flex-col items-center justify-center shrink-0 select-none border",
+        "orb:w-12 orb:h-[52px] orb:rounded-[12px] orb:flex orb:flex-col orb:items-center orb:justify-center orb:shrink-0 orb:select-none orb:border",
         isToday
-          ? "bg-[var(--accent-soft)] border-[color-mix(in_srgb,var(--accent)_35%,transparent)] text-[var(--accent)]"
-          : "bg-[var(--input)] border-[var(--border)] text-[var(--text)]",
+          ? "orb:bg-[var(--accent-soft)] orb:border-[color-mix(in_srgb,var(--accent)_35%,transparent)] orb:text-[var(--accent)]"
+          : "orb:bg-[var(--input)] orb:border-[var(--border)] orb:text-[var(--text)]",
         className,
       )}
     >
-      <span className="text-[20px] leading-[22px] font-semibold tabular-nums">{day}</span>
-      <span className="text-[11px] leading-[13px] font-medium uppercase tracking-wide opacity-80">
+      <span className="orb:text-[20px] orb:leading-[22px] orb:font-semibold tabular-nums">{day}</span>
+      <span className="orb:text-[11px] orb:leading-[13px] orb:font-medium orb:uppercase orb:tracking-wide orb:opacity-80">
         {monthLabel}
       </span>
     </div>
@@ -125,26 +125,26 @@ export function EventListItem({
     <div
       data-search-target={`event-${event.id}`}
       className={cn(
-        "min-h-[76px] py-3 px-4 flex items-center justify-between gap-3 transition-colors",
-        highlighted && "bg-[var(--accent-soft)]/50",
+        "orb:min-h-[76px] orb:py-3 orb:px-4 orb:flex orb:items-center orb:justify-between orb:gap-3 orb:transition-colors",
+        highlighted && "orb:bg-[var(--accent-soft)]/50",
       )}
     >
-      <div className="flex items-center gap-3.5 min-w-0 flex-1">
+      <div className="orb:flex orb:items-center orb:gap-3.5 orb:min-w-0 orb:flex-1">
         <DateTile date={event.start} isToday={isToday} locale={locale} />
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[14px] leading-[20px] font-medium text-[var(--heading)] break-words">
+        <div className="orb:min-w-0 orb:flex-1 orb:space-y-1">
+          <div className="orb:flex orb:items-center orb:gap-2 orb:flex-wrap">
+            <span className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--heading)] orb:break-words">
               {event.title}
             </span>
             {event.pinned && (
               <Badge tone="accent">
-                <Pin className="w-3 h-3" aria-hidden="true" />
+                <Pin className="orb:w-3 orb:h-3" aria-hidden="true" />
                 <span>Закреплено</span>
               </Badge>
             )}
           </div>
           {event.description && (
-            <p className="text-[12px] leading-[16px] text-[var(--secondary)] line-clamp-2">
+            <p className="orb:text-[12px] orb:leading-[16px] orb:text-[var(--secondary)] orb:line-clamp-2">
               {event.description}
             </p>
           )}
@@ -159,24 +159,24 @@ export function EventListItem({
               type="button"
               variant="ghost"
               aria-label={`Действия для события ${event.title}`}
-              className="w-[44px] px-0 md:w-auto md:px-2 shrink-0"
+              className="orb:w-[44px] orb:px-0 orb:md:w-auto orb:md:px-2 orb:shrink-0"
             >
-              <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
+              <MoreHorizontal className="orb:w-4 orb:h-4" aria-hidden="true" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {onEdit && (
               <DropdownMenuItem onSelect={() => onEdit(event)}>
-                <Pencil className="w-4 h-4" aria-hidden="true" />
+                <Pencil className="orb:w-4 orb:h-4" aria-hidden="true" />
                 <span>Редактировать</span>
               </DropdownMenuItem>
             )}
             {onDelete && (
               <DropdownMenuItem
-                className="text-[var(--danger)]"
+                className="orb:text-[var(--danger)]"
                 onSelect={() => onDelete(event)}
               >
-                <Trash2 className="w-4 h-4" aria-hidden="true" />
+                <Trash2 className="orb:w-4 orb:h-4" aria-hidden="true" />
                 <span>Удалить</span>
               </DropdownMenuItem>
             )}
@@ -209,13 +209,13 @@ export function EventGroup({
   if (events.length === 0) return null;
   return (
     <section aria-label={title}>
-      <div className="px-4 py-2 bg-[var(--input)]/70 border-y border-[var(--divider)] first:border-t-0 flex items-center justify-between">
-        <h3 className="text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-[var(--secondary)]">
+      <div className="orb:px-4 orb:py-2 orb:bg-[var(--input)]/70 orb:border-y orb:border-[var(--divider)] orb:first:border-t-0 orb:flex orb:items-center orb:justify-between">
+        <h3 className="orb:text-[12px] orb:leading-[16px] orb:font-semibold orb:uppercase orb:tracking-wider orb:text-[var(--secondary)]">
           {title}
         </h3>
-        <span className="text-[12px] text-[var(--muted)] tabular-nums">{events.length}</span>
+        <span className="orb:text-[12px] orb:text-[var(--muted)] tabular-nums">{events.length}</span>
       </div>
-      <div className="divide-y divide-[var(--divider)]">
+      <div className="orb:divide-y orb:divide-[var(--divider)]">
         {events.map((event) => (
           <EventListItem
             key={event.id}
@@ -284,10 +284,10 @@ export function AgendaList({
 
   if (state === "loading") {
     return (
-      <Card className="p-4 space-y-3" aria-busy="true">
-        <SkeletonBlock className="h-16 w-full rounded-[12px]" />
-        <SkeletonBlock className="h-16 w-full rounded-[12px]" />
-        <SkeletonBlock className="h-16 w-full rounded-[12px]" />
+      <Card className="orb:p-4 orb:space-y-3" aria-busy="true">
+        <SkeletonBlock className="orb:h-16 orb:w-full orb:rounded-[12px]" />
+        <SkeletonBlock className="orb:h-16 orb:w-full orb:rounded-[12px]" />
+        <SkeletonBlock className="orb:h-16 orb:w-full orb:rounded-[12px]" />
       </Card>
     );
   }
@@ -302,7 +302,7 @@ export function AgendaList({
 
   if (!groupByPeriod) {
     return (
-      <Card className="p-0 overflow-hidden divide-y divide-[var(--divider)]">
+      <Card className="orb:p-0 orb:overflow-hidden orb:divide-y orb:divide-[var(--divider)]">
         {events.map((event) => (
           <EventListItem
             key={event.id}
@@ -319,7 +319,7 @@ export function AgendaList({
   }
 
   return (
-    <Card className="p-0 overflow-hidden">
+    <Card className="orb:p-0 orb:overflow-hidden">
       <EventGroup
         title="Сегодня"
         events={todayEvents}
@@ -471,19 +471,19 @@ export function CalendarView({
   );
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-4 items-start">
-      <Card className="p-4 sm:p-5 space-y-4">
-        <div ref={gridHostRef} className="space-y-4 min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <h2 className="text-[16px] leading-[22px] font-semibold text-[var(--heading)]">
+    <div className="orb:grid orb:grid-cols-1 orb:lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] orb:gap-4 orb:items-start">
+      <Card className="orb:p-4 orb:sm:p-5 orb:space-y-4">
+        <div ref={gridHostRef} className="orb:space-y-4 orb:min-w-0">
+        <div className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2">
+          <div className="orb:flex orb:items-center orb:gap-2 orb:min-w-0">
+            <h2 className="orb:text-[16px] orb:leading-[22px] orb:font-semibold orb:text-[var(--heading)]">
               {monthTitle}
             </h2>
             {state === "refreshing" && (
-              <span className="text-[12px] text-[var(--secondary)]">Обновление…</span>
+              <span className="orb:text-[12px] orb:text-[var(--secondary)]">Обновление…</span>
             )}
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="orb:flex orb:items-center orb:gap-1.5">
             <Button
               type="button"
               variant="secondary"
@@ -499,18 +499,18 @@ export function CalendarView({
               variant="secondary"
               aria-label="Предыдущий месяц"
               onClick={() => onMonthChange(shiftMonth(month, -1))}
-              className="px-2.5"
+              className="orb:px-2.5"
             >
-              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+              <ChevronLeft className="orb:w-4 orb:h-4" aria-hidden="true" />
             </Button>
             <Button
               type="button"
               variant="secondary"
               aria-label="Следующий месяц"
               onClick={() => onMonthChange(shiftMonth(month, 1))}
-              className="px-2.5"
+              className="orb:px-2.5"
             >
-              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              <ChevronRight className="orb:w-4 orb:h-4" aria-hidden="true" />
             </Button>
           </div>
         </div>
@@ -518,7 +518,7 @@ export function CalendarView({
         {state === "error" && hasCachedData && (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-soft)] px-3 py-2 text-[12px] text-[var(--danger)]"
+            className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2 orb:rounded-[12px] orb:border orb:border-[color-mix(in_srgb,var(--danger)_30%,transparent)] orb:bg-[var(--danger-soft)] orb:px-3 orb:py-2 orb:text-[12px] orb:text-[var(--danger)]"
           >
             <span>{errorMessage ?? "Не удалось обновить события. Показаны сохранённые данные."}</span>
             {onRetry && (
@@ -530,9 +530,9 @@ export function CalendarView({
         )}
 
         {state === "loading" ? (
-          <div className="grid grid-cols-7 gap-1" aria-busy="true">
+          <div className="orb:grid orb:grid-cols-7 orb:gap-1" aria-busy="true">
             {Array.from({ length: 35 }).map((_, i) => (
-              <SkeletonBlock key={i} className="h-11 w-full rounded-[12px]" />
+              <SkeletonBlock key={i} className="orb:h-11 orb:w-full orb:rounded-[12px]" />
             ))}
           </div>
         ) : state === "error" && !hasCachedData ? (
@@ -541,7 +541,7 @@ export function CalendarView({
             onRetry={onRetry}
           />
         ) : narrowMode ? (
-        <div className="flex flex-wrap gap-1.5" role="list" aria-label="Даты месяца">
+        <div className="orb:flex orb:flex-wrap orb:gap-1.5" role="list" aria-label="Даты месяца">
           {cells
             .filter((c) => c.inMonth)
             .map(({ date }) => {
@@ -562,20 +562,20 @@ export function CalendarView({
                   aria-current={isToday ? "date" : undefined}
                   onClick={() => onSelectDate(date)}
                   className={cn(
-                    "min-h-[44px] min-w-[44px] rounded-[12px] p-1 flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer",
+                    "orb:min-h-[44px] orb:min-w-[44px] orb:rounded-[12px] orb:p-1 orb:flex orb:flex-col orb:items-center orb:justify-center orb:gap-0.5 orb:transition-colors orb:cursor-pointer",
                     isSelected
-                      ? "bg-[var(--accent)] text-[var(--on-accent)] font-semibold"
+                      ? "orb:bg-[var(--accent)] orb:text-[var(--on-accent)] orb:font-semibold"
                       : isToday
-                        ? "border border-[var(--accent)] text-[var(--accent)] font-semibold hover:bg-[var(--accent-soft)]"
-                        : "bg-[var(--input)] text-[var(--text)] hover:bg-[var(--raised)]",
+                        ? "orb:border orb:border-[var(--accent)] orb:text-[var(--accent)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
+                        : "orb:bg-[var(--input)] orb:text-[var(--text)] orb:hover:bg-[var(--raised)]",
                   )}
                 >
-                  <span className="text-[13px] leading-[16px] tabular-nums">{dayNum}</span>
+                  <span className="orb:text-[13px] orb:leading-[16px] tabular-nums">{dayNum}</span>
                   {dayEvents.length > 0 && (
                     <span
                       className={cn(
-                        "w-1.5 h-1.5 rounded-full",
-                        isSelected ? "bg-[var(--on-accent)]" : "bg-[var(--accent)]",
+                        "orb:w-1.5 orb:h-1.5 orb:rounded-full",
+                        isSelected ? "orb:bg-[var(--on-accent)]" : "orb:bg-[var(--accent)]",
                       )}
                     />
                   )}
@@ -584,11 +584,11 @@ export function CalendarView({
             })}
         </div>
         ) : (
-        <div className="grid grid-cols-7 gap-1 text-center">
+        <div className="orb:grid orb:grid-cols-7 orb:gap-1 orb:text-center">
           {WEEKDAYS_RU.map((wd) => (
             <span
               key={wd}
-              className="text-[12px] leading-[16px] font-medium text-[var(--secondary)] py-1"
+              className="orb:text-[12px] orb:leading-[16px] orb:font-medium orb:text-[var(--secondary)] orb:py-1"
             >
               {wd}
             </span>
@@ -615,27 +615,27 @@ export function CalendarView({
                   if (!inMonth) onMonthChange(date.slice(0, 7));
                 }}
                 className={cn(
-                  "min-h-[44px] sm:min-h-[48px] rounded-[12px] p-1 flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer",
+                  "orb:min-h-[44px] orb:sm:min-h-[48px] orb:rounded-[12px] orb:p-1 orb:flex orb:flex-col orb:items-center orb:justify-center orb:gap-1 orb:transition-colors orb:cursor-pointer",
                   isSelected
-                    ? "bg-[var(--accent)] text-[var(--on-accent)] font-semibold"
+                    ? "orb:bg-[var(--accent)] orb:text-[var(--on-accent)] orb:font-semibold"
                     : isToday
-                      ? "border border-[var(--accent)] text-[var(--accent)] font-semibold hover:bg-[var(--accent-soft)]"
+                      ? "orb:border orb:border-[var(--accent)] orb:text-[var(--accent)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
                       : inMonth
-                        ? "text-[var(--text)] hover:bg-[var(--input)]"
-                        : "text-[var(--muted)] opacity-55 hover:bg-[var(--input)]",
+                        ? "orb:text-[var(--text)] orb:hover:bg-[var(--input)]"
+                        : "orb:text-[var(--muted)] orb:opacity-55 orb:hover:bg-[var(--input)]",
                 )}
               >
-                <span className="text-[13px] leading-[16px] tabular-nums">{dayNum}</span>
+                <span className="orb:text-[13px] orb:leading-[16px] tabular-nums">{dayNum}</span>
                 {dayEvents.length > 0 && (
-                  <span className="inline-flex items-center gap-0.5">
+                  <span className="orb:inline-flex orb:items-center orb:gap-0.5">
                     <span
                       className={cn(
-                        "w-1.5 h-1.5 rounded-full",
-                        isSelected ? "bg-[var(--on-accent)]" : "bg-[var(--accent)]",
+                        "orb:w-1.5 orb:h-1.5 orb:rounded-full",
+                        isSelected ? "orb:bg-[var(--on-accent)]" : "orb:bg-[var(--accent)]",
                       )}
                     />
                     {dayEvents.length > 1 && (
-                      <span className="text-[10px] leading-[10px] font-medium tabular-nums">
+                      <span className="orb:text-[10px] orb:leading-[10px] orb:font-medium tabular-nums">
                         +{dayEvents.length - 1}
                       </span>
                     )}
@@ -649,12 +649,12 @@ export function CalendarView({
         </div>
       </Card>
 
-      <div className="space-y-3">
-        <div className="flex items-center justify-between px-1">
-          <h3 className="text-[15px] leading-[20px] font-semibold text-[var(--heading)]">
+      <div className="orb:space-y-3">
+        <div className="orb:flex orb:items-center orb:justify-between orb:px-1">
+          <h3 className="orb:text-[15px] orb:leading-[20px] orb:font-semibold orb:text-[var(--heading)]">
             {formatDateFull(selectedDate, locale)}
           </h3>
-          <span className="text-[12px] text-[var(--secondary)] tabular-nums">
+          <span className="orb:text-[12px] orb:text-[var(--secondary)] tabular-nums">
             {selectedDayEvents.length}
           </span>
         </div>

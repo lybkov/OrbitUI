@@ -47,17 +47,17 @@ export function NumberInput({
   };
 
   return (
-    <div className={cn("space-y-1.5", className)}>
+    <div className={cn("orb:space-y-1.5", className)}>
       {label && (
-        <label htmlFor={id} className="block text-[13px] leading-[18px] font-medium text-[var(--secondary)]">
+        <label htmlFor={id} className="orb:block orb:text-[13px] orb:leading-[18px] orb:font-medium orb:text-[var(--secondary)]">
           {label}
         </label>
       )}
       <div
         className={cn(
-          "h-[var(--input-h)] rounded-[12px] bg-[var(--input)] border flex items-center overflow-hidden transition-colors",
-          error ? "border-[var(--danger)]" : "border-[var(--border)] focus-within:border-[var(--accent-ink)]",
-          disabled && "opacity-55 pointer-events-none",
+          "orb:h-[var(--input-h)] orb:rounded-[12px] orb:bg-[var(--input)] orb:border orb:flex orb:items-center orb:overflow-hidden orb:transition-colors",
+          error ? "orb:border-[var(--danger)]" : "orb:border-[var(--border)] orb:focus-within:border-[var(--accent-ink)]",
+          disabled && "orb:opacity-55 orb:pointer-events-none",
         )}
       >
         <button
@@ -65,12 +65,12 @@ export function NumberInput({
           onClick={decrement}
           disabled={disabled || value <= min}
           aria-label="Уменьшить"
-          className="h-full px-3 text-[var(--secondary)] hover:bg-[var(--raised)] hover:text-[var(--text)] disabled:opacity-40 transition-colors cursor-pointer"
+          className="orb:h-full orb:px-3 orb:text-[var(--secondary)] orb:hover:bg-[var(--raised)] orb:hover:text-[var(--text)] orb:disabled:opacity-40 orb:transition-colors orb:cursor-pointer"
         >
-          <Minus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          <Minus className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
 
-        <div className="flex-1 min-w-0 flex items-center justify-center gap-1 px-2">
+        <div className="orb:flex-1 orb:min-w-0 orb:flex orb:items-center orb:justify-center orb:gap-1 orb:px-2">
           <input
             id={id}
             type="number"
@@ -83,9 +83,9 @@ export function NumberInput({
               const parsed = Number(e.target.value);
               if (!Number.isNaN(parsed)) onChange(clamp(parsed));
             }}
-            className="w-full bg-transparent text-center text-[14px] font-medium text-[var(--text)] tabular-nums outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            className="orb:w-full orb:bg-transparent orb:text-center orb:text-[14px] orb:font-medium orb:text-[var(--text)] tabular-nums orb:outline-none orb:[appearance:textfield] orb:[&::-webkit-outer-spin-button]:appearance-none orb:[&::-webkit-inner-spin-button]:appearance-none"
           />
-          {unit && <span className="text-[12px] text-[var(--muted)] shrink-0">{unit}</span>}
+          {unit && <span className="orb:text-[12px] orb:text-[var(--muted)] orb:shrink-0">{unit}</span>}
         </div>
 
         <button
@@ -93,15 +93,15 @@ export function NumberInput({
           onClick={increment}
           disabled={disabled || value >= max}
           aria-label="Увеличить"
-          className="h-full px-3 text-[var(--secondary)] hover:bg-[var(--raised)] hover:text-[var(--text)] disabled:opacity-40 transition-colors cursor-pointer"
+          className="orb:h-full orb:px-3 orb:text-[var(--secondary)] orb:hover:bg-[var(--raised)] orb:hover:text-[var(--text)] orb:disabled:opacity-40 orb:transition-colors orb:cursor-pointer"
         >
-          <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          <Plus className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
       {error ? (
-        <p className="text-[12px] text-[var(--danger)]">{error}</p>
+        <p className="orb:text-[12px] orb:text-[var(--danger)]">{error}</p>
       ) : hint ? (
-        <p className="text-[12px] text-[var(--muted)]">{hint}</p>
+        <p className="orb:text-[12px] orb:text-[var(--muted)]">{hint}</p>
       ) : null}
     </div>
   );

@@ -21,7 +21,7 @@
     --button-primary-bg: var(--accent-solid);
     --button-primary-text: var(--on-accent);
     --button-secondary-text: var(--text);
-    --button-danger-text: var(--danger);
+    --button-danger-text: var(--on-accent);
     --success: #16865a;
     --warning: #98630f;
     --danger: #c92c3b;

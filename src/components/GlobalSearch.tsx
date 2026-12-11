@@ -138,7 +138,7 @@ function renderHighlightedTitle(title: string, query: string): ReactNode {
   return (
     <>
       {title.slice(0, idx)}
-      <span className="font-semibold">{title.slice(idx, idx + q.length)}</span>
+      <span className="orb:font-semibold">{title.slice(idx, idx + q.length)}</span>
       {title.slice(idx + q.length)}
     </>
   );
@@ -505,7 +505,7 @@ export function GlobalSearchProvider({
 
   const renderCategories = (
     <div
-      className="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-[var(--divider)] shrink-0"
+      className="orb:flex orb:items-center orb:gap-1.5 orb:overflow-x-auto orb:pb-2 orb:border-b orb:border-[var(--divider)] orb:shrink-0"
       role="tablist"
       aria-label="Области поиска"
     >
@@ -522,10 +522,10 @@ export function GlobalSearchProvider({
               setActiveIndex(0);
             }}
             className={cn(
-              "px-2.5 h-7 rounded-full text-[12px] leading-[16px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0",
+              "orb:px-2.5 orb:h-7 orb:rounded-full orb:text-[12px] orb:leading-[16px] orb:font-medium orb:whitespace-nowrap orb:transition-colors orb:cursor-pointer orb:shrink-0",
               selected
-                ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                : "text-[var(--secondary)] hover:bg-[var(--input)] hover:text-[var(--text)]",
+                ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+                : "orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)]",
             )}
           >
             {chip.label}
@@ -540,7 +540,7 @@ export function GlobalSearchProvider({
       {providerErrors.length > 0 && (
         <div
           role="status"
-          className="rounded-[12px] border border-[var(--border)] bg-[var(--input)] px-3 py-2 flex items-center justify-between gap-2 text-[12px] text-[var(--secondary)]"
+          className="orb:rounded-[12px] orb:border orb:border-[var(--border)] orb:bg-[var(--input)] orb:px-3 orb:py-2 orb:flex orb:items-center orb:justify-between orb:gap-2 orb:text-[12px] orb:text-[var(--secondary)]"
         >
           <span>
             Не удалось загрузить: {providerErrors.map((e) => e.label).join(", ")}
@@ -548,18 +548,18 @@ export function GlobalSearchProvider({
           <button
             type="button"
             onClick={() => setRetryToken((prev) => prev + 1)}
-            className="inline-flex items-center gap-1 text-[var(--accent-ink)] font-medium hover:underline cursor-pointer shrink-0"
+            className="orb:inline-flex orb:items-center orb:gap-1 orb:text-[var(--accent-ink)] orb:font-medium orb:hover:underline orb:cursor-pointer orb:shrink-0"
           >
-            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+            <RefreshCw className="orb:w-3.5 orb:h-3.5" aria-hidden="true" />
             Повторить
           </button>
         </div>
       )}
 
       {groupedResults.length === 0 ? (
-        <div className="py-10 text-center text-[14px] text-[var(--muted)]">
+        <div className="orb:py-10 orb:text-center orb:text-[14px] orb:text-[var(--muted)]">
           {loadingRemote ? (
-            <span className="inline-flex items-center gap-2">
+            <span className="orb:inline-flex orb:items-center orb:gap-2">
               <InlineLoader size={16} />
               <span>Поиск...</span>
             </span>
@@ -570,8 +570,8 @@ export function GlobalSearchProvider({
       ) : (
         groupedResults.map((group) => (
           <div key={group.id}>
-            <div className="flex items-center justify-between px-2 pt-2 pb-1.5">
-              <span className="text-[12px] leading-[18px] font-medium text-[var(--muted)]">
+            <div className="orb:flex orb:items-center orb:justify-between orb:px-2 orb:pt-2 orb:pb-1.5">
+              <span className="orb:text-[12px] orb:leading-[18px] orb:font-medium orb:text-[var(--muted)]">
                 {group.label}
               </span>
               {group.id === "recent" && accountKey && (
@@ -581,13 +581,13 @@ export function GlobalSearchProvider({
                     clearRecentSearchIds(accountKey);
                     setRecentIds([]);
                   }}
-                  className="text-[11px] text-[var(--muted)] hover:text-[var(--text)] cursor-pointer"
+                  className="orb:text-[11px] orb:text-[var(--muted)] orb:hover:text-[var(--text)] orb:cursor-pointer"
                 >
                   Очистить историю
                 </button>
               )}
             </div>
-            <div className="space-y-0.5">
+            <div className="orb:space-y-0.5">
               {group.items.map((entry) => {
                 runningIndex += 1;
                 const idx = runningIndex;
@@ -597,35 +597,35 @@ export function GlobalSearchProvider({
                   (entry.id === "theme:dark" && theme === "dark") ||
                   (entry.id === "theme:system" && theme === "system");
                 return (
-                  <div key={entry.id} className="flex items-center gap-1">
+                  <div key={entry.id} className="orb:flex orb:items-center orb:gap-1">
                     <button
                       type="button"
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => executeEntry(entry)}
                       className={cn(
-                        "flex-1 min-w-0 flex items-center gap-3 min-h-[44px] px-2.5 py-2 rounded-[12px] text-left transition-colors cursor-pointer",
-                        isActive ? "bg-[var(--input)]" : "hover:bg-[var(--input)]/70",
+                        "orb:flex-1 orb:min-w-0 orb:flex orb:items-center orb:gap-3 orb:min-h-[44px] orb:px-2.5 orb:py-2 orb:rounded-[12px] orb:text-left orb:transition-colors orb:cursor-pointer",
+                        isActive ? "orb:bg-[var(--input)]" : "orb:hover:bg-[var(--input)]/70",
                       )}
                     >
-                      <span className="w-8 h-8 rounded-[9px] bg-[var(--accent-soft)] text-[var(--accent-ink)] inline-flex items-center justify-center shrink-0">
+                      <span className="orb:w-8 orb:h-8 orb:rounded-[9px] orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:inline-flex orb:items-center orb:justify-center orb:shrink-0">
                         {entry.icon}
                       </span>
-                      <span className="flex-1 min-w-0">
-                        <span className="block text-[14px] leading-[20px] text-[var(--text)] truncate">
+                      <span className="orb:flex-1 orb:min-w-0">
+                        <span className="orb:block orb:text-[14px] orb:leading-[20px] orb:text-[var(--text)] orb:truncate">
                           {renderHighlightedTitle(entry.title, query)}
                         </span>
                         {(entry.subtitle || entry.context) && (
-                          <span className="block text-[12px] leading-[16px] text-[var(--muted)] truncate">
+                          <span className="orb:block orb:text-[12px] orb:leading-[16px] orb:text-[var(--muted)] orb:truncate">
                             {[entry.subtitle, entry.context].filter(Boolean).join(" · ")}
                           </span>
                         )}
                       </span>
                       {isCurrentTheme ? (
-                        <Check className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+                        <Check className="orb:w-4 orb:h-4 orb:text-[var(--accent-ink)] orb:shrink-0" aria-hidden="true" />
                       ) : entry.external ? (
-                        <ArrowUpRight className="w-4 h-4 text-[var(--muted)] shrink-0" aria-hidden="true" />
+                        <ArrowUpRight className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" aria-hidden="true" />
                       ) : (
-                        <ChevronRight className="w-4 h-4 text-[var(--muted)] shrink-0" aria-hidden="true" />
+                        <ChevronRight className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" aria-hidden="true" />
                       )}
                     </button>
                     {entry.secondaryAction && (
@@ -637,9 +637,9 @@ export function GlobalSearchProvider({
                           entry.secondaryAction?.onSelect();
                           setOpen(false);
                         }}
-                        className="w-9 h-9 rounded-[10px] inline-flex items-center justify-center text-[var(--secondary)] hover:bg-[var(--input)] hover:text-[var(--accent-ink)] cursor-pointer shrink-0"
+                        className="orb:w-9 orb:h-9 orb:rounded-[10px] orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--accent-ink)] orb:cursor-pointer orb:shrink-0"
                       >
-                        <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                        <ArrowUpRight className="orb:w-4 orb:h-4" aria-hidden="true" />
                       </button>
                     )}
                   </div>
@@ -651,11 +651,11 @@ export function GlobalSearchProvider({
       )}
 
       {remoteHasMore && (
-        <div className="pt-1 text-center">
+        <div className="orb:pt-1 orb:text-center">
           <button
             type="button"
             onClick={() => setRemoteLimit((prev) => prev + 8)}
-            className="text-[13px] font-medium text-[var(--accent-ink)] hover:underline px-3 py-1.5 cursor-pointer"
+            className="orb:text-[13px] orb:font-medium orb:text-[var(--accent-ink)] orb:hover:underline orb:px-3 orb:py-1.5 orb:cursor-pointer"
           >
             Показать остальные результаты
           </button>
@@ -680,11 +680,11 @@ export function GlobalSearchProvider({
               top: `${vvTop}px`,
               height: vvHeight ? `${vvHeight}px` : "100dvh",
             }}
-            className="fixed inset-x-0 z-[var(--z-dialog)] orb-canvas bg-[var(--bg)] text-[var(--text)] flex flex-col pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
+            className="orb:fixed orb:inset-x-0 orb:z-[var(--z-dialog)] orb-canvas orb:bg-[var(--bg)] orb:text-[var(--text)] orb:flex orb:flex-col orb:pt-[env(safe-area-inset-top,0px)] orb:pb-[env(safe-area-inset-bottom,0px)]"
           >
-            <div className="px-3 py-2.5 border-b border-[var(--divider)] flex items-center gap-2 shrink-0">
-              <div className="flex-1 min-w-0 flex items-center gap-2 h-11 rounded-[12px] bg-[var(--input)] px-3">
-                <Search className="w-[18px] h-[18px] text-[var(--muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <div className="orb:px-3 orb:py-2.5 orb:border-b orb:border-[var(--divider)] orb:flex orb:items-center orb:gap-2 orb:shrink-0">
+              <div className="orb:flex-1 orb:min-w-0 orb:flex orb:items-center orb:gap-2 orb:h-11 orb:rounded-[12px] orb:bg-[var(--input)] orb:px-3">
+                <Search className="orb:w-[18px] orb:h-[18px] orb:text-[var(--muted)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <input
                   ref={mobileInputRef}
                   type="text"
@@ -694,31 +694,31 @@ export function GlobalSearchProvider({
                     setActiveIndex(0);
                   }}
                   placeholder="Поиск по приложению"
-                  className="flex-1 min-w-0 bg-transparent text-[16px] leading-[22px] text-[var(--text)] placeholder:text-[var(--muted)] outline-none"
+                  className="orb:flex-1 orb:min-w-0 orb:bg-transparent orb:text-[16px] orb:leading-[22px] orb:text-[var(--text)] orb:placeholder:text-[var(--muted)] orb:outline-none"
                 />
                 {query && (
                   <button
                     type="button"
                     aria-label="Очистить"
                     onClick={() => setQuery("")}
-                    className="w-7 h-7 rounded-full inline-flex items-center justify-center text-[var(--muted)] hover:text-[var(--text)] cursor-pointer shrink-0"
+                    className="orb:w-7 orb:h-7 orb:rounded-full orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--muted)] orb:hover:text-[var(--text)] orb:cursor-pointer orb:shrink-0"
                   >
-                    <X className="w-4 h-4" aria-hidden="true" />
+                    <X className="orb:w-4 orb:h-4" aria-hidden="true" />
                   </button>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="min-h-[44px] px-2.5 text-[14px] font-medium text-[var(--accent-ink)] cursor-pointer shrink-0"
+                className="orb:min-h-[44px] orb:px-2.5 orb:text-[14px] orb:font-medium orb:text-[var(--accent-ink)] orb:cursor-pointer orb:shrink-0"
               >
                 Отмена
               </button>
             </div>
 
-            <div className="px-3 pt-2 shrink-0">{renderCategories}</div>
+            <div className="orb:px-3 orb:pt-2 orb:shrink-0">{renderCategories}</div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-2 space-y-3">
+            <div className="orb:flex-1 orb:min-h-0 orb:overflow-y-auto orb:overscroll-contain orb:px-3 orb:py-2 orb:space-y-3">
               {renderResults}
             </div>
           </div>,
@@ -728,7 +728,7 @@ export function GlobalSearchProvider({
       <DialogPrimitive.Root open={open && !isMobile} onOpenChange={setOpen}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="modal-overlay" />
-          <div className="modal-positioner !items-start pt-[5vh] md:pt-[10vh]">
+          <div className="modal-positioner orb:!items-start orb:pt-[5vh] orb:md:pt-[10vh]">
             <DialogPrimitive.Content
               aria-label="Глобальный поиск"
               onKeyDown={handleKeyDown}
@@ -736,13 +736,13 @@ export function GlobalSearchProvider({
                 e.preventDefault();
                 inputRef.current?.focus();
               }}
-              className="modal-panel !w-[min(600px,calc(100vw-24px))] !p-4 !max-h-[min(620px,80dvh)]"
+              className="modal-panel orb:!w-[min(600px,calc(100vw-24px))] orb:!p-4 orb:!max-h-[min(620px,80dvh)]"
             >
-              <DialogPrimitive.Title className="sr-only">
+              <DialogPrimitive.Title className="orb:sr-only">
                 Поиск по приложению
               </DialogPrimitive.Title>
-              <div className="flex items-center gap-3 min-h-[52px] pb-3 border-b border-[var(--divider)]">
-                <Search className="w-5 h-5 text-[var(--muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <div className="orb:flex orb:items-center orb:gap-3 orb:min-h-[52px] orb:pb-3 orb:border-b orb:border-[var(--divider)]">
+                <Search className="orb:w-5 orb:h-5 orb:text-[var(--muted)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <input
                   ref={inputRef}
                   type="text"
@@ -752,41 +752,41 @@ export function GlobalSearchProvider({
                     setActiveIndex(0);
                   }}
                   placeholder="Найти страницу, настройку, сервис, событие или уведомление"
-                  className="flex-1 min-w-0 bg-transparent text-[16px] leading-[24px] text-[var(--text)] placeholder:text-[var(--muted)] outline-none"
+                  className="orb:flex-1 orb:min-w-0 orb:bg-transparent orb:text-[16px] orb:leading-[24px] orb:text-[var(--text)] orb:placeholder:text-[var(--muted)] orb:outline-none"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery("")}
-                    className="text-[12px] text-[var(--muted)] hover:text-[var(--text)] px-2 py-1 rounded-md cursor-pointer"
+                    className="orb:text-[12px] orb:text-[var(--muted)] orb:hover:text-[var(--text)] orb:px-2 orb:py-1 orb:rounded-md orb:cursor-pointer"
                   >
                     Очистить
                   </button>
                 )}
                 <DialogPrimitive.Close
                   aria-label="Закрыть поиск"
-                  className="w-8 h-8 rounded-full inline-flex items-center justify-center text-[var(--secondary)] hover:bg-[var(--input)] hover:text-[var(--text)] cursor-pointer shrink-0"
+                  className="orb:w-8 orb:h-8 orb:rounded-full orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:cursor-pointer orb:shrink-0"
                 >
-                  <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <X className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
                 </DialogPrimitive.Close>
               </div>
 
-              <div className="pt-2.5 shrink-0">{renderCategories}</div>
+              <div className="orb:pt-2.5 orb:shrink-0">{renderCategories}</div>
 
-              <div className="command-results orb-scrollbar flex-1 min-h-0 py-2 space-y-3">
+              <div className="command-results orb-scrollbar orb:flex-1 orb:min-h-0 orb:py-2 orb:space-y-3">
                 {renderResults}
               </div>
 
-              <div className="hidden md:flex items-center justify-between pt-2.5 border-t border-[var(--divider)] text-[12px] text-[var(--muted)] shrink-0">
-                <span className="inline-flex items-center gap-2">
+              <div className="orb:hidden orb:md:flex orb:items-center orb:justify-between orb:pt-2.5 orb:border-t orb:border-[var(--divider)] orb:text-[12px] orb:text-[var(--muted)] orb:shrink-0">
+                <span className="orb:inline-flex orb:items-center orb:gap-2">
                   <span>↑ ↓ Выбрать</span>
-                  <span className="inline-flex items-center gap-1">
-                    <CornerDownLeft className="w-3.5 h-3.5" aria-hidden="true" /> Открыть
+                  <span className="orb:inline-flex orb:items-center orb:gap-1">
+                    <CornerDownLeft className="orb:w-3.5 orb:h-3.5" aria-hidden="true" /> Открыть
                   </span>
                   <span>Esc Закрыть</span>
                 </span>
                 {loadingRemote && (
-                  <span className="inline-flex items-center gap-1.5">
+                  <span className="orb:inline-flex orb:items-center orb:gap-1.5">
                     <InlineLoader size={16} />
                     <span>Поиск...</span>
                   </span>

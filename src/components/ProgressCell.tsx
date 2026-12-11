@@ -16,11 +16,11 @@ export interface ProgressBarProps {
 }
 
 const FILL_CLASSES: Record<ProgressTone, string> = {
-  accent: "bg-[var(--accent)]",
-  success: "bg-[var(--success)]",
-  warning: "bg-[var(--warning)]",
-  danger: "bg-[var(--danger)]",
-  neutral: "bg-[var(--muted)]",
+  accent: "orb:bg-[var(--accent)]",
+  success: "orb:bg-[var(--success)]",
+  warning: "orb:bg-[var(--warning)]",
+  danger: "orb:bg-[var(--danger)]",
+  neutral: "orb:bg-[var(--muted)]",
 };
 
 export function ProgressBar({
@@ -44,15 +44,15 @@ export function ProgressBar({
       aria-valuenow={clamped !== null ? Math.round(clamped) : undefined}
       aria-valuetext={valueText}
       className={cn(
-        "h-[6px] w-full rounded-full bg-[var(--input)] overflow-hidden",
+        "orb:h-[6px] orb:w-full orb:rounded-full orb:bg-[var(--input)] orb:overflow-hidden",
         className,
       )}
     >
       {indeterminate ? (
-        <div className="h-full w-1/3 rounded-full bg-[var(--accent)] animate-pulse" />
+        <div className="orb:h-full orb:w-1/3 orb:rounded-full orb:bg-[var(--accent)] orb:animate-pulse" />
       ) : clamped !== null && clamped > 0 ? (
         <div
-          className={cn("h-full rounded-full transition-[width] duration-[220ms] ease-[var(--ease)]", FILL_CLASSES[tone])}
+          className={cn("orb:h-full orb:rounded-full orb:transition-[width] orb:duration-[220ms] orb:ease-[var(--ease)]", FILL_CLASSES[tone])}
           style={{ width: `${clamped}%` }}
         />
       ) : null}
@@ -84,9 +84,9 @@ export function ProgressCell({
   if (value.kind === "unknown" || value.kind === "restricted") {
     const text = value.kind === "restricted" ? "Скрыто" : "Нет данных";
     return (
-      <div className={cn("flex items-center gap-2 min-w-[120px]", className)}>
-        <ProgressBar percent={null} tone="neutral" label={label} valueText={text} className="flex-1" />
-        <span className="text-[12px] leading-[16px] text-[var(--muted)] tabular-nums shrink-0">
+      <div className={cn("orb:flex orb:items-center orb:gap-2 orb:min-w-[120px]", className)}>
+        <ProgressBar percent={null} tone="neutral" label={label} valueText={text} className="orb:flex-1" />
+        <span className="orb:text-[12px] orb:leading-[16px] orb:text-[var(--muted)] tabular-nums orb:shrink-0">
           —
         </span>
       </div>
@@ -95,9 +95,9 @@ export function ProgressCell({
 
   if (value.kind === "indeterminate") {
     return (
-      <div className={cn("flex items-center gap-2 min-w-[120px]", className)}>
-        <ProgressBar percent={null} indeterminate label={label} valueText="Выполняется" className="flex-1" />
-        <span className="text-[12px] leading-[16px] text-[var(--secondary)] tabular-nums shrink-0">
+      <div className={cn("orb:flex orb:items-center orb:gap-2 orb:min-w-[120px]", className)}>
+        <ProgressBar percent={null} indeterminate label={label} valueText="Выполняется" className="orb:flex-1" />
+        <span className="orb:text-[12px] orb:leading-[16px] orb:text-[var(--secondary)] tabular-nums orb:shrink-0">
           …
         </span>
       </div>
@@ -111,9 +111,9 @@ export function ProgressCell({
   const { value: rawValue, total, estimated } = value;
   if (!Number.isFinite(rawValue) || !Number.isFinite(total) || total <= 0) {
     return (
-      <div className={cn("flex items-center gap-2 min-w-[120px]", className)}>
-        <ProgressBar percent={null} tone="neutral" label={label} valueText="Нет данных" className="flex-1" />
-        <span className="text-[12px] leading-[16px] text-[var(--muted)] tabular-nums shrink-0">
+      <div className={cn("orb:flex orb:items-center orb:gap-2 orb:min-w-[120px]", className)}>
+        <ProgressBar percent={null} tone="neutral" label={label} valueText="Нет данных" className="orb:flex-1" />
+        <span className="orb:text-[12px] orb:leading-[16px] orb:text-[var(--muted)] tabular-nums orb:shrink-0">
           —
         </span>
       </div>
@@ -139,18 +139,18 @@ export function ProgressCell({
     : formattedPct;
 
   return (
-    <div className={cn("flex items-center gap-2 min-w-[120px]", className)}>
+    <div className={cn("orb:flex orb:items-center orb:gap-2 orb:min-w-[120px]", className)}>
       <ProgressBar
         percent={rawPercent}
         tone={resolvedTone}
         label={label}
         valueText={valueText}
-        className="flex-1"
+        className="orb:flex-1"
       />
       <span
         className={cn(
-          "text-[12px] leading-[16px] tabular-nums shrink-0 min-w-[40px] text-right font-medium",
-          isExceeded ? "text-[var(--danger)]" : "text-[var(--secondary)]",
+          "orb:text-[12px] orb:leading-[16px] tabular-nums orb:shrink-0 orb:min-w-[40px] orb:text-right orb:font-medium",
+          isExceeded ? "orb:text-[var(--danger)]" : "orb:text-[var(--secondary)]",
         )}
       >
         {formattedPct}

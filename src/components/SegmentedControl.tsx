@@ -30,8 +30,8 @@ export function SegmentedControl<T extends string = string>({
       role="group"
       aria-label={ariaLabel}
       className={cn(
-        "inline-flex items-center gap-[3px] rounded-full bg-[var(--input)] p-[3px] min-h-[44px] md:min-h-[var(--button-h)] max-w-full overflow-x-auto orb-scrollbar",
-        fullWidth && "w-full",
+        "orb:inline-flex orb:items-center orb:gap-[3px] orb:rounded-full orb:bg-[var(--input)] orb:p-[3px] orb:min-h-[44px] orb:md:min-h-[var(--button-h)] orb:max-w-full orb:overflow-x-auto orb-scrollbar",
+        fullWidth && "orb:w-full",
         className,
       )}
     >
@@ -45,15 +45,15 @@ export function SegmentedControl<T extends string = string>({
             disabled={opt.disabled}
             onClick={() => onChange(opt.id)}
             className={cn(
-              "inline-flex items-center justify-center gap-1.5 rounded-full px-3 min-h-[44px] md:min-h-[calc(var(--button-h)-6px)] text-[13px] leading-[18px] font-medium whitespace-nowrap shrink-0 transition-[background-color,color] duration-[120ms] ease-[var(--ease)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
-              fullWidth && "flex-1",
+              "orb:inline-flex orb:items-center orb:justify-center orb:gap-1.5 orb:rounded-full orb:px-3 orb:min-h-[44px] orb:md:min-h-[calc(var(--button-h)-6px)] orb:text-[13px] orb:leading-[18px] orb:font-medium orb:whitespace-nowrap orb:shrink-0 orb:transition-[background-color,color] orb:duration-[120ms] orb:ease-[var(--ease)] orb:cursor-pointer orb:disabled:opacity-50 orb:disabled:cursor-not-allowed",
+              fullWidth && "orb:flex-1",
               selected
-                ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                : "bg-transparent text-[var(--secondary)] hover:text-[var(--text)]",
+                ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+                : "orb:bg-transparent orb:text-[var(--secondary)] orb:hover:text-[var(--text)]",
             )}
           >
             {opt.icon}
-            <span className="truncate">{opt.label}</span>
+            <span className="orb:truncate">{opt.label}</span>
           </button>
         );
       })}

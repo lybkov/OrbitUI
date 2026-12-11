@@ -12,10 +12,10 @@ export function TabsList({ className, variant = "pill", ...props }: TabsListProp
   return (
     <TabsPrimitive.List
       className={cn(
-        "inline-flex items-center max-w-full overflow-x-auto",
+        "orb:inline-flex orb:items-center orb:max-w-full orb:overflow-x-auto",
         variant === "pill"
-          ? "p-1 rounded-[14px] bg-[var(--input)] border border-[var(--border)] gap-1"
-          : "border-b border-[var(--divider)] gap-4",
+          ? "orb:p-1 orb:rounded-[14px] orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:gap-1"
+          : "orb:border-b orb:border-[var(--divider)] orb:gap-4",
         className,
       )}
       {...props}
@@ -38,10 +38,10 @@ export function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-all cursor-pointer disabled:opacity-50 disabled:pointer-events-none",
+        "orb:inline-flex orb:items-center orb:justify-center orb:gap-2 orb:whitespace-nowrap orb:font-medium orb:transition-all orb:cursor-pointer orb:disabled:opacity-50 orb:disabled:pointer-events-none",
         variant === "pill"
-          ? "min-h-[34px] px-3 py-1.5 rounded-[10px] text-[13px] text-[var(--secondary)] hover:text-[var(--text)] data-[state=active]:bg-[var(--raised)] data-[state=active]:text-[var(--text)] data-[state=active]:shadow-xs"
-          : "pb-2.5 -mb-px border-b-2 border-transparent text-[14px] text-[var(--secondary)] hover:text-[var(--text)] data-[state=active]:border-[var(--accent-ink)] data-[state=active]:text-[var(--accent-ink)]",
+          ? "orb:min-h-[34px] orb:px-3 orb:py-1.5 orb:rounded-[10px] orb:text-[13px] orb:text-[var(--secondary)] orb:hover:text-[var(--text)] orb:data-[state=active]:bg-[var(--raised)] orb:data-[state=active]:text-[var(--text)] orb:data-[state=active]:shadow-xs"
+          : "orb:pb-2.5 orb:-mb-px orb:border-b-2 orb:border-transparent orb:text-[14px] orb:text-[var(--secondary)] orb:hover:text-[var(--text)] orb:data-[state=active]:border-[var(--accent-ink)] orb:data-[state=active]:text-[var(--accent-ink)]",
         className,
       )}
       {...props}
@@ -58,7 +58,7 @@ export function TabsContent({
 }: ComponentPropsWithoutRef<typeof TabsPrimitive.Content>) {
   return (
     <TabsPrimitive.Content
-      className={cn("mt-4 focus-visible:outline-none", className)}
+      className={cn("orb:mt-4 orb:focus-visible:outline-none", className)}
       {...props}
     />
   );

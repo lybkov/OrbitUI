@@ -46,38 +46,38 @@ export function NotificationCard({
     <Card
       onClick={onClick}
       className={cn(
-        "p-4 flex items-start gap-3.5 transition-colors",
-        onClick && "cursor-pointer hover:border-[var(--accent)]/40",
-        unread && "border-[var(--accent)]/35",
+        "orb:p-4 orb:flex orb:items-start orb:gap-3.5 orb:transition-colors",
+        onClick && "orb:cursor-pointer orb:hover:border-[var(--accent)]/40",
+        unread && "orb:border-[var(--accent)]/35",
         className,
       )}
     >
       <IconTile icon={meta.icon} size="md" tone={meta.tone} />
-      <div className="flex-1 min-w-0 space-y-1">
-        <div className="flex items-center gap-2 flex-wrap">
+      <div className="orb:flex-1 orb:min-w-0 orb:space-y-1">
+        <div className="orb:flex orb:items-center orb:gap-2 orb:flex-wrap">
           {unread && (
             <span
               aria-label="Непрочитано"
-              className="w-2 h-2 rounded-full bg-[var(--accent-solid)] shrink-0"
+              className="orb:w-2 orb:h-2 orb:rounded-full orb:bg-[var(--accent-solid)] orb:shrink-0"
             />
           )}
-          <h4 className="text-[14px] leading-[20px] font-semibold text-[var(--heading)] truncate">
+          <h4 className="orb:text-[14px] orb:leading-[20px] orb:font-semibold orb:text-[var(--heading)] orb:truncate">
             {title}
           </h4>
           {source && <Badge tone="neutral">{source}</Badge>}
         </div>
         {message && (
-          <p className="text-[13px] leading-[19px] text-[var(--secondary)] line-clamp-2">
+          <p className="orb:text-[13px] orb:leading-[19px] orb:text-[var(--secondary)] orb:line-clamp-2">
             {message}
           </p>
         )}
         {timestamp && (
-          <p className="text-[12px] leading-[16px] text-[var(--muted)] tabular-nums">
+          <p className="orb:text-[12px] orb:leading-[16px] orb:text-[var(--muted)] tabular-nums">
             {timestamp}
           </p>
         )}
       </div>
-      {actions && <div className="flex items-center gap-1.5 shrink-0">{actions}</div>}
+      {actions && <div className="orb:flex orb:items-center orb:gap-1.5 orb:shrink-0">{actions}</div>}
     </Card>
   );
 }

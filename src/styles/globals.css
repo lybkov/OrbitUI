@@ -1,7 +1,7 @@
 @layer reset, tokens, base, materials, components, layouts, utilities, overrides;
 
 @import "@fontsource-variable/inter";
-@import "tailwindcss";
+@import "tailwindcss" prefix(orb);
 @import "../tokens/tokens.css";
 @import "../materials/materials.css";
 

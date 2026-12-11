@@ -11,8 +11,8 @@ export function Divider({ orientation = "horizontal", className }: DividerProps)
       role="separator"
       aria-orientation={orientation}
       className={cn(
-        "bg-[var(--divider)] shrink-0",
-        orientation === "horizontal" ? "h-px w-full" : "w-px h-full min-h-[16px]",
+        "orb:bg-[var(--divider)] orb:shrink-0",
+        orientation === "horizontal" ? "orb:h-px orb:w-full" : "orb:w-px orb:h-full orb:min-h-[16px]",
         className,
       )}
     />

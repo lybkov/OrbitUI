@@ -23,20 +23,20 @@ export function HistorySummary({ facts, className }: HistorySummaryProps) {
   return (
     <div
       className={cn(
-        "grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 rounded-[14px] border border-[var(--divider)] bg-[var(--input)] p-3 sm:p-3.5",
+        "orb:grid orb:grid-cols-2 orb:sm:grid-cols-3 orb:gap-2.5 orb:sm:gap-3 orb:rounded-[14px] orb:border orb:border-[var(--divider)] orb:bg-[var(--input)] orb:p-3 orb:sm:p-3.5",
         className,
       )}
     >
       {facts.map((fact) => (
-        <div key={fact.id} className="min-w-0">
-          <div data-stat-label="true" className="text-[12px] leading-[16px] sm:text-[13px] sm:leading-[18px] text-[var(--secondary)] break-words">
+        <div key={fact.id} className="orb:min-w-0">
+          <div data-stat-label="true" className="orb:text-[12px] orb:leading-[16px] orb:sm:text-[13px] orb:sm:leading-[18px] orb:text-[var(--secondary)] orb:break-words">
             {fact.label}
           </div>
-          <div className="mt-0.5 text-[18px] leading-[24px] sm:text-[22px] sm:leading-[28px] font-semibold text-[var(--heading)] tabular-nums">
+          <div className="orb:mt-0.5 orb:text-[18px] orb:leading-[24px] orb:sm:text-[22px] orb:sm:leading-[28px] orb:font-semibold orb:text-[var(--heading)] tabular-nums">
             {fact.value}
           </div>
           {fact.hint && (
-            <div className="mt-0.5 text-[11px] leading-[16px] sm:text-[12px] text-[var(--muted)] break-words">
+            <div className="orb:mt-0.5 orb:text-[11px] orb:leading-[16px] orb:sm:text-[12px] orb:text-[var(--muted)] orb:break-words">
               {fact.hint}
             </div>
           )}
@@ -79,10 +79,10 @@ export function HistoryTable<T>({
 }: HistoryTableProps<T>) {
   if (state === "loading") {
     return (
-      <div className="space-y-2 py-2" aria-busy="true">
-        <SkeletonBlock className="h-11 w-full rounded-[12px]" />
-        <SkeletonBlock className="h-11 w-full rounded-[12px]" />
-        <SkeletonBlock className="h-11 w-full rounded-[12px]" />
+      <div className="orb:space-y-2 orb:py-2" aria-busy="true">
+        <SkeletonBlock className="orb:h-11 orb:w-full orb:rounded-[12px]" />
+        <SkeletonBlock className="orb:h-11 orb:w-full orb:rounded-[12px]" />
+        <SkeletonBlock className="orb:h-11 orb:w-full orb:rounded-[12px]" />
       </div>
     );
   }
@@ -97,17 +97,17 @@ export function HistoryTable<T>({
 
   return (
     <>
-      <div className="hidden md:block overflow-x-auto">
-        <table className="w-full border-collapse text-left">
+      <div className="orb:hidden orb:md:block orb:overflow-x-auto">
+        <table className="orb:w-full orb:border-collapse orb:text-left">
           <thead>
-            <tr className="border-b border-[var(--divider)]">
+            <tr className="orb:border-b orb:border-[var(--divider)]">
               {columns.map((col) => (
                 <th
                   key={col.id}
                   scope="col"
                   className={cn(
-                    "py-2.5 px-3 text-[12px] leading-[16px] font-medium text-[var(--secondary)]",
-                    col.align === "end" ? "text-right" : "text-left",
+                    "orb:py-2.5 orb:px-3 orb:text-[12px] orb:leading-[16px] orb:font-medium orb:text-[var(--secondary)]",
+                    col.align === "end" ? "orb:text-right" : "orb:text-left",
                   )}
                 >
                   {col.label}
@@ -119,14 +119,14 @@ export function HistoryTable<T>({
             {rows.map((row) => (
               <tr
                 key={rowId(row)}
-                className="border-b border-[var(--divider)] last:border-b-0 hover:bg-[var(--input)]/60 transition-colors"
+                className="orb:border-b orb:border-[var(--divider)] orb:last:border-b-0 orb:hover:bg-[var(--input)]/60 orb:transition-colors"
               >
                 {columns.map((col) => (
                   <td
                     key={col.id}
                     className={cn(
-                      "py-2.5 px-3 text-[14px] leading-[20px] text-[var(--text)] min-h-[var(--row-h)] align-middle",
-                      col.align === "end" ? "text-right tabular-nums" : "text-left",
+                      "orb:py-2.5 orb:px-3 orb:text-[14px] orb:leading-[20px] orb:text-[var(--text)] orb:min-h-[var(--row-h)] orb:align-middle",
+                      col.align === "end" ? "orb:text-right tabular-nums" : "orb:text-left",
                     )}
                   >
                     {col.render(row)}
@@ -138,22 +138,22 @@ export function HistoryTable<T>({
         </table>
       </div>
 
-      <div className="md:hidden divide-y divide-[var(--divider)]">
+      <div className="orb:md:hidden orb:divide-y orb:divide-[var(--divider)]">
         {rows.map((row) => {
           const id = rowId(row);
           if (renderMobileRow) {
             return (
-              <div key={id} className="py-3 first:pt-1 last:pb-1">
+              <div key={id} className="orb:py-3 orb:first:pt-1 orb:last:pb-1">
                 {renderMobileRow(row)}
               </div>
             );
           }
           return (
-            <div key={id} className="py-3 first:pt-1 last:pb-1 space-y-1.5">
+            <div key={id} className="orb:py-3 orb:first:pt-1 orb:last:pb-1 orb:space-y-1.5">
               {columns.map((col) => (
-                <div key={col.id} className="flex items-center justify-between gap-3 text-[13px]">
-                  <span className="text-[var(--secondary)]">{col.label}</span>
-                  <div className="text-[var(--text)] font-medium tabular-nums">
+                <div key={col.id} className="orb:flex orb:items-center orb:justify-between orb:gap-3 orb:text-[13px]">
+                  <span className="orb:text-[var(--secondary)]">{col.label}</span>
+                  <div className="orb:text-[var(--text)] orb:font-medium tabular-nums">
                     {col.render(row)}
                   </div>
                 </div>
@@ -189,15 +189,15 @@ export function Pagination({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[var(--divider)]",
+        "orb:flex orb:flex-col orb:sm:flex-row orb:sm:items-center orb:justify-between orb:gap-3 orb:pt-3 orb:border-t orb:border-[var(--divider)]",
         className,
       )}
     >
-      <p className="text-[13px] leading-[18px] text-[var(--secondary)] tabular-nums">
+      <p className="orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)] tabular-nums">
         Показано {shownCount} из {total}
       </p>
       {totalPages > 1 && (
-        <div className="flex items-center gap-2">
+        <div className="orb:flex orb:items-center orb:gap-2">
           <Button
             type="button"
             variant="secondary"
@@ -205,10 +205,10 @@ export function Pagination({
             aria-label="Предыдущая страница"
             onClick={() => onPageChange(Math.max(1, page - 1))}
           >
-            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+            <ChevronLeft className="orb:w-4 orb:h-4" aria-hidden="true" />
             <span>Назад</span>
           </Button>
-          <span className="text-[13px] text-[var(--text)] tabular-nums px-2">
+          <span className="orb:text-[13px] orb:text-[var(--text)] tabular-nums orb:px-2">
             {page} / {totalPages}
           </span>
           <Button
@@ -219,7 +219,7 @@ export function Pagination({
             onClick={() => onPageChange(Math.min(totalPages, page + 1))}
           >
             <span>Вперёд</span>
-            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            <ChevronRight className="orb:w-4 orb:h-4" aria-hidden="true" />
           </Button>
         </div>
       )}
@@ -249,7 +249,7 @@ export function HistoryCard({
   className,
 }: HistoryCardProps) {
   return (
-    <Card className={cn("space-y-4", className)}>
+    <Card className={cn("orb:space-y-4", className)}>
       <CardHeader
         title={title}
         description={description}

@@ -33,14 +33,14 @@ export function LimitCard({
     percent >= 95 ? "danger" : percent >= 80 ? "warning" : "success";
 
   return (
-    <Card className={cn("space-y-3", className)}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="text-[15px] leading-[20px] font-semibold text-[var(--heading)] truncate">
+    <Card className={cn("orb:space-y-3", className)}>
+      <div className="orb:flex orb:items-start orb:justify-between orb:gap-3">
+        <div className="orb:min-w-0">
+          <h3 className="orb:text-[15px] orb:leading-[20px] orb:font-semibold orb:text-[var(--heading)] orb:truncate">
             {title}
           </h3>
           {description && (
-            <p className="mt-0.5 text-[12px] leading-[17px] text-[var(--secondary)]">
+            <p className="orb:mt-0.5 orb:text-[12px] orb:leading-[17px] orb:text-[var(--secondary)]">
               {description}
             </p>
           )}
@@ -48,13 +48,13 @@ export function LimitCard({
         <Badge tone={badgeTone}>{Math.round(percent)}%</Badge>
       </div>
 
-      <div className="space-y-1.5">
-        <div className="flex items-baseline justify-between text-[13px] tabular-nums">
-          <span className="font-semibold text-[var(--heading)]">
+      <div className="orb:space-y-1.5">
+        <div className="orb:flex orb:items-baseline orb:justify-between orb:text-[13px] tabular-nums">
+          <span className="orb:font-semibold orb:text-[var(--heading)]">
             {current}
             {unit ? ` ${unit}` : ""}
           </span>
-          <span className="text-[var(--muted)]">
+          <span className="orb:text-[var(--muted)]">
             из {limit}
             {unit ? ` ${unit}` : ""}
           </span>
@@ -63,7 +63,7 @@ export function LimitCard({
       </div>
 
       {(resetLabel || action) && (
-        <div className="flex items-center justify-between gap-2 pt-1 text-[12px] text-[var(--muted)]">
+        <div className="orb:flex orb:items-center orb:justify-between orb:gap-2 orb:pt-1 orb:text-[12px] orb:text-[var(--muted)]">
           <span>{resetLabel}</span>
           {action}
         </div>

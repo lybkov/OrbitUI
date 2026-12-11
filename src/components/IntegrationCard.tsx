@@ -38,24 +38,24 @@ export function IntegrationCard({
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <Card className={cn("space-y-4", className)}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3 min-w-0">
+    <Card className={cn("orb:space-y-4", className)}>
+      <div className="orb:flex orb:items-start orb:justify-between orb:gap-3">
+        <div className="orb:flex orb:items-start orb:gap-3 orb:min-w-0">
           {icon && <IconTile icon={icon} size="md" tone={iconTone} />}
-          <div className="min-w-0 space-y-0.5">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-[16px] leading-[22px] font-semibold text-[var(--heading)]">
+          <div className="orb:min-w-0 orb:space-y-0.5">
+            <div className="orb:flex orb:items-center orb:gap-2 orb:flex-wrap">
+              <h3 className="orb:text-[16px] orb:leading-[22px] orb:font-semibold orb:text-[var(--heading)]">
                 {title}
               </h3>
               {statusLabel && <Badge tone={statusTone}>{statusLabel}</Badge>}
             </div>
             {description && (
-              <p className="text-[13px] leading-[19px] text-[var(--secondary)]">{description}</p>
+              <p className="orb:text-[13px] orb:leading-[19px] orb:text-[var(--secondary)]">{description}</p>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="orb:flex orb:items-center orb:gap-2 orb:shrink-0">
           {actions}
           {collapsible && (
             <button
@@ -63,10 +63,10 @@ export function IntegrationCard({
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={open ? "Свернуть" : "Развернуть"}
-              className="w-8 h-8 rounded-[10px] inline-flex items-center justify-center text-[var(--secondary)] hover:bg-[var(--input)] transition-colors cursor-pointer"
+              className="orb:w-8 orb:h-8 orb:rounded-[10px] orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:transition-colors orb:cursor-pointer"
             >
               <ChevronDown
-                className={cn("w-4 h-4 transition-transform", open && "rotate-180")}
+                className={cn("orb:w-4 orb:h-4 orb:transition-transform", open && "orb:rotate-180")}
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
@@ -78,7 +78,7 @@ export function IntegrationCard({
       {alert && <Alert tone={alert.tone ?? "info"}>{alert.message}</Alert>}
 
       {(!collapsible || open) && children && (
-        <div className="pt-2 border-t border-[var(--divider)] space-y-4">{children}</div>
+        <div className="orb:pt-2 orb:border-t orb:border-[var(--divider)] orb:space-y-4">{children}</div>
       )}
     </Card>
   );

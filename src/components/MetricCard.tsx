@@ -45,17 +45,17 @@ export function MetricCard({
     <Card
       onClick={onClick}
       className={cn(
-        "h-full w-full flex flex-col justify-between gap-3",
-        onClick && "cursor-pointer hover:border-[var(--accent)]/40 transition-colors",
+        "orb:h-full orb:w-full orb:flex orb:flex-col orb:justify-between orb:gap-3",
+        onClick && "orb:cursor-pointer orb:hover:border-[var(--accent)]/40 orb:transition-colors",
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[13px] leading-[18px] font-medium text-[var(--secondary)] truncate">
+      <div className="orb:flex orb:items-start orb:justify-between orb:gap-3">
+        <div className="orb:min-w-0">
+          <p className="orb:text-[13px] orb:leading-[18px] orb:font-medium orb:text-[var(--secondary)] orb:truncate">
             {title}
           </p>
-          <p className="mt-1.5 text-[28px] leading-[34px] font-bold tracking-tight text-[var(--heading)] tabular-nums">
+          <p className="orb:mt-1.5 orb:text-[28px] orb:leading-[34px] orb:font-bold orb:tracking-tight orb:text-[var(--heading)] tabular-nums">
             {value}
           </p>
         </div>
@@ -63,16 +63,16 @@ export function MetricCard({
       </div>
 
       {(delta || subtitle || footer) && (
-        <div className="flex items-center justify-between gap-2 pt-1 text-[12px] leading-[16px]">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="orb:flex orb:items-center orb:justify-between orb:gap-2 orb:pt-1 orb:text-[12px] orb:leading-[16px]">
+          <div className="orb:flex orb:items-center orb:gap-2 orb:min-w-0">
             {delta && (
-              <span className={cn("inline-flex items-center gap-1 font-medium tabular-nums shrink-0", trendColor)}>
-                {trend === "up" && <TrendingUp className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />}
-                {trend === "down" && <TrendingDown className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />}
+              <span className={cn("orb:inline-flex orb:items-center orb:gap-1 orb:font-medium tabular-nums orb:shrink-0", trendColor)}>
+                {trend === "up" && <TrendingUp className="orb:w-3.5 orb:h-3.5" strokeWidth={2} aria-hidden="true" />}
+                {trend === "down" && <TrendingDown className="orb:w-3.5 orb:h-3.5" strokeWidth={2} aria-hidden="true" />}
                 {delta}
               </span>
             )}
-            {subtitle && <span className="text-[var(--muted)] truncate">{subtitle}</span>}
+            {subtitle && <span className="orb:text-[var(--muted)] orb:truncate">{subtitle}</span>}
           </div>
           {footer}
         </div>

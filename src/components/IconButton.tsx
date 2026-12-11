@@ -11,9 +11,9 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 const SIZE_CLASSES = {
-  sm: "w-8 h-8 min-w-[32px] min-h-[32px]",
-  md: "w-10 h-10 min-w-[40px] min-h-[40px]",
-  lg: "w-11 h-11 min-w-[44px] min-h-[44px]",
+  sm: "orb:w-8 orb:h-8 orb:min-w-[32px] orb:min-h-[32px]",
+  md: "orb:w-10 orb:h-10 orb:min-w-[40px] orb:min-h-[40px]",
+  lg: "orb:w-11 orb:h-11 orb:min-w-[44px] orb:min-h-[44px]",
 };
 
 export function IconButton({
@@ -31,12 +31,12 @@ export function IconButton({
       ref={ref}
       type={type}
       className={cn(
-        "inline-flex items-center justify-center transition-[background-color,color,transform] duration-[120ms] ease-[var(--ease)] cursor-pointer active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed",
+        "orb:inline-flex orb:items-center orb:justify-center orb:transition-[background-color,color,transform] orb:duration-[120ms] orb:ease-[var(--ease)] orb:cursor-pointer orb:active:scale-[0.98] orb:disabled:opacity-50 orb:disabled:cursor-not-allowed",
         SIZE_CLASSES[size],
-        shape === "circle" ? "rounded-full" : "rounded-[12px]",
+        shape === "circle" ? "orb:rounded-full" : "orb:rounded-[12px]",
         active
-          ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-          : "bg-transparent text-[var(--secondary)] hover:bg-[var(--input)] hover:text-[var(--text)]",
+          ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+          : "orb:bg-transparent orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)]",
         className,
       )}
       {...props}

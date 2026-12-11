@@ -35,7 +35,7 @@ export function KanbanBoard({
   className,
 }: KanbanBoardProps) {
   return (
-    <div className={cn("grid grid-cols-1 md:grid-cols-3 gap-4 items-start", className)}>
+    <div className={cn("orb:grid orb:grid-cols-1 orb:md:grid-cols-3 orb:gap-4 orb:items-start", className)}>
       {columns.map((col) => (
         <div
           key={col.id}
@@ -59,11 +59,11 @@ export function KanbanBoard({
               // ignore invalid payload
             }
           }}
-          className="rounded-[20px] bg-[var(--surface)] border border-[var(--border)] p-3.5 space-y-3"
+          className="orb:rounded-[20px] orb:bg-[var(--surface)] orb:border orb:border-[var(--border)] orb:p-3.5 orb:space-y-3"
         >
-          <div className="flex items-center justify-between gap-2 px-1">
-            <div className="flex items-center gap-2 min-w-0">
-              <h3 className="text-[14px] font-semibold text-[var(--heading)] truncate">
+          <div className="orb:flex orb:items-center orb:justify-between orb:gap-2 orb:px-1">
+            <div className="orb:flex orb:items-center orb:gap-2 orb:min-w-0">
+              <h3 className="orb:text-[14px] orb:font-semibold orb:text-[var(--heading)] orb:truncate">
                 {col.title}
               </h3>
               <Badge tone="neutral">{col.items.length}</Badge>
@@ -73,14 +73,14 @@ export function KanbanBoard({
                 type="button"
                 aria-label={`Добавить в ${col.title}`}
                 onClick={() => onAddCard(col.id)}
-                className="w-7 h-7 rounded-[8px] inline-grid place-items-center text-[var(--secondary)] hover:bg-[var(--input)] hover:text-[var(--text)] transition-colors cursor-pointer"
+                className="orb:w-7 orb:h-7 orb:rounded-[8px] orb:inline-grid orb:place-items-center orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer"
               >
-                <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                <Plus className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             )}
           </div>
 
-          <div className="space-y-2.5">
+          <div className="orb:space-y-2.5">
             {col.items.map((item) => (
               <div
                 key={item.id}
@@ -93,23 +93,23 @@ export function KanbanBoard({
                 }}
                 onClick={() => onCardClick?.(item, col.id)}
                 className={cn(
-                  "rounded-[14px] bg-[var(--raised)] border border-[var(--border)] p-3 space-y-2 transition-colors",
-                  (onCardClick || onMoveCard) && "cursor-pointer hover:border-[var(--accent)]/40",
+                  "orb:rounded-[14px] orb:bg-[var(--raised)] orb:border orb:border-[var(--border)] orb:p-3 orb:space-y-2 orb:transition-colors",
+                  (onCardClick || onMoveCard) && "orb:cursor-pointer orb:hover:border-[var(--accent)]/40",
                 )}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-[14px] leading-[19px] font-medium text-[var(--heading)]">
+                <div className="orb:flex orb:items-start orb:justify-between orb:gap-2">
+                  <p className="orb:text-[14px] orb:leading-[19px] orb:font-medium orb:text-[var(--heading)]">
                     {item.title}
                   </p>
                   {item.tag && <Badge tone={item.tagTone ?? "accent"}>{item.tag}</Badge>}
                 </div>
                 {item.description && (
-                  <p className="text-[12px] leading-[17px] text-[var(--secondary)] line-clamp-2">
+                  <p className="orb:text-[12px] orb:leading-[17px] orb:text-[var(--secondary)] orb:line-clamp-2">
                     {item.description}
                   </p>
                 )}
                 {(item.assignee || item.meta) && (
-                  <div className="flex items-center justify-between gap-2 pt-1 text-[11px] text-[var(--muted)]">
+                  <div className="orb:flex orb:items-center orb:justify-between orb:gap-2 orb:pt-1 orb:text-[11px] orb:text-[var(--muted)]">
                     <span>{item.assignee}</span>
                     {item.meta}
                   </div>

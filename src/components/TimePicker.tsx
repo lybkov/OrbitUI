@@ -30,55 +30,55 @@ export function TimePicker({
   const id = externalId ?? autoId;
 
   return (
-    <div className={cn("space-y-1.5", className)}>
+    <div className={cn("orb:space-y-1.5", className)}>
       {label && (
-        <label htmlFor={id} className="block text-[13px] leading-[18px] font-medium text-[var(--secondary)]">
+        <label htmlFor={id} className="orb:block orb:text-[13px] orb:leading-[18px] orb:font-medium orb:text-[var(--secondary)]">
           {label}
         </label>
       )}
-      <div className="flex items-center gap-2">
+      <div className="orb:flex orb:items-center orb:gap-2">
         <div
           className={cn(
-            "flex-1 h-[var(--input-h)] px-3 rounded-[12px] bg-[var(--input)] border flex items-center gap-2 transition-colors",
-            error ? "border-[var(--danger)]" : "border-[var(--border)] focus-within:border-[var(--accent-ink)]",
-            disabled && "opacity-55 pointer-events-none",
+            "orb:flex-1 orb:h-[var(--input-h)] orb:px-3 orb:rounded-[12px] orb:bg-[var(--input)] orb:border orb:flex orb:items-center orb:gap-2 orb:transition-colors",
+            error ? "orb:border-[var(--danger)]" : "orb:border-[var(--border)] orb:focus-within:border-[var(--accent-ink)]",
+            disabled && "orb:opacity-55 orb:pointer-events-none",
           )}
         >
-          <Clock className="w-4 h-4 text-[var(--muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <Clock className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <input
             id={id}
             type="time"
             value={value}
             disabled={disabled}
             onChange={(e) => onChange(e.target.value)}
-            className="flex-1 min-w-0 bg-transparent text-[14px] text-[var(--text)] tabular-nums outline-none"
+            className="orb:flex-1 orb:min-w-0 orb:bg-transparent orb:text-[14px] orb:text-[var(--text)] tabular-nums orb:outline-none"
           />
         </div>
         {presets.length > 0 && (
           <Popover
             align="end"
-            className="p-2 w-[200px]"
+            className="orb:p-2 orb:w-[200px]"
             trigger={
               <button
                 type="button"
                 disabled={disabled}
-                className="h-[var(--input-h)] px-3 rounded-[12px] bg-[var(--input)] border border-[var(--border)] text-[12px] font-medium text-[var(--secondary)] hover:bg-[var(--raised)] hover:text-[var(--text)] transition-colors cursor-pointer shrink-0"
+                className="orb:h-[var(--input-h)] orb:px-3 orb:rounded-[12px] orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:text-[12px] orb:font-medium orb:text-[var(--secondary)] orb:hover:bg-[var(--raised)] orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer orb:shrink-0"
               >
                 Быстро
               </button>
             }
           >
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="orb:grid orb:grid-cols-2 orb:gap-1.5">
               {presets.map((preset) => (
                 <button
                   key={preset}
                   type="button"
                   onClick={() => onChange(preset)}
                   className={cn(
-                    "h-8 rounded-[8px] text-[12px] font-medium tabular-nums transition-colors cursor-pointer",
+                    "orb:h-8 orb:rounded-[8px] orb:text-[12px] orb:font-medium tabular-nums orb:transition-colors orb:cursor-pointer",
                     value === preset
-                      ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                      : "hover:bg-[var(--input)] text-[var(--text)]",
+                      ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+                      : "orb:hover:bg-[var(--input)] orb:text-[var(--text)]",
                   )}
                 >
                   {preset}
@@ -88,7 +88,7 @@ export function TimePicker({
           </Popover>
         )}
       </div>
-      {error && <p className="text-[12px] text-[var(--danger)]">{error}</p>}
+      {error && <p className="orb:text-[12px] orb:text-[var(--danger)]">{error}</p>}
     </div>
   );
 }

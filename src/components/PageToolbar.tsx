@@ -190,7 +190,7 @@ export function computeVisibleActionCount({
 
 function renderInlineAction(action: ToolbarAction, compact = false) {
   if (action.renderInline) {
-    return <span key={action.id} className="inline-flex items-center shrink-0">{action.renderInline()}</span>;
+    return <span key={action.id} className="orb:inline-flex orb:items-center orb:shrink-0">{action.renderInline()}</span>;
   }
   const iconOnly = compact && Boolean(action.compactOnMobile && action.icon);
   return (
@@ -418,7 +418,7 @@ function ToolbarRowView({ row }: { row: ToolbarRow }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="secondary" aria-label={row.overflowLabel ?? "Ещё действия"}>
-          <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          <MoreHorizontal className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
           <span>{row.overflowLabel ?? "Ещё"}</span>
         </Button>
       </DropdownMenuTrigger>
@@ -443,15 +443,15 @@ function ToolbarRowView({ row }: { row: ToolbarRow }) {
     <div
       ref={measureGroupRef}
       aria-hidden="true"
-      className="fixed -top-[9999px] left-0 invisible pointer-events-none flex items-center gap-2 whitespace-nowrap"
+      className="orb:fixed orb:-top-[9999px] orb:left-0 orb:invisible orb:pointer-events-none orb:flex orb:items-center orb:gap-2 orb:whitespace-nowrap"
     >
       {secondary.map((action) => (
-        <span key={action.id} data-measure-action={action.id} className="inline-flex items-center">
+        <span key={action.id} data-measure-action={action.id} className="orb:inline-flex orb:items-center">
           {renderInlineAction(action)}
         </span>
       ))}
       {primary && (
-        <span data-measure-action={primary.id} className="inline-flex items-center">
+        <span data-measure-action={primary.id} className="orb:inline-flex orb:items-center">
           {renderInlineAction(primary)}
         </span>
       )}
@@ -461,14 +461,14 @@ function ToolbarRowView({ row }: { row: ToolbarRow }) {
           <span
             key={`compact-${action.id}`}
             data-measure-compact={action.id}
-            className="inline-flex items-center"
+            className="orb:inline-flex orb:items-center"
           >
             {renderInlineAction(action, true)}
           </span>
         ))}
-      <div ref={moreMeasureRef} className="inline-flex items-center">
+      <div ref={moreMeasureRef} className="orb:inline-flex orb:items-center">
         <Button variant="secondary" tabIndex={-1}>
-          <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          <MoreHorizontal className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
           <span>{row.overflowLabel ?? "Ещё"}</span>
         </Button>
       </div>
@@ -477,23 +477,23 @@ function ToolbarRowView({ row }: { row: ToolbarRow }) {
 
   if (layout.pairPrimaryWithStart && visiblePrimary) {
     return (
-      <div ref={rowRef} className="relative flex flex-col items-stretch gap-2 min-h-[var(--button-h)] min-w-0">
-        <div className="flex items-center justify-between gap-2 w-full min-w-0">
+      <div ref={rowRef} className="orb:relative orb:flex orb:flex-col orb:items-stretch orb:gap-2 orb:min-h-[var(--button-h)] orb:min-w-0">
+        <div className="orb:flex orb:items-center orb:justify-between orb:gap-2 orb:w-full orb:min-w-0">
           {row.start && (
-            <div ref={startRef} className="flex items-center gap-2 min-w-0 shrink-0 max-w-full">
+            <div ref={startRef} className="orb:flex orb:items-center orb:gap-2 orb:min-w-0 orb:shrink-0 orb:max-w-full">
               {row.start}
             </div>
           )}
           {renderInlineAction(visiblePrimary, true)}
         </div>
 
-        <div className="flex items-center justify-between gap-2 w-full min-w-0 flex-wrap">
+        <div className="orb:flex orb:items-center orb:justify-between orb:gap-2 orb:w-full orb:min-w-0 orb:flex-wrap">
           {row.end && (
-            <div ref={endRef} className="flex items-center gap-2 shrink-0 flex-nowrap">
+            <div ref={endRef} className="orb:flex orb:items-center orb:gap-2 orb:shrink-0 orb:flex-nowrap">
               {row.end}
             </div>
           )}
-          <div className="flex items-center gap-2 ml-auto shrink-0 flex-wrap">
+          <div className="orb:flex orb:items-center orb:gap-2 orb:ml-auto orb:shrink-0 orb:flex-wrap">
             {visibleSecondary.map((action) => renderInlineAction(action, true))}
             {overflowMenu}
           </div>
@@ -507,12 +507,12 @@ function ToolbarRowView({ row }: { row: ToolbarRow }) {
     <div
       ref={rowRef}
       className={cn(
-        "relative flex gap-2 min-h-[var(--button-h)] min-w-0",
-        layout.stacked ? "flex-col items-stretch" : "items-center justify-between",
+        "orb:relative orb:flex orb:gap-2 orb:min-h-[var(--button-h)] orb:min-w-0",
+        layout.stacked ? "orb:flex-col orb:items-stretch" : "orb:items-center orb:justify-between",
       )}
     >
       {row.start && (
-        <div ref={startRef} className="flex items-center gap-2 min-w-0 shrink-0 max-w-full">
+        <div ref={startRef} className="orb:flex orb:items-center orb:gap-2 orb:min-w-0 orb:shrink-0 orb:max-w-full">
           {row.start}
         </div>
       )}
@@ -520,14 +520,14 @@ function ToolbarRowView({ row }: { row: ToolbarRow }) {
       {(actions.length > 0 || row.end) && (
         <div
           className={cn(
-            "flex items-center gap-2 min-w-0 max-w-full",
+            "orb:flex orb:items-center orb:gap-2 orb:min-w-0 orb:max-w-full",
             layout.stacked
-              ? "w-full justify-end flex-wrap"
-              : "ml-auto shrink-0 flex-wrap lg:flex-nowrap",
+              ? "orb:w-full orb:justify-end orb:flex-wrap"
+              : "orb:ml-auto orb:shrink-0 orb:flex-wrap orb:lg:flex-nowrap",
           )}
         >
           {row.end && (
-            <div ref={endRef} className="flex items-center gap-2 shrink-0 flex-nowrap">
+            <div ref={endRef} className="orb:flex orb:items-center orb:gap-2 orb:shrink-0 orb:flex-nowrap">
               {row.end}
             </div>
           )}
@@ -550,7 +550,7 @@ export function PageToolbar({ rows, ariaLabel, className }: PageToolbarProps) {
   return (
     <section
       aria-label={ariaLabel ?? "Панель управления"}
-      className={cn("flex flex-col gap-3 min-w-0", className)}
+      className={cn("orb:flex orb:flex-col orb:gap-3 orb:min-w-0", className)}
     >
       {rows.map((row) => (
         <ToolbarRowView key={row.id} row={row} />

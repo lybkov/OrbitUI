@@ -23,25 +23,25 @@ export function CardHeader({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row sm:flex-wrap sm:items-start sm:justify-between gap-3 min-w-0",
+        "orb:flex orb:flex-col orb:sm:flex-row orb:sm:flex-wrap orb:sm:items-start orb:sm:justify-between orb:gap-3 orb:min-w-0",
         className,
       )}
     >
-      <div className="flex items-start gap-[var(--toolbar-group-gap)] min-w-0 sm:min-w-[min(200px,100%)] flex-1">
-        {icon && <div className="shrink-0 mt-0.5">{icon}</div>}
-        <div className="min-w-0 flex-1">
-          <Heading className="text-[18px] leading-[25px] font-semibold text-[var(--text)] break-words [overflow-wrap:anywhere]">
+      <div className="orb:flex orb:items-start orb:gap-[var(--toolbar-group-gap)] orb:min-w-0 orb:sm:min-w-[min(200px,100%)] orb:flex-1">
+        {icon && <div className="orb:shrink-0 orb:mt-0.5">{icon}</div>}
+        <div className="orb:min-w-0 orb:flex-1">
+          <Heading className="orb:text-[18px] orb:leading-[25px] orb:font-semibold orb:text-[var(--text)] orb:break-words orb:[overflow-wrap:anywhere]">
             {title}
           </Heading>
           {description && (
-            <p className="mt-0.5 text-[13px] leading-[18px] text-[var(--muted)] break-words [overflow-wrap:anywhere]">
+            <p className="orb:mt-0.5 orb:text-[13px] orb:leading-[18px] orb:text-[var(--muted)] orb:break-words orb:[overflow-wrap:anywhere]">
               {description}
             </p>
           )}
         </div>
       </div>
       {end && (
-        <div className="flex flex-wrap items-center gap-2 max-w-full sm:shrink-0">
+        <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-2 orb:max-w-full orb:sm:shrink-0">
           {end}
         </div>
       )}

@@ -113,13 +113,13 @@ export function OTPInput({
   };
 
   return (
-    <div className={cn("space-y-1.5", className)}>
+    <div className={cn("orb:space-y-1.5", className)}>
       {label && (
-        <span className="block text-[13px] leading-[18px] font-medium text-[var(--secondary)]">
+        <span className="orb:block orb:text-[13px] orb:leading-[18px] orb:font-medium orb:text-[var(--secondary)]">
           {label}
         </span>
       )}
-      <div className="flex items-center gap-2">
+      <div className="orb:flex orb:items-center orb:gap-2">
         {digits.map((digit, idx) => (
           <input
             key={idx}
@@ -137,14 +137,14 @@ export function OTPInput({
             onKeyDown={(e) => handleKeyDown(idx, e)}
             onPaste={(e) => handlePaste(idx, e)}
             className={cn(
-              "w-11 h-12 rounded-[12px] bg-[var(--input)] border text-center text-[18px] font-semibold text-[var(--text)] tabular-nums outline-none transition-colors",
-              error ? "border-[var(--danger)]" : "border-[var(--border)] focus:border-[var(--accent-ink)]",
-              disabled && "opacity-55 cursor-not-allowed",
+              "orb:w-11 orb:h-12 orb:rounded-[12px] orb:bg-[var(--input)] orb:border orb:text-center orb:text-[18px] orb:font-semibold orb:text-[var(--text)] tabular-nums orb:outline-none orb:transition-colors",
+              error ? "orb:border-[var(--danger)]" : "orb:border-[var(--border)] orb:focus:border-[var(--accent-ink)]",
+              disabled && "orb:opacity-55 orb:cursor-not-allowed",
             )}
           />
         ))}
       </div>
-      {error && <p className="text-[12px] text-[var(--danger)]">{error}</p>}
+      {error && <p className="orb:text-[12px] orb:text-[var(--danger)]">{error}</p>}
     </div>
   );
 }

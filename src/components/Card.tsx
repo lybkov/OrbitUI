@@ -18,10 +18,10 @@ export function Card({
     <div
       className={cn(
         flat
-          ? "bg-[var(--raised)] border border-[var(--border)] p-[var(--pad)] min-w-0"
-          : "orb-card min-w-0",
-        radius === "md" && "!rounded-[16px]",
-        radius === "hero" && "!rounded-[32px]",
+          ? "orb:bg-[var(--raised)] orb:border orb:border-[var(--border)] orb:p-[var(--pad)] orb:min-w-0"
+          : "orb-card orb:min-w-0",
+        radius === "md" && "orb:!rounded-[16px]",
+        radius === "hero" && "orb:!rounded-[32px]",
         className,
       )}
       {...props}

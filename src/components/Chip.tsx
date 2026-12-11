@@ -18,19 +18,19 @@ export function Chip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 min-h-[28px] rounded-[8px] bg-[var(--input)] border border-[var(--border)] px-[9px] py-1 text-[12px] leading-[16px] font-medium text-[var(--text)]",
+        "orb:inline-flex orb:items-center orb:gap-1.5 orb:min-h-[28px] orb:rounded-[8px] orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:px-[9px] orb:py-1 orb:text-[12px] orb:leading-[16px] orb:font-medium orb:text-[var(--text)]",
         className,
       )}
     >
-      <span className="truncate max-w-[220px]">{children}</span>
+      <span className="orb:truncate orb:max-w-[220px]">{children}</span>
       {onRemove && (
         <button
           type="button"
           onClick={onRemove}
           aria-label={removeLabel}
-          className="inline-flex items-center justify-center w-5 h-5 rounded-[6px] text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--raised)] transition-colors cursor-pointer"
+          className="orb:inline-flex orb:items-center orb:justify-center orb:w-5 orb:h-5 orb:rounded-[6px] orb:text-[var(--muted)] orb:hover:text-[var(--text)] orb:hover:bg-[var(--raised)] orb:transition-colors orb:cursor-pointer"
         >
-          <X className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+          <X className="orb:w-3.5 orb:h-3.5" strokeWidth={2} aria-hidden="true" />
         </button>
       )}
     </span>

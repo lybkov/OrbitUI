@@ -34,17 +34,17 @@ export function Switch({
       aria-label={!label ? ariaLabel : undefined}
       onCheckedChange={onCheckedChange}
       className={cn(
-        "relative inline-flex h-[25px] w-[42px] shrink-0 items-center rounded-full border p-[3px] transition-colors duration-[180ms] ease-[var(--ease)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
+        "orb:relative orb:inline-flex orb:h-[25px] orb:w-[42px] orb:shrink-0 orb:items-center orb:rounded-full orb:border orb:p-[3px] orb:transition-colors orb:duration-[180ms] orb:ease-[var(--ease)] orb:cursor-pointer orb:disabled:opacity-50 orb:disabled:cursor-not-allowed",
         checked
-          ? "bg-[var(--accent-solid)] border-transparent"
-          : "bg-[var(--input)] border-[var(--border)]",
+          ? "orb:bg-[var(--accent-solid)] orb:border-transparent"
+          : "orb:bg-[var(--input)] orb:border-[var(--border)]",
         !label && className,
       )}
     >
       <SwitchPrimitive.Thumb
         className={cn(
-          "block h-[19px] w-[19px] rounded-full bg-[var(--on-accent)] shadow-sm transition-transform duration-[180ms] ease-[var(--ease)]",
-          checked ? "translate-x-[17px]" : "translate-x-0 bg-[var(--raised)]",
+          "orb:block orb:h-[19px] orb:w-[19px] orb:rounded-full orb:bg-[var(--on-accent)] orb:shadow-sm orb:transition-transform orb:duration-[180ms] orb:ease-[var(--ease)]",
+          checked ? "orb:translate-x-[17px]" : "orb:translate-x-0 orb:bg-[var(--raised)]",
         )}
       />
     </SwitchPrimitive.Root>
@@ -53,13 +53,13 @@ export function Switch({
   if (!label) return switchEl;
 
   return (
-    <div className={cn("flex items-center justify-between gap-3 min-h-[44px]", className)}>
-      <label htmlFor={controlId} className="cursor-pointer select-none min-w-0">
-        <span className="block text-[14px] leading-[20px] font-medium text-[var(--text)]">
+    <div className={cn("orb:flex orb:items-center orb:justify-between orb:gap-3 orb:min-h-[44px]", className)}>
+      <label htmlFor={controlId} className="orb:cursor-pointer orb:select-none orb:min-w-0">
+        <span className="orb:block orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--text)]">
           {label}
         </span>
         {description && (
-          <span className="block text-[12px] leading-[18px] text-[var(--muted)]">
+          <span className="orb:block orb:text-[12px] orb:leading-[18px] orb:text-[var(--muted)]">
             {description}
           </span>
         )}

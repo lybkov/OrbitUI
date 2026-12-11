@@ -57,9 +57,9 @@ export function FileUpload({
   };
 
   return (
-    <div className={cn("space-y-2", className)}>
+    <div className={cn("orb:space-y-2", className)}>
       {label && (
-        <label htmlFor={id} className="block text-[13px] leading-[18px] font-medium text-[var(--secondary)]">
+        <label htmlFor={id} className="orb:block orb:text-[13px] orb:leading-[18px] orb:font-medium orb:text-[var(--secondary)]">
           {label}
         </label>
       )}
@@ -80,11 +80,11 @@ export function FileUpload({
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         className={cn(
-          "rounded-[16px] border border-dashed p-5 text-center transition-colors cursor-pointer flex flex-col items-center justify-center gap-2",
+          "orb:rounded-[16px] orb:border orb:border-dashed orb:p-5 orb:text-center orb:transition-colors orb:cursor-pointer orb:flex orb:flex-col orb:items-center orb:justify-center orb:gap-2",
           dragging
-            ? "border-[var(--accent-ink)] bg-[var(--accent-soft)]/45"
-            : "border-[var(--border)] bg-[var(--input)]/60 hover:bg-[var(--input)]",
-          disabled && "opacity-55 cursor-not-allowed",
+            ? "orb:border-[var(--accent-ink)] orb:bg-[var(--accent-soft)]/45"
+            : "orb:border-[var(--border)] orb:bg-[var(--input)]/60 orb:hover:bg-[var(--input)]",
+          disabled && "orb:opacity-55 orb:cursor-not-allowed",
         )}
       >
         <input
@@ -98,28 +98,28 @@ export function FileUpload({
             handleFiles(e.target.files);
             e.target.value = "";
           }}
-          className="hidden"
+          className="orb:hidden"
         />
-        <div className="w-10 h-10 rounded-[12px] bg-[var(--accent-soft)] text-[var(--accent-ink)] inline-grid place-items-center">
-          <Upload className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+        <div className="orb:w-10 orb:h-10 orb:rounded-[12px] orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:inline-grid orb:place-items-center">
+          <Upload className="orb:w-5 orb:h-5" strokeWidth={1.75} aria-hidden="true" />
         </div>
-        <p className="text-[13px] font-medium text-[var(--text)]">{hint}</p>
-        {accept && <p className="text-[12px] text-[var(--muted)]">Форматы: {accept}</p>}
+        <p className="orb:text-[13px] orb:font-medium orb:text-[var(--text)]">{hint}</p>
+        {accept && <p className="orb:text-[12px] orb:text-[var(--muted)]">Форматы: {accept}</p>}
       </div>
 
-      {error && <p className="text-[12px] text-[var(--danger)]">{error}</p>}
+      {error && <p className="orb:text-[12px] orb:text-[var(--danger)]">{error}</p>}
 
       {files.length > 0 && (
-        <ul className="space-y-1.5">
+        <ul className="orb:space-y-1.5">
           {files.map((file, idx) => (
             <li
               key={`${file.name}-${idx}`}
-              className="flex items-center justify-between gap-2 px-3 py-2 rounded-[12px] bg-[var(--raised)] border border-[var(--border)]"
+              className="orb:flex orb:items-center orb:justify-between orb:gap-2 orb:px-3 orb:py-2 orb:rounded-[12px] orb:bg-[var(--raised)] orb:border orb:border-[var(--border)]"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <FileText className="w-4 h-4 text-[var(--accent-ink)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span className="text-[13px] font-medium text-[var(--text)] truncate">{file.name}</span>
-                <span className="text-[12px] text-[var(--muted)] tabular-nums shrink-0">
+              <div className="orb:flex orb:items-center orb:gap-2.5 orb:min-w-0">
+                <FileText className="orb:w-4 orb:h-4 orb:text-[var(--accent-ink)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span className="orb:text-[13px] orb:font-medium orb:text-[var(--text)] orb:truncate">{file.name}</span>
+                <span className="orb:text-[12px] orb:text-[var(--muted)] tabular-nums orb:shrink-0">
                   {formatBytes(file.size)}
                 </span>
               </div>
@@ -127,9 +127,9 @@ export function FileUpload({
                 type="button"
                 aria-label={`Удалить ${file.name}`}
                 onClick={() => onChange(files.filter((_, i) => i !== idx))}
-                className="p-1 rounded-md text-[var(--muted)] hover:text-[var(--danger)] hover:bg-[var(--input)] transition-colors cursor-pointer shrink-0"
+                className="orb:p-1 orb:rounded-md orb:text-[var(--muted)] orb:hover:text-[var(--danger)] orb:hover:bg-[var(--input)] orb:transition-colors orb:cursor-pointer orb:shrink-0"
               >
-                <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                <X className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </li>
           ))}

@@ -25,22 +25,22 @@ const TONE_MAP: Record<
   info: {
     icon: Info,
     tileTone: "accent",
-    container: "border-[var(--border)] bg-[var(--input)] text-[var(--text)]",
+    container: "orb:border-[var(--border)] orb:bg-[var(--input)] orb:text-[var(--text)]",
   },
   success: {
     icon: CheckCircle2,
     tileTone: "success",
-    container: "border-[var(--success)]/30 bg-[var(--icon-success-bg)]/45 text-[var(--text)]",
+    container: "orb:border-[var(--success)]/30 orb:bg-[var(--icon-success-bg)]/45 orb:text-[var(--text)]",
   },
   warning: {
     icon: AlertTriangle,
     tileTone: "warning",
-    container: "border-[var(--warning)]/35 bg-[var(--icon-warning-bg)]/45 text-[var(--text)]",
+    container: "orb:border-[var(--warning)]/35 orb:bg-[var(--icon-warning-bg)]/45 orb:text-[var(--text)]",
   },
   danger: {
     icon: XCircle,
     tileTone: "danger",
-    container: "border-[var(--danger)]/40 bg-[var(--icon-danger-bg)]/50 text-[var(--danger)]",
+    container: "orb:border-[var(--danger)]/40 orb:bg-[var(--icon-danger-bg)]/50 orb:text-[var(--danger)]",
   },
 };
 
@@ -59,17 +59,17 @@ export function Alert({
     <div
       role="alert"
       className={cn(
-        "rounded-[16px] border p-3.5 flex items-start gap-3 text-[13px] leading-[19px]",
+        "orb:rounded-[16px] orb:border orb:p-3.5 orb:flex orb:items-start orb:gap-3 orb:text-[13px] orb:leading-[19px]",
         meta.container,
         className,
       )}
     >
       <IconTile icon={Icon} size="sm" tone={meta.tileTone} />
-      <div className="flex-1 min-w-0 pt-0.5 space-y-0.5">
-        {title && <p className="font-semibold text-[var(--heading)]">{title}</p>}
+      <div className="orb:flex-1 orb:min-w-0 orb:pt-0.5 orb:space-y-0.5">
+        {title && <p className="orb:font-semibold orb:text-[var(--heading)]">{title}</p>}
         <div>{children}</div>
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="orb:shrink-0">{action}</div>}
     </div>
   );
 }

@@ -11,9 +11,9 @@ export interface AvatarProps {
 }
 
 const SIZE_CLASSES: Record<AvatarSize, string> = {
-  sm: "w-7 h-7 text-[11px]",
-  md: "w-9 h-9 text-[13px]",
-  lg: "w-12 h-12 text-[16px]",
+  sm: "orb:w-7 orb:h-7 orb:text-[11px]",
+  md: "orb:w-9 orb:h-9 orb:text-[13px]",
+  lg: "orb:w-12 orb:h-12 orb:text-[16px]",
 };
 
 export function Avatar({ name = "?", src, size = "md", className }: AvatarProps) {
@@ -23,7 +23,7 @@ export function Avatar({ name = "?", src, size = "md", className }: AvatarProps)
         src={src}
         alt={name}
         className={cn(
-          "rounded-full object-cover shrink-0 border border-[var(--border)]",
+          "orb:rounded-full orb:object-cover orb:shrink-0 orb:border orb:border-[var(--border)]",
           SIZE_CLASSES[size],
           className,
         )}
@@ -35,7 +35,7 @@ export function Avatar({ name = "?", src, size = "md", className }: AvatarProps)
     <span
       aria-label={name}
       className={cn(
-        "rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] font-semibold inline-flex items-center justify-center shrink-0 select-none",
+        "orb:rounded-full orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:font-semibold orb:inline-flex orb:items-center orb:justify-center orb:shrink-0 orb:select-none",
         SIZE_CLASSES[size],
         className,
       )}
