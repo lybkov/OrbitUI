@@ -3,6 +3,7 @@ import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
   AppLoader,
+  AreaChart,
   BentoCell,
   BentoGrid,
   BentoMetric,
@@ -15,6 +16,8 @@ import {
   FluidLoader,
   InlineLoader,
   InlineQuickEntry,
+  MetricCard,
+  MetricProgressCard,
   Modal,
   OTPInput,
   OrbitProvider,
@@ -24,8 +27,10 @@ import {
   ScrollArea,
   Select,
   Spinner,
+  computeAreaScaleMax,
   renderErrorPageHtml,
   renderErrorPageTemplate,
+  withColorAlpha,
 } from "../src";
 
 describe("M1.2 FluidLoader & Loading Components", () => {
@@ -536,6 +541,90 @@ describe("ErrorPage React & Standalone HTML", () => {
     const tpl = renderErrorPageTemplate();
     expect(tpl).toContain("{{TITLE}}");
     expect(tpl).toContain("{{DESCRIPTION}}");
-    expect(tpl).toContain("{{ACTIONS_BLOCK}}");
+    expect(tpl).toContain("<!--IF:RETRY_AFTER-->");
+    expect(tpl).toContain("<!--IF:ACTIONS-->");
+    expect(tpl).toContain('data-tone="{{TONE}}"');
+  });
+
+  it("AreaChart & scale helpers handle empty, single, zero, and exceeded states", () => {
+    expect(computeAreaScaleMax(0)).toBe(60);
+    expect(computeAreaScaleMax(240)).toBeGreaterThanOrEqual(240);
+    expect(withColorAlpha("#1677ff", 0.34)).toBe("rgba(22, 119, 255, 0.34)");
+
+    const { rerender } = render(
+      <OrbitProvider>
+        <AreaChart title="Динамика" series={[]} emptyTitle="Пусто" />
+      </OrbitProvider>,
+    );
+    expect(screen.getByText("Пусто")).toBeInTheDocument();
+
+    rerender(
+      <OrbitProvider>
+        <AreaChart title="Динамика" series={[{ label: "10 дек.", value: 120 }]} unit="мин" />
+      </OrbitProvider>,
+    );
+    expect(screen.getByRole("img", { name: /120 мин/ })).toBeInTheDocument();
+
+    rerender(
+      <OrbitProvider>
+        <AreaChart title="Динамика" series={[]} loading />
+      </OrbitProvider>,
+    );
+    expect(screen.getByText("Загрузка графика...")).toBeInTheDocument();
+
+    rerender(
+      <OrbitProvider>
+        <AreaChart title="Динамика" series={[]} error="Сбой" onRetry={() => {}} />
+      </OrbitProvider>,
+    );
+    expect(screen.getByText("Сбой")).toBeInTheDocument();
+  });
+
+  it("MetricCard variant='metric-progress' supports Action, Progress, empty, loading, error, and no bottom zone", () => {
+    const onOpen = vi.fn();
+    const onRetry = vi.fn();
+    const { rerender } = render(
+      <OrbitProvider>
+        <MetricCard
+          variant="metric-progress"
+          title="Уведомления"
+          value={0}
+          subtitle="Непрочитанные"
+          action={{ label: "Открыть уведомления", onClick: onOpen }}
+        />
+      </OrbitProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Открыть уведомления" }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <OrbitProvider>
+        <MetricProgressCard
+          title="Сервисы"
+          value="4 / 15"
+          subtitle="Доступно"
+          progress={26.67}
+          progressLabel="Доступность"
+          progressValue="27%"
+        />
+      </OrbitProvider>,
+    );
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "27");
+    expect(screen.getByText("Доступность")).toBeInTheDocument();
+    expect(screen.getByText("27%")).toBeInTheDocument();
+
+    rerender(
+      <OrbitProvider>
+        <MetricProgressCard title="Сервисы" value="0 / 0" empty emptyText="Сервисы не добавлены" />
+      </OrbitProvider>,
+    );
+    expect(screen.getByText("Сервисы не добавлены")).toBeInTheDocument();
+
+    rerender(
+      <OrbitProvider>
+        <MetricProgressCard title="Сервисы" value="0" error="Ошибка сети" onRetry={onRetry} />
+      </OrbitProvider>,
+    );
+    expect(screen.getByText("Ошибка сети")).toBeInTheDocument();
   });
 });

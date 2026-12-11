@@ -245,11 +245,19 @@ export function renderErrorPageTemplate(): string {
       width: 44px;
       height: 44px;
       border-radius: 14px;
-      background: {{TONE_BG}};
-      color: {{TONE_INK}};
+      background: var(--input);
+      color: var(--secondary);
       display: grid;
       place-items: center;
       margin-bottom: 16px;
+    }
+    .card[data-tone="warning"] .icon-tile {
+      background: var(--icon-warning-bg);
+      color: var(--warning);
+    }
+    .card[data-tone="danger"] .icon-tile {
+      background: var(--icon-danger-bg);
+      color: var(--danger);
     }
     h1 {
       margin: 0 0 6px;
@@ -318,7 +326,7 @@ export function renderErrorPageTemplate(): string {
     <span class="brand-dot" aria-hidden="true">{{APP_INITIAL}}</span>
     <span>{{APP_NAME}}</span>
   </div>
-  <main class="card" role="main">
+  <main class="card" role="main" data-tone="{{TONE}}">
     <div class="icon-tile" aria-hidden="true">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10"></circle>
@@ -328,15 +336,20 @@ export function renderErrorPageTemplate(): string {
     </div>
     <h1>{{TITLE}}</h1>
     <p>{{DESCRIPTION}}</p>
-    {{RETRY_BLOCK}}
-    {{ACTIONS_BLOCK}}
+    <!--IF:RETRY_AFTER--><div class="retry-note">Повторная попытка будет доступна через {{RETRY_AFTER}} сек.</div><!--ENDIF:RETRY_AFTER-->
+    <!--IF:ACTIONS--><div class="actions"><!--IF:PRIMARY--><a class="btn btn-primary" href="{{PRIMARY_HREF}}">{{PRIMARY_LABEL}}</a><!--ENDIF:PRIMARY--><!--IF:SECONDARY--><a class="btn btn-secondary" href="{{SECONDARY_HREF}}">{{SECONDARY_LABEL}}</a><!--ENDIF:SECONDARY--></div><!--ENDIF:ACTIONS-->
     <div class="meta">
       <span>Код: {{TECHNICAL_CODE}}</span>
-      {{REQUEST_ID_BLOCK}}
+      <!--IF:REQUEST_ID--><span>Запрос: {{REQUEST_ID}}</span><!--ENDIF:REQUEST_ID-->
     </div>
   </main>
 </body>
 </html>`;
+}
+
+function applySection(tpl: string, key: string, visible: boolean): string {
+  const re = new RegExp(`<!--IF:${key}-->([\\s\\S]*?)<!--ENDIF:${key}-->`, "g");
+  return tpl.replace(re, visible ? "$1" : "");
 }
 
 export function renderErrorPageHtml(options: ErrorPageHtmlOptions = {}): string {
@@ -351,52 +364,38 @@ export function renderErrorPageHtml(options: ErrorPageHtmlOptions = {}): string 
       ? `${String(code).toUpperCase()} · ${options.technicalCode}`
       : String(code).toUpperCase(),
   );
-  const requestId = options.requestId ? escapeHtml(options.requestId) : null;
+  const requestId = options.requestId ? escapeHtml(options.requestId) : "";
   const retryAfterSec =
     typeof options.retryAfter === "number" && options.retryAfter > 0
-      ? Math.ceil(options.retryAfter)
-      : null;
+      ? String(Math.ceil(options.retryAfter))
+      : "";
 
   const primaryHref = sanitizeHref(options.primaryHref);
   const secondaryHref = sanitizeHref(options.secondaryHref);
   const primaryLabel = escapeHtml(options.primaryLabel ?? spec.defaultActionLabel);
-  const secondaryLabel = options.secondaryLabel ? escapeHtml(options.secondaryLabel) : null;
+  const secondaryLabel = options.secondaryLabel ? escapeHtml(options.secondaryLabel) : "";
+  const hasPrimary = Boolean(primaryHref);
+  const hasSecondary = Boolean(secondaryHref && secondaryLabel);
 
-  const toneBg =
-    spec.tone === "danger"
-      ? "var(--icon-danger-bg)"
-      : spec.tone === "warning"
-        ? "var(--icon-warning-bg)"
-        : "var(--input)";
-  const toneInk =
-    spec.tone === "danger"
-      ? "var(--danger)"
-      : spec.tone === "warning"
-        ? "var(--warning)"
-        : "var(--secondary)";
+  let out = renderErrorPageTemplate();
+  out = applySection(out, "RETRY_AFTER", Boolean(retryAfterSec));
+  out = applySection(out, "ACTIONS", hasPrimary || hasSecondary);
+  out = applySection(out, "PRIMARY", hasPrimary);
+  out = applySection(out, "SECONDARY", hasSecondary);
+  out = applySection(out, "REQUEST_ID", Boolean(requestId));
 
-  const retryBlock = retryAfterSec
-    ? `<div class="retry-note">Повторная попытка будет доступна через ${retryAfterSec} сек.</div>`
-    : "";
-  const actionsBlock =
-    primaryHref || secondaryHref
-      ? `<div class="actions">
-      ${primaryHref ? `<a class="btn btn-primary" href="${escapeHtml(primaryHref)}">${primaryLabel}</a>` : ""}
-      ${secondaryHref && secondaryLabel ? `<a class="btn btn-secondary" href="${escapeHtml(secondaryHref)}">${secondaryLabel}</a>` : ""}
-    </div>`
-      : "";
-  const requestIdBlock = requestId ? `<span>Запрос: ${requestId}</span>` : "";
-
-  return renderErrorPageTemplate()
+  return out
     .replaceAll("{{LANG}}", escapeHtml(options.lang ?? "ru"))
     .replaceAll("{{TITLE}}", title)
     .replaceAll("{{APP_NAME}}", appName)
     .replaceAll("{{APP_INITIAL}}", appInitial)
-    .replaceAll("{{TONE_BG}}", toneBg)
-    .replaceAll("{{TONE_INK}}", toneInk)
+    .replaceAll("{{TONE}}", spec.tone)
     .replaceAll("{{DESCRIPTION}}", description)
-    .replaceAll("{{RETRY_BLOCK}}", retryBlock)
-    .replaceAll("{{ACTIONS_BLOCK}}", actionsBlock)
+    .replaceAll("{{RETRY_AFTER}}", retryAfterSec)
+    .replaceAll("{{PRIMARY_HREF}}", escapeHtml(primaryHref ?? ""))
+    .replaceAll("{{PRIMARY_LABEL}}", primaryLabel)
+    .replaceAll("{{SECONDARY_HREF}}", escapeHtml(secondaryHref ?? ""))
+    .replaceAll("{{SECONDARY_LABEL}}", secondaryLabel)
     .replaceAll("{{TECHNICAL_CODE}}", technical)
-    .replaceAll("{{REQUEST_ID_BLOCK}}", requestIdBlock);
+    .replaceAll("{{REQUEST_ID}}", requestId);
 }

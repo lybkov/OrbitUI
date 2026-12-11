@@ -1,7 +1,44 @@
 import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
 import { cn } from "../lib/cn";
-import { useOptionalTheme } from "../theme/ThemeProvider";
+import { PageLoader } from "./FluidLoader";
+import { useIsMobileViewport } from "./Modal";
+import { EmptyState, ErrorState } from "./States";
+
+export function withColorAlpha(color: string, alpha: number): string {
+  const trimmed = color.trim();
+  if (trimmed.startsWith("#")) {
+    const hex = trimmed.slice(1);
+    const full =
+      hex.length === 3
+        ? hex
+            .split("")
+            .map((c) => c + c)
+            .join("")
+        : hex.slice(0, 6);
+    if (full.length === 6) {
+      const r = parseInt(full.slice(0, 2), 16);
+      const g = parseInt(full.slice(2, 4), 16);
+      const b = parseInt(full.slice(4, 6), 16);
+      if (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) {
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+    }
+  }
+  const rgbMatch = trimmed.match(/rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)/i);
+  if (rgbMatch) {
+    return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
+  }
+  return trimmed;
+}
+
+export function computeAreaScaleMax(maxValue: number): number {
+  if (!Number.isFinite(maxValue) || maxValue <= 0) return 60;
+  const padded = maxValue * 1.15;
+  const magnitude = 10 ** Math.floor(Math.log10(padded));
+  const step = magnitude >= 100 ? magnitude / 2 : Math.max(10, magnitude / 2);
+  return Math.ceil(padded / step) * step;
+}
 
 export interface ChartSeriesPoint {
   label: string;
@@ -18,6 +55,8 @@ export interface ChartSeriesPoint {
   isFuture?: boolean;
 }
 
+import { useOptionalTheme } from "../theme/ThemeProvider";
+export type ChartVariant = "default" | "glass";
 export interface ChartTargetLine {
   value: number;
   label?: string;
@@ -35,8 +74,14 @@ export interface ChartFrameProps {
   yMax?: number;
   yInterval?: number;
   type?: "area" | "bar";
+  variant?: ChartVariant;
   targetLine?: ChartTargetLine | null;
   summaryLabel?: string;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
+  emptyTitle?: string;
+  emptyDescription?: string;
   onPointClick?: (point: ChartSeriesPoint, index: number) => void;
   className?: string;
 }
@@ -48,16 +93,24 @@ export function ChartFrame({
   footer,
   series,
   unit = "",
-  height = 220,
+  height,
   yMin,
   yMax,
   yInterval,
   type = "area",
+  variant = "glass",
   targetLine,
   summaryLabel,
+  loading = false,
+  error = null,
+  onRetry,
+  emptyTitle = "Нет данных",
+  emptyDescription = "Данные для отображения графика отсутствуют.",
   onPointClick,
   className,
 }: ChartFrameProps) {
+  const isMobile = useIsMobileViewport();
+  const resolvedHeight = height ?? (isMobile ? 168 : 204);
   const containerRef = useRef<HTMLDivElement>(null);
   const onPointClickRef = useRef(onPointClick);
   onPointClickRef.current = onPointClick;
@@ -70,6 +123,7 @@ export function ChartFrame({
     const el = containerRef.current;
     if (!el) return;
 
+    if (loading || error || series.length === 0) return;
     let disposed = false;
     let chart: import("echarts").ECharts | null = null;
     let ro: ResizeObserver | null = null;
@@ -87,6 +141,8 @@ export function ChartFrame({
     const muted = style.getPropertyValue("--muted").trim() || "#626c80";
     const divider = style.getPropertyValue("--divider").trim() || "#e1e4ec";
     const raised = style.getPropertyValue("--raised").trim() || "#f7f8fb";
+    const elevatedBg = style.getPropertyValue("--elevated-fallback").trim() || raised;
+    const elevatedBorder = style.getPropertyValue("--border").trim() || "#d9dde6";
     const text = style.getPropertyValue("--text").trim() || "#101318";
     const border = style.getPropertyValue("--border").trim() || "#d9dde6";
 
@@ -97,12 +153,6 @@ export function ChartFrame({
 
         const labels = series.map((p) => p.label);
         const values = series.map((p) => p.value);
-        const lastValidIndex = (() => {
-          for (let i = values.length - 1; i >= 0; i -= 1) {
-            if (values[i] !== null && values[i] !== undefined) return i;
-          }
-          return -1;
-        })();
 
         const hasVaryingLimits =
           type === "bar" &&
@@ -247,38 +297,55 @@ export function ChartFrame({
             : [
                 {
                   type: "line",
-                  data: values.map((v, idx) =>
-                    idx === lastValidIndex && v !== null
-                      ? {
-                          value: v,
-                          symbol: "circle",
-                          symbolSize: 8,
-                          itemStyle: {
-                            color: accent,
-                            borderColor: raised,
-                            borderWidth: 2,
-                          },
-                        }
-                      : v,
-                  ),
-                  smooth: false,
+                  data: series.map((p) => {
+                    if (p.value === null || p.value === undefined) return null;
+                    return {
+                      value: p.value,
+                      symbol: "circle",
+                      symbolSize: 8,
+                      itemStyle: {
+                        color: p.isExceeded ? danger : accent,
+                        borderColor: raised,
+                        borderWidth: 2,
+                      },
+                    };
+                  }),
+                  smooth: values.filter((v) => v !== null && v !== undefined).length >= 3 ? 0.35 : false,
+                  smoothMonotone: "x",
                   connectNulls: false,
                   showSymbol: true,
-                  symbolSize: 0,
+                  symbol: "circle",
+                  symbolSize: 8,
                   lineStyle: { color: accent, width: 3 },
                   itemStyle: { color: accent },
-                  areaStyle: {
-                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                      {
-                        offset: 0,
-                        color:
-                          resolvedTheme === "dark"
-                            ? "rgba(85,149,255,0.20)"
-                            : "rgba(22,119,255,0.16)",
-                      },
-                      { offset: 1, color: "rgba(22,119,255,0)" },
-                    ]),
+                  label: {
+                    show:
+                      variant === "glass" &&
+                      values.filter((v) => v !== null && v !== undefined).length <= 14,
+                    position: "top" as const,
+                    color: text,
+                    fontSize: 12,
+                    fontWeight: 500,
+                    fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
+                    formatter: (params: { value?: unknown }) => {
+                      const v = typeof params.value === "number" ? params.value : null;
+                      return v !== null ? new Intl.NumberFormat("ru-RU").format(v) : "";
+                    },
                   },
+                  labelLayout: { hideOverlap: true },
+                  ...(values.filter((v) => v !== null && v !== undefined).length >= 2
+                    ? {
+                        areaStyle: {
+                          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            {
+                              offset: 0,
+                              color: withColorAlpha(accent, variant === "glass" ? 0.34 : 0.18),
+                            },
+                            { offset: 1, color: withColorAlpha(accent, 0) },
+                          ]),
+                        },
+                      }
+                    : {}),
                   markLine: markLineOption,
                 },
               ];
@@ -289,22 +356,23 @@ export function ChartFrame({
           ...series.map((p) => p.limitValue ?? 0),
           targetLine?.value ?? 0,
         );
-        const computedYMax = yMax ?? (maxSeriesVal > 0 ? Math.ceil(maxSeriesVal * 1.15) : 60);
+        const computedYMax = yMax ?? computeAreaScaleMax(maxSeriesVal);
 
         chart.setOption({
+          backgroundColor: "transparent",
           animation: !reducedMotion,
           animationDuration: reducedMotion ? 0 : 280,
           grid: {
             left: 44,
             right: 16,
-            top: 22,
+            top: 26,
             bottom: 28,
           },
           tooltip: {
             trigger: "axis",
             axisPointer: { type: type === "bar" ? "shadow" : "line" },
-            backgroundColor: raised,
-            borderColor: border,
+            backgroundColor: elevatedBg,
+            borderColor: elevatedBorder,
             borderWidth: 1,
             borderRadius: 12,
             textStyle: {
@@ -396,7 +464,7 @@ export function ChartFrame({
       ro?.disconnect();
       chart?.dispose();
     };
-  }, [series, unit, yMin, yMax, yInterval, type, targetLine, resolvedTheme, accentColor, animations]);
+  }, [series, unit, yMin, yMax, yInterval, type, variant, targetLine, resolvedTheme, accentColor, animations, loading, error]);
 
   const numericValues = series.filter((p) => p.value !== null);
   const latestPoint = numericValues[numericValues.length - 1];
@@ -416,16 +484,30 @@ export function ChartFrame({
 
       {summaryStats}
 
-      <div
-        ref={containerRef}
-        style={{ height: `${height}px` }}
-        className="orb:w-full orb:min-w-0"
-        role="img"
-        aria-label={
-          summaryLabel ??
-          `${title ?? "График"}${latestPoint ? `: последнее значение ${latestPoint.value}${unit ? ` ${unit}` : ""} (${latestPoint.label})` : ""}`
-        }
-      />
+      {loading ? (
+        <div style={{ minHeight: `${resolvedHeight}px` }} className="orb:flex orb:items-center orb:justify-center">
+          <PageLoader label="Загрузка графика..." />
+        </div>
+      ) : error ? (
+        <div style={{ minHeight: `${resolvedHeight}px` }} className="orb:flex orb:items-center orb:justify-center">
+          <ErrorState message={error} onRetry={onRetry} />
+        </div>
+      ) : series.length === 0 ? (
+        <div style={{ minHeight: `${resolvedHeight}px` }} className="orb:flex orb:items-center orb:justify-center">
+          <EmptyState title={emptyTitle} description={emptyDescription} />
+        </div>
+      ) : (
+        <div
+          ref={containerRef}
+          style={{ height: `${resolvedHeight}px` }}
+          className="orb:w-full orb:min-w-0"
+          role="img"
+          aria-label={
+            summaryLabel ??
+            `${title ?? "График"}${latestPoint ? `: последнее значение ${latestPoint.value}${unit ? ` ${unit}` : ""} (${latestPoint.label})` : ""}`
+          }
+        />
+      )}
 
       <div className="orb:sr-only">
         <table aria-label={title ?? "Данные графика"}>

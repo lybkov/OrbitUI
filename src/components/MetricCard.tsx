@@ -1,29 +1,60 @@
 import { LucideIcon, TrendingDown, TrendingUp } from "lucide-react";
-import { ReactNode } from "react";
+import { isValidElement, ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { BentoCell } from "./Bento";
+import { Button } from "./Button";
 import { Card } from "./Card";
 import { IconTile, IconTileTone } from "./IconTile";
+import { ProgressBar } from "./ProgressCell";
+import { SkeletonBlock } from "./States";
+import { ErrorState } from "./States";
 
 export type MetricTrend = "up" | "down" | "neutral";
+export type MetricCardVariant = "default" | "metric-progress";
+
+export interface MetricCardAction {
+  label: string;
+  onClick?: () => void;
+  href?: string;
+  disabled?: boolean;
+}
 
 export interface MetricCardProps {
+  variant?: MetricCardVariant;
   title: string;
   value: string | number;
+  unit?: string;
   subtitle?: string;
   delta?: string;
   trend?: MetricTrend;
-  icon?: LucideIcon;
+  icon?: LucideIcon | ReactNode;
   tone?: IconTileTone;
   span?: number;
   footer?: ReactNode;
+  action?: MetricCardAction;
+  progress?: number | null;
+  progressLabel?: string;
+  progressValue?: string;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
+  empty?: boolean;
+  emptyText?: string;
   onClick?: () => void;
   className?: string;
 }
 
+function renderMetricIcon(icon: LucideIcon | ReactNode | undefined, tone: IconTileTone) {
+  if (!icon) return null;
+  if (isValidElement(icon)) return icon;
+  return <IconTile icon={icon as LucideIcon} size="md" tone={tone} />;
+}
+
 export function MetricCard({
+  variant = "default",
   title,
   value,
+  unit,
   subtitle,
   delta,
   trend = "neutral",
@@ -31,6 +62,15 @@ export function MetricCard({
   tone = "accent",
   span,
   footer,
+  action,
+  progress,
+  progressLabel,
+  progressValue,
+  loading = false,
+  error = null,
+  onRetry,
+  empty = false,
+  emptyText = "Нет данных",
   onClick,
   className,
 }: MetricCardProps) {
@@ -40,6 +80,99 @@ export function MetricCard({
       : trend === "down"
         ? "orb:text-[var(--danger)]"
         : "orb:text-[var(--muted)]";
+
+  if (variant === "metric-progress") {
+    const progressCard = (
+      <Card
+        onClick={onClick}
+        className={cn(
+          "orb:h-full orb:w-full orb:flex orb:flex-col orb:gap-4 orb:min-w-0",
+          onClick && "orb:cursor-pointer orb:hover:border-[var(--accent)]/40 orb:transition-colors",
+          className,
+        )}
+      >
+        <div className="orb:flex orb:items-center orb:gap-3 orb:min-w-0">
+          {renderMetricIcon(icon, tone)}
+          <h2 className="orb:text-[16px] orb:leading-[22px] orb:font-semibold orb:text-[var(--heading)] orb:truncate orb:min-w-0">
+            {title}
+          </h2>
+        </div>
+
+        {loading ? (
+          <div className="orb:space-y-2">
+            <SkeletonBlock className="orb:h-10 orb:w-28 orb:rounded-[10px]" />
+            <SkeletonBlock className="orb:h-3 orb:w-20 orb:rounded-[6px]" />
+          </div>
+        ) : error ? (
+          <ErrorState message={error} onRetry={onRetry} />
+        ) : empty ? (
+          <p className="orb:text-[13px] orb:leading-[18px] orb:text-[var(--muted)]">{emptyText}</p>
+        ) : (
+          <div className="orb:space-y-1">
+            <div className="orb:flex orb:items-baseline orb:gap-1.5 orb:flex-wrap">
+              <span className="orb:text-[36px] orb:leading-[1.1] orb:font-semibold orb:tracking-tight orb:text-[var(--heading)] tabular-nums">
+                {value}
+              </span>
+              {unit && (
+                <span className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--secondary)]">
+                  {unit}
+                </span>
+              )}
+            </div>
+            {subtitle && (
+              <p className="orb:text-[12px] orb:leading-[16px] orb:text-[var(--muted)] orb:break-words">
+                {subtitle}
+              </p>
+            )}
+          </div>
+        )}
+
+        {!loading && !error && (action || progress !== undefined) && (
+          <div className="orb:mt-auto orb:pt-1">
+            {action ? (
+              action.href && !action.onClick ? (
+                <a
+                  href={action.href}
+                  className="orb:w-full orb:h-10 orb:px-4 orb:rounded-[12px] orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:text-[14px] orb:font-medium orb:inline-flex orb:items-center orb:justify-center orb:no-underline orb:hover:brightness-95"
+                >
+                  {action.label}
+                </a>
+              ) : (
+                <Button
+                  variant="quick"
+                  className="orb:w-full"
+                  disabled={action.disabled}
+                  onClick={action.onClick}
+                >
+                  {action.label}
+                </Button>
+              )
+            ) : progress !== undefined ? (
+              <div className="orb:space-y-2">
+                <ProgressBar
+                  percent={progress}
+                  tone={tone === "danger" ? "danger" : "accent"}
+                  label={progressLabel ?? title}
+                  valueText={progressValue}
+                />
+                {(progressLabel || progressValue) && (
+                  <div className="orb:flex orb:items-center orb:justify-between orb:gap-2 orb:text-[12px] orb:leading-[16px] tabular-nums">
+                    <span className="orb:text-[var(--muted)]">{progressLabel}</span>
+                    <span className="orb:font-medium orb:text-[var(--text)]">{progressValue}</span>
+                  </div>
+                )}
+              </div>
+            ) : null}
+          </div>
+        )}
+      </Card>
+    );
+
+    if (span !== undefined) {
+      return <BentoCell span={span}>{progressCard}</BentoCell>;
+    }
+    return progressCard;
+  }
 
   const card = (
     <Card
@@ -59,7 +192,7 @@ export function MetricCard({
             {value}
           </p>
         </div>
-        {icon && <IconTile icon={icon} size="md" tone={tone} />}
+        {renderMetricIcon(icon, tone)}
       </div>
 
       {(delta || subtitle || footer) && (
@@ -85,4 +218,8 @@ export function MetricCard({
   }
 
   return card;
+}
+
+export function MetricProgressCard(props: Omit<MetricCardProps, "variant">) {
+  return <MetricCard variant="metric-progress" {...props} />;
 }

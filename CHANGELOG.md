@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0] - 2026-12-11 (M1.6)
+
+### Added & Changed
+- **Area Glass (`AreaChart`, `ChartFrame`)**: плавная монотонная линия (`3 px`, `--accent`), круглые маркеры (`8 px`), вертикальный градиент `34% -> 0%`, адаптивные подписи и высота (`168 px` Mobile / `204 px` Desktop), округлённая шкала (`computeAreaScaleMax`), Elevated Glass tooltip, состояния `loading`/`error`/`empty`/`1..2+` точек.
+- **Metric Progress (`MetricCard variant="metric-progress"`, `MetricProgressCard`)**: 3-зонная композиция (`Header + IconTile`, крупный показатель `36 px` + подпись сразу под заголовком, нижняя функциональная зона `Action` или `Progress` у нижней границы), поддержка `loading`/`error`/`empty`.
+- **F01 (`errorPageHtml.ts`)**: `error-page-template.html` теперь полностью инкапсулирует HTML-разметку, условные секции (`RETRY_AFTER`, `ACTIONS`, `PRIMARY`, `SECONDARY`, `REQUEST_ID`) и `data-tone` CSS без необходимости формировать HTML/CSS-токены на стороне сервера-потребителя.
+
 ## [0.6.0] - 2026-12-11 (M1.5)
 
 ### Added & Fixed

@@ -27,6 +27,7 @@ import {
   AppLoader,
   AppNavItem,
   AppShell,
+  AreaChart,
   AuthScreen,
   AuthScreenStatus,
   Avatar,
@@ -91,6 +92,7 @@ import {
   LimitCard,
   LogViewer,
   MetricCard,
+  MetricProgressCard,
   Modal,
   MultiSelect,
   NotificationCard,
@@ -234,6 +236,7 @@ function ShowcaseContent({
   const [checked, setChecked] = useState(true);
   const [switched, setSwitched] = useState(true);
   const [selectVal, setSelectVal] = useState("normal");
+  const [areaPreset, setAreaPreset] = useState<"1" | "2" | "3" | "many" | "zero" | "exceeded" | "empty">("3");
   const [scrollDynamicOverflow, setScrollDynamicOverflow] = useState(false);
   const [nestedLevel2Open, setNestedLevel2Open] = useState(false);
   const [nestedLevel3Open, setNestedLevel3Open] = useState(false);
@@ -1141,6 +1144,90 @@ function ShowcaseContent({
               </div>
             </Card>
 
+            <Card className="orb:space-y-4">
+              <CardHeader
+                title="Area Glass и Metric Progress"
+                description="Интерактивные примеры AreaChart (1, 2, 3, много точек, 0, превышение, пусто) и MetricCard variant='metric-progress'"
+              />
+              <div className="orb:flex orb:flex-wrap orb:gap-2">
+                {(["1", "2", "3", "many", "zero", "exceeded", "empty"] as const).map((preset) => (
+                  <Button
+                    key={preset}
+                    variant={areaPreset === preset ? "primary" : "secondary"}
+                    onClick={() => setAreaPreset(preset)}
+                  >
+                    {preset}
+                  </Button>
+                ))}
+              </div>
+              <AreaChart
+                title="Area Glass"
+                unit="мин"
+                targetLine={{ value: 240, label: "Лимит 240 мин" }}
+                series={
+                  areaPreset === "empty"
+                    ? []
+                    : areaPreset === "1"
+                      ? [{ label: "10 дек.", value: 180 }]
+                      : areaPreset === "2"
+                        ? [
+                            { label: "09 дек.", value: 120 },
+                            { label: "10 дек.", value: 210 },
+                          ]
+                        : areaPreset === "zero"
+                          ? [
+                              { label: "08 дек.", value: 0, isZero: true },
+                              { label: "09 дек.", value: 90 },
+                              { label: "10 дек.", value: 0, isZero: true },
+                            ]
+                          : areaPreset === "exceeded"
+                            ? [
+                                { label: "08 дек.", value: 190 },
+                                { label: "09 дек.", value: 310, isExceeded: true },
+                                { label: "10 дек.", value: 280, isExceeded: true },
+                              ]
+                            : areaPreset === "many"
+                              ? Array.from({ length: 18 }, (_, i) => ({
+                                  label: `${i + 1} дек.`,
+                                  value: 80 + ((i * 37) % 190),
+                                  isExceeded: 80 + ((i * 37) % 190) > 240,
+                                }))
+                              : [
+                                  { label: "08 дек.", value: 140 },
+                                  { label: "09 дек.", value: 210 },
+                                  { label: "10 дек.", value: 175 },
+                                ]
+                }
+              />
+              <BentoGrid>
+                <MetricProgressCard
+                  span={4}
+                  title="Action"
+                  icon={Bell}
+                  value={0}
+                  subtitle="Непрочитанные"
+                  action={{ label: "Открыть уведомления", onClick: () => pushToast({ title: "Открыть уведомления" }) }}
+                />
+                <MetricProgressCard
+                  span={4}
+                  title="Progress"
+                  icon={Server}
+                  value="4 / 15"
+                  subtitle="Доступно"
+                  progress={26.67}
+                  progressLabel="Доступность"
+                  progressValue="27%"
+                />
+                <MetricProgressCard
+                  span={4}
+                  title="Без нижней зоны"
+                  icon={Layers}
+                  value="128 450"
+                  subtitle="Всего событий"
+                />
+              </BentoGrid>
+            </Card>
+
             <Modal
               open={modalOpen}
               onOpenChange={setModalOpen}
@@ -1189,7 +1276,91 @@ function ShowcaseContent({
                   </Button>
                 </div>
               </div>
-              <Modal
+              <Card className="orb:space-y-4">
+              <CardHeader
+                title="Area Glass и Metric Progress"
+                description="Интерактивные примеры AreaChart (1, 2, 3, много точек, 0, превышение, пусто) и MetricCard variant='metric-progress'"
+              />
+              <div className="orb:flex orb:flex-wrap orb:gap-2">
+                {(["1", "2", "3", "many", "zero", "exceeded", "empty"] as const).map((preset) => (
+                  <Button
+                    key={preset}
+                    variant={areaPreset === preset ? "primary" : "secondary"}
+                    onClick={() => setAreaPreset(preset)}
+                  >
+                    {preset}
+                  </Button>
+                ))}
+              </div>
+              <AreaChart
+                title="Area Glass"
+                unit="мин"
+                targetLine={{ value: 240, label: "Лимит 240 мин" }}
+                series={
+                  areaPreset === "empty"
+                    ? []
+                    : areaPreset === "1"
+                      ? [{ label: "10 дек.", value: 180 }]
+                      : areaPreset === "2"
+                        ? [
+                            { label: "09 дек.", value: 120 },
+                            { label: "10 дек.", value: 210 },
+                          ]
+                        : areaPreset === "zero"
+                          ? [
+                              { label: "08 дек.", value: 0, isZero: true },
+                              { label: "09 дек.", value: 90 },
+                              { label: "10 дек.", value: 0, isZero: true },
+                            ]
+                          : areaPreset === "exceeded"
+                            ? [
+                                { label: "08 дек.", value: 190 },
+                                { label: "09 дек.", value: 310, isExceeded: true },
+                                { label: "10 дек.", value: 280, isExceeded: true },
+                              ]
+                            : areaPreset === "many"
+                              ? Array.from({ length: 18 }, (_, i) => ({
+                                  label: `${i + 1} дек.`,
+                                  value: 80 + ((i * 37) % 190),
+                                  isExceeded: 80 + ((i * 37) % 190) > 240,
+                                }))
+                              : [
+                                  { label: "08 дек.", value: 140 },
+                                  { label: "09 дек.", value: 210 },
+                                  { label: "10 дек.", value: 175 },
+                                ]
+                }
+              />
+              <BentoGrid>
+                <MetricProgressCard
+                  span={4}
+                  title="Action"
+                  icon={Bell}
+                  value={0}
+                  subtitle="Непрочитанные"
+                  action={{ label: "Открыть уведомления", onClick: () => pushToast({ title: "Открыть уведомления" }) }}
+                />
+                <MetricProgressCard
+                  span={4}
+                  title="Progress"
+                  icon={Server}
+                  value="4 / 15"
+                  subtitle="Доступно"
+                  progress={26.67}
+                  progressLabel="Доступность"
+                  progressValue="27%"
+                />
+                <MetricProgressCard
+                  span={4}
+                  title="Без нижней зоны"
+                  icon={Layers}
+                  value="128 450"
+                  subtitle="Всего событий"
+                />
+              </BentoGrid>
+            </Card>
+
+            <Modal
                 open={nestedLevel2Open}
                 onOpenChange={setNestedLevel2Open}
                 title="Модальное окно уровень 2"
@@ -1205,7 +1376,91 @@ function ShowcaseContent({
                     <option value="strict">Строгий</option>
                   </Select>
                 </div>
-                <Modal
+                <Card className="orb:space-y-4">
+              <CardHeader
+                title="Area Glass и Metric Progress"
+                description="Интерактивные примеры AreaChart (1, 2, 3, много точек, 0, превышение, пусто) и MetricCard variant='metric-progress'"
+              />
+              <div className="orb:flex orb:flex-wrap orb:gap-2">
+                {(["1", "2", "3", "many", "zero", "exceeded", "empty"] as const).map((preset) => (
+                  <Button
+                    key={preset}
+                    variant={areaPreset === preset ? "primary" : "secondary"}
+                    onClick={() => setAreaPreset(preset)}
+                  >
+                    {preset}
+                  </Button>
+                ))}
+              </div>
+              <AreaChart
+                title="Area Glass"
+                unit="мин"
+                targetLine={{ value: 240, label: "Лимит 240 мин" }}
+                series={
+                  areaPreset === "empty"
+                    ? []
+                    : areaPreset === "1"
+                      ? [{ label: "10 дек.", value: 180 }]
+                      : areaPreset === "2"
+                        ? [
+                            { label: "09 дек.", value: 120 },
+                            { label: "10 дек.", value: 210 },
+                          ]
+                        : areaPreset === "zero"
+                          ? [
+                              { label: "08 дек.", value: 0, isZero: true },
+                              { label: "09 дек.", value: 90 },
+                              { label: "10 дек.", value: 0, isZero: true },
+                            ]
+                          : areaPreset === "exceeded"
+                            ? [
+                                { label: "08 дек.", value: 190 },
+                                { label: "09 дек.", value: 310, isExceeded: true },
+                                { label: "10 дек.", value: 280, isExceeded: true },
+                              ]
+                            : areaPreset === "many"
+                              ? Array.from({ length: 18 }, (_, i) => ({
+                                  label: `${i + 1} дек.`,
+                                  value: 80 + ((i * 37) % 190),
+                                  isExceeded: 80 + ((i * 37) % 190) > 240,
+                                }))
+                              : [
+                                  { label: "08 дек.", value: 140 },
+                                  { label: "09 дек.", value: 210 },
+                                  { label: "10 дек.", value: 175 },
+                                ]
+                }
+              />
+              <BentoGrid>
+                <MetricProgressCard
+                  span={4}
+                  title="Action"
+                  icon={Bell}
+                  value={0}
+                  subtitle="Непрочитанные"
+                  action={{ label: "Открыть уведомления", onClick: () => pushToast({ title: "Открыть уведомления" }) }}
+                />
+                <MetricProgressCard
+                  span={4}
+                  title="Progress"
+                  icon={Server}
+                  value="4 / 15"
+                  subtitle="Доступно"
+                  progress={26.67}
+                  progressLabel="Доступность"
+                  progressValue="27%"
+                />
+                <MetricProgressCard
+                  span={4}
+                  title="Без нижней зоны"
+                  icon={Layers}
+                  value="128 450"
+                  subtitle="Всего событий"
+                />
+              </BentoGrid>
+            </Card>
+
+            <Modal
                   open={nestedLevel3Open}
                   onOpenChange={setNestedLevel3Open}
                   title="Модальное окно уровень 3"

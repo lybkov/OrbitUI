@@ -5,7 +5,7 @@
 ## 1. Установка и подключение
 
 ```bash
-npm install github:lybkov/OrbitUI#v0.6.0
+npm install github:lybkov/OrbitUI#v0.7.0
 ```
 
 Входная точка приложения:
@@ -67,7 +67,7 @@ export default function App() {
 - `PageHeading` (`title`, `eyebrow?`, `description?`, `actions?`)
 - `PageToolbar` (`rows: ToolbarRow[]`, `ariaLabel?`)
 - `BentoGrid` (`columns?: 12 | 6 | 2 | 1`, `onLayoutChange?`) и `BentoCell` (`span`, `maxColumns?`)
-- `MetricCard` (`title`, `value`, `subtitle?`, `delta?`, `trend?: "up" | "down" | "neutral"`, `icon?`, `tone?`, `span?`, `footer?`, `onClick?`)
+- `MetricCard` (`variant?: "default" | "metric-progress"`, `title`, `value`, `unit?`, `subtitle?`, `delta?`, `trend?: "up" | "down" | "neutral"`, `icon?`, `tone?`, `span?`, `action?`, `progress?`, `progressLabel?`, `progressValue?`, `loading?`, `error?`, `onRetry?`, `empty?`, `emptyText?`, `footer?`, `onClick?`) и `MetricProgressCard`
 - `BentoCard` (`title`, `description?`, `icon?`, `href?`, `actions?`, `footer?`)
 - `BentoMetric` (`title`, `value`, `unit?`, `meta?`, `icon?`, `loading?`, `error?`, `onRetry?`)
 - `BentoProgress` (`title`, `value`, `unit?`, `subtitle?`, `percent`, `tone?`, `progressLabel`, `loading?`, `error?`)
@@ -78,7 +78,7 @@ export default function App() {
 
 ### Карточки, графики, таблицы, календари
 - `Card` (`radius?: "md" | "lg" | "hero"`, `flat?`) и `CardHeader` (`title`, `description?`, `icon?`, `end?`, `headingLevel?`)
-- `ChartFrame` (`series: ChartSeriesPoint[]`, `type?: "area" | "bar"`, `targetLine?: { value, label? }`, `unit?`, `height?`, `onPointClick?`)
+- `AreaChart` (`variant?: "glass" | "default"`, по умолчанию `"glass"`) и `ChartFrame` (`series: ChartSeriesPoint[]`, `type?: "area" | "bar"`, `variant?: "glass" | "default"`, `targetLine?: { value, label? }`, `unit?`, `height?`, `loading?`, `error?`, `onRetry?`, `emptyTitle?`, `emptyDescription?`, `onPointClick?`)
 - `DonutChart` (`segments: DonutSegment[]`, `centerValue?`, `centerLabel?`, `height?`) и `Sparkline` (`data: number[]`, `tone?`, `width?`, `height?`)
 - `DataTable` (`rows`, `rowId`, `columns: DataTableColumn[]`, `selectable?`, `selectedIds?`, `onSelectionChange?`, `loading?`)
 - `Timeline` (`items: TimelineItem[]`)
@@ -164,3 +164,20 @@ OrbitUI разделяет три поверхностных слоя:
 - **Область применения**: `ServiceSwitcher`, `DropdownMenu`, `ContextMenu`, `Popover`, `Select`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimePicker`, `ProfileMenu` и аналогичные немодальные всплывающие панели; `Tooltip` использует компактный вариант `.orb-tooltip` с ослабленной тенью `--tooltip-shadow`.
 - **Fallback и доступность**: при отсутствии поддержки `backdrop-filter`, при `[data-glass="off"]` или `@media (prefers-reduced-transparency: reduce)` используется непрозрачный фон `--elevated-fallback` с сохранением границ и теней; полностью совместим с `OverlayLayerContext`.
 - **Запрет**: не использовать акцентный цвет для фона Elevated Glass и не создавать отдельные реализации материала в компонентах или приложениях.
+
+## 6. Area Glass (`AreaChart` / `ChartFrame`)
+
+- **Назначение**: универсальный линейный график с градиентной заливкой под кривой для отображения временных рядов и последовательностей записей поверх карточек OrbitUI.
+- **Визуальная спецификация**: плавная монотонная кривая (`smooth: 0.35`, `smoothMonotone: "x"`), цвет линии `--accent`, толщина `3 px`, круглые маркеры диаметром `8 px` (`--danger` при `isExceeded`), вертикальный градиент `34% -> 0%` от `--accent` до основания области построения, подписи значений `12 px` (`medium`, с автоскрытием при >14 точках и `hideOverlap`), пунктирная горизонтальная сетка (`--divider`, без вертикальной сетки), подписи осей `11 px`, прозрачный фон, tooltip в стиле Elevated Glass (`--elevated-fallback` / `--border`), высота `180–220 px` (`204 px`) на Desktop и `150–180 px` (`168 px`) на Mobile.
+- **Масштабирование и интерполяция**: округлённая верхняя граница шкалы (`computeAreaScaleMax`) с учётом `targetLine` и `limitValue`, фактические значения без искусственных точек и отрицательных перегибов, учёт `prefers-reduced-motion`.
+- **Состояния**: `0` точек (`EmptyState`), `1` точка (маркер с подписью без искусственной линии), `2` точки (линия с градиентом), `>=3` (Area Glass), нулевые значения, превышение лимита, `loading` (`PageLoader`), `error` (`ErrorState`).
+
+## 7. Metric Progress (`MetricCard variant="metric-progress"` / `MetricProgressCard`)
+
+- **Структура**: 3 зоны внутри `Card` с `h-full`: (1) заголовок `16 px semibold` с `IconTile`, (2) основной показатель `36 px` (`line-height: 1.1`, `tabular-nums`) и подпись `12 px muted` сразу под заголовком (без разрыва `justify-between` между ними), (3) нижняя функциональная зона (`orb:mt-auto`) в двух вариантах: **Action** (полноширинная мягкая акцентная `Button variant="quick"`) или **Progress** (`ProgressBar` `6 px` с полной округлостью и строкой подписей `12 px`), либо компактная композиция при отсутствии нижней зоны.
+- **Состояния**: поддержка `loading` (`SkeletonBlock`), `error` (`ErrorState` + `onRetry`), `empty`, `action.disabled` и пользовательских тем/акцентов.
+
+## 8. Автономный HTML-вариант `ErrorPage`
+
+- **Артефакт и контракт**: OrbitUI генерирует единый шаблон `@lybkov/orbitui/error-page-template.html` (`renderErrorPageTemplate()`) с полной HTML-разметкой, CSS-токенами (`data-tone`), условными секциями `<!--IF:...-->` (`RETRY_AFTER`, `ACTIONS`, `PRIMARY`, `SECONDARY`, `REQUEST_ID`) и поддержкой светлой/тёмной тем без React, Node.js на запрос и внешних CDN.
+- **Интеграция и валидация**: подключаемое приложение обязано копировать `error-page-template.html` при сборке (завершая сборку ошибкой при отсутствии артефакта) и передавать в шаблон только структурированные экранированные параметры и проверенные URL (`/` или `http(s)://`). Дублирование HTML-разметки и CSS страницы ошибок в приложениях запрещено.

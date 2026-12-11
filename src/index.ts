@@ -9,7 +9,14 @@ export {
   type AppShellUser,
 } from "./components/AppShell";
 export { AuthScreen, type AuthScreenProps, type AuthScreenStatus } from "./components/AuthScreen";
-export { MetricCard, type MetricCardProps, type MetricTrend } from "./components/MetricCard";
+export {
+  MetricCard,
+  MetricProgressCard,
+  type MetricCardAction,
+  type MetricCardProps,
+  type MetricCardVariant,
+  type MetricTrend,
+} from "./components/MetricCard";
 
 export {
   BentoActivity,
@@ -96,7 +103,16 @@ export { Badge, type BadgeTone } from "./components/Badge";
 export { Button, type ButtonProps, type ButtonVariant } from "./components/Button";
 export { Card, type CardProps } from "./components/Card";
 export { CardHeader, type CardHeaderProps } from "./components/CardHeader";
-export { ChartFrame, type ChartFrameProps, type ChartSeriesPoint } from "./components/ChartFrame";
+export { AreaChart, type AreaChartProps } from "./components/AreaChart";
+export {
+  ChartFrame,
+  computeAreaScaleMax,
+  withColorAlpha,
+  type ChartFrameProps,
+  type ChartSeriesPoint,
+  type ChartTargetLine,
+  type ChartVariant,
+} from "./components/ChartFrame";
 export { Checkbox, type CheckboxProps } from "./components/Checkbox";
 export { Chip, type ChipProps } from "./components/Chip";
 export {
