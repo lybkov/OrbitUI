@@ -27,6 +27,8 @@ import {
   ScrollArea,
   Select,
   Spinner,
+  computeAreaGridLayout,
+  computeAreaPointLabels,
   computeAreaScaleMax,
   renderErrorPageHtml,
   renderErrorPageTemplate,
@@ -628,5 +630,93 @@ describe("ErrorPage React & Standalone HTML", () => {
       </OrbitProvider>,
     );
     expect(screen.getByText("Ошибка сети")).toBeInTheDocument();
+  });
+
+  it("F04: computeAreaGridLayout & computeAreaPointLabels prevent axis/edge/label/targetLine overlaps across viewports", () => {
+    const mobileGrid = computeAreaGridLayout({ chartWidth: 360, chartHeight: 168, yMax: 1200 });
+    expect(mobileGrid.paddingX).toBe(12);
+    expect(mobileGrid.right).toBe(12);
+    expect(mobileGrid.yAxisMargin).toBe(20);
+
+    const desktopGrid = computeAreaGridLayout({ chartWidth: 720, chartHeight: 204, yMax: 1200 });
+    expect(desktopGrid.paddingX).toBe(14);
+    expect(desktopGrid.right).toBe(14);
+    expect(desktopGrid.yAxisMargin).toBe(22);
+
+    const sparse = [
+      { label: "07 апр", value: 120 },
+      { label: "08 апр", value: 180 },
+      { label: "10 апр", value: 90 },
+    ];
+    const sparseLabels = computeAreaPointLabels(sparse, {
+      chartWidth: 720,
+      chartHeight: 204,
+      yMin: 0,
+      yMax: 300,
+      variant: "glass",
+    });
+    expect(sparseLabels[0]).toMatchObject({ show: true, align: "left", text: "120" });
+    expect(sparseLabels[1]).toMatchObject({ show: true, align: "center", text: "180" });
+    expect(sparseLabels[2]).toMatchObject({ show: true, align: "right", text: "90" });
+
+    // Peak at yMax flips to bottom instead of crowding top edge
+    const nearTop = [
+      { label: "1", value: 300 },
+      { label: "2", value: 120 },
+      { label: "3", value: 150 },
+    ];
+    const nearTopLabels = computeAreaPointLabels(nearTop, {
+      chartWidth: 640,
+      chartHeight: 204,
+      yMin: 0,
+      yMax: 300,
+      variant: "glass",
+    });
+    expect(nearTopLabels[0]?.show).toBe(true);
+    expect(nearTopLabels[0]?.position).toBe("bottom");
+
+    // Last point near targetLine label flips to bottom to avoid overlap
+    const nearTarget = [
+      { label: "1", value: 100 },
+      { label: "2", value: 150 },
+      { label: "3", value: 245 },
+    ];
+    const nearTargetLabels = computeAreaPointLabels(nearTarget, {
+      chartWidth: 640,
+      chartHeight: 204,
+      yMin: 0,
+      yMax: 300,
+      variant: "glass",
+      targetLine: { value: 240, label: "Лимит: 240 мин" },
+    });
+    expect(nearTargetLabels[2]?.show).toBe(true);
+    expect(nearTargetLabels[2]?.position).toBe("bottom");
+
+    // Dense mobile series hides colliding intermediate labels while preserving first/last
+    const dense = Array.from({ length: 16 }, (_, i) => ({
+      label: `${i + 1} апр`,
+      value: 1000 + i * 10,
+    }));
+    const denseMobile = computeAreaPointLabels(dense, {
+      chartWidth: 340,
+      chartHeight: 168,
+      yMin: 0,
+      yMax: 1500,
+      variant: "glass",
+      targetLine: { value: 1150, label: "Лимит: 1 150 мин" },
+    });
+    expect(denseMobile[0]).toMatchObject({ show: true, align: "left" });
+    const hiddenCount = denseMobile.filter((l) => !l.show).length;
+    expect(hiddenCount).toBeGreaterThan(0);
+
+    // Single point centers cleanly
+    const single = computeAreaPointLabels([{ label: "10 апр", value: 145 }], {
+      chartWidth: 360,
+      chartHeight: 168,
+      yMin: 0,
+      yMax: 240,
+      variant: "glass",
+    });
+    expect(single[0]).toMatchObject({ show: true, align: "center", text: "145" });
   });
 });

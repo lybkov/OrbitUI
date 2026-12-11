@@ -40,6 +40,192 @@ export function computeAreaScaleMax(maxValue: number): number {
   return Math.ceil(padded / step) * step;
 }
 
+export interface AreaPointLabelPlacement {
+  show: boolean;
+  align: "left" | "center" | "right";
+  position: "top" | "bottom";
+  offset: [number, number];
+  text: string;
+}
+
+export interface AreaGridLayout {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  paddingX: number;
+  yAxisMargin: number;
+  plotLeft: number;
+  plotRight: number;
+  plotWidth: number;
+  plotHeight: number;
+}
+
+export function computeAreaGridLayout(options: {
+  chartWidth: number;
+  chartHeight: number;
+  yMax: number;
+}): AreaGridLayout {
+  const chartWidth = Math.max(200, options.chartWidth);
+  const chartHeight = Math.max(120, options.chartHeight);
+  const paddingX = chartWidth < 640 ? 12 : 14;
+  const yMaxText = new Intl.NumberFormat("ru-RU").format(options.yMax);
+  const yAxisLabelWidth = Math.max(24, Math.ceil(yMaxText.length * 7.5 + 4));
+  const yAxisMargin = 8 + paddingX;
+  const left = Math.max(44, yAxisLabelWidth + yAxisMargin + 4);
+  const right = paddingX;
+  const top = 26;
+  const bottom = 28;
+  const plotLeft = left;
+  const plotRight = Math.max(plotLeft + 40, chartWidth - right);
+  const plotWidth = plotRight - plotLeft;
+  const plotHeight = Math.max(40, chartHeight - top - bottom);
+  return {
+    left,
+    right,
+    top,
+    bottom,
+    paddingX,
+    yAxisMargin,
+    plotLeft,
+    plotRight,
+    plotWidth,
+    plotHeight,
+  };
+}
+
+interface LabelBox {
+  x1: number;
+  x2: number;
+  y1: number;
+  y2: number;
+}
+
+function boxesOverlap(a: LabelBox, b: LabelBox, gapX: number, gapY: number): boolean {
+  return !(a.x2 + gapX <= b.x1 || b.x2 + gapX <= a.x1 || a.y2 + gapY <= b.y1 || b.y2 + gapY <= a.y1);
+}
+
+export function computeAreaPointLabels(
+  series: readonly ChartSeriesPoint[],
+  options: {
+    chartWidth: number;
+    chartHeight: number;
+    yMin: number;
+    yMax: number;
+    variant?: "default" | "glass";
+    targetLine?: ChartTargetLine | null;
+    unit?: string;
+  },
+): AreaPointLabelPlacement[] {
+  const result: AreaPointLabelPlacement[] = series.map((p) => ({
+    show: false,
+    align: "center",
+    position: "top",
+    offset: [0, -6],
+    text: p.value !== null && p.value !== undefined ? new Intl.NumberFormat("ru-RU").format(p.value) : "",
+  }));
+
+  if (options.variant !== "glass" || series.length === 0) {
+    return result;
+  }
+
+  const validIndices = series
+    .map((p, idx) => (p.value !== null && p.value !== undefined ? idx : -1))
+    .filter((idx) => idx >= 0);
+  if (validIndices.length === 0) {
+    return result;
+  }
+
+  const grid = computeAreaGridLayout({
+    chartWidth: options.chartWidth,
+    chartHeight: options.chartHeight,
+    yMax: options.yMax,
+  });
+
+  const ySpan = Math.max(1, options.yMax - options.yMin);
+  const firstValid = validIndices[0]!;
+  const lastValid = validIndices[validIndices.length - 1]!;
+  const labelH = 16;
+  const minGap = 8;
+
+  let targetBox: LabelBox | null = null;
+  if (options.targetLine && options.targetLine.value >= options.yMin && options.targetLine.value <= options.yMax) {
+    const targetText =
+      options.targetLine.label ??
+      `Лимит: ${options.targetLine.value}${options.unit ? ` ${options.unit}` : ""}`;
+    const targetW = Math.max(40, Math.ceil(targetText.length * 6.8 + 8));
+    const targetY = grid.top + (1 - (options.targetLine.value - options.yMin) / ySpan) * grid.plotHeight;
+    targetBox = {
+      x1: grid.plotRight - targetW - 4,
+      x2: grid.plotRight,
+      y1: targetY - 18,
+      y2: targetY - 2,
+    };
+  }
+
+  const priorityOrder: number[] = [];
+  priorityOrder.push(firstValid);
+  if (lastValid !== firstValid) priorityOrder.push(lastValid);
+  for (const idx of validIndices) {
+    if (idx !== firstValid && idx !== lastValid) {
+      priorityOrder.push(idx);
+    }
+  }
+
+  const acceptedBoxes: LabelBox[] = [];
+
+  for (const idx of priorityOrder) {
+    const point = series[idx]!;
+    const val = point.value!;
+    const text = result[idx]!.text;
+    const labelW = Math.max(16, Math.ceil(text.length * 7.5 + 4));
+
+    const xCenter =
+      series.length === 1
+        ? grid.plotLeft + grid.plotWidth / 2
+        : grid.plotLeft + (idx / (series.length - 1)) * grid.plotWidth;
+    const yCenter = grid.top + (1 - (val - options.yMin) / ySpan) * grid.plotHeight;
+
+    let align: "left" | "center" | "right" = "center";
+    if (validIndices.length > 1) {
+      if (idx === firstValid) align = "left";
+      else if (idx === lastValid) align = "right";
+    }
+
+    const x1 = align === "left" ? xCenter : align === "right" ? xCenter - labelW : xCenter - labelW / 2;
+    const x2 = x1 + labelW;
+
+    if (x1 < grid.plotLeft - 2 || x2 > grid.plotRight + 2) {
+      continue;
+    }
+
+    const candidates: Array<{ position: "top" | "bottom"; offset: [number, number]; y1: number; y2: number }> = [
+      { position: "top", offset: [0, -6], y1: yCenter - 6 - labelH, y2: yCenter - 6 },
+      { position: "bottom", offset: [0, 8], y1: yCenter + 8, y2: yCenter + 8 + labelH },
+    ];
+
+    for (const cand of candidates) {
+      if (cand.y1 < 8) continue;
+      if (cand.y2 > grid.top + grid.plotHeight - minGap) continue;
+      const box: LabelBox = { x1, x2, y1: cand.y1, y2: cand.y2 };
+      if (targetBox && boxesOverlap(box, targetBox, 4, 4)) continue;
+      if (acceptedBoxes.some((existing) => boxesOverlap(box, existing, minGap, 4))) continue;
+
+      acceptedBoxes.push(box);
+      result[idx] = {
+        show: true,
+        align,
+        position: cand.position,
+        offset: cand.offset,
+        text,
+      };
+      break;
+    }
+  }
+
+  return result;
+}
+
 export interface ChartSeriesPoint {
   label: string;
   value: number | null;
@@ -261,95 +447,6 @@ export function ChartFrame({
               })
             : [];
 
-        const seriesList: import("echarts").SeriesOption[] =
-          type === "bar"
-            ? [
-                {
-                  type: "bar",
-                  data: barData,
-                  barMaxWidth: 28,
-                  markLine: markLineOption,
-                },
-                {
-                  type: "scatter",
-                  data: baselineMarkers,
-                  silent: false,
-                  z: 5,
-                },
-                ...(hasVaryingLimits
-                  ? [
-                      {
-                        type: "line" as const,
-                        name: "Лимит",
-                        step: "middle" as const,
-                        data: series.map((p) => p.limitValue ?? null),
-                        showSymbol: false,
-                        lineStyle: {
-                          color: warning,
-                          type: "dashed" as const,
-                          width: 1.5,
-                        },
-                        z: 4,
-                      },
-                    ]
-                  : []),
-              ]
-            : [
-                {
-                  type: "line",
-                  data: series.map((p) => {
-                    if (p.value === null || p.value === undefined) return null;
-                    return {
-                      value: p.value,
-                      symbol: "circle",
-                      symbolSize: 8,
-                      itemStyle: {
-                        color: p.isExceeded ? danger : accent,
-                        borderColor: raised,
-                        borderWidth: 2,
-                      },
-                    };
-                  }),
-                  smooth: values.filter((v) => v !== null && v !== undefined).length >= 3 ? 0.35 : false,
-                  smoothMonotone: "x",
-                  connectNulls: false,
-                  showSymbol: true,
-                  symbol: "circle",
-                  symbolSize: 8,
-                  lineStyle: { color: accent, width: 3 },
-                  itemStyle: { color: accent },
-                  label: {
-                    show:
-                      variant === "glass" &&
-                      values.filter((v) => v !== null && v !== undefined).length <= 14,
-                    position: "top" as const,
-                    color: text,
-                    fontSize: 12,
-                    fontWeight: 500,
-                    fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
-                    formatter: (params: { value?: unknown }) => {
-                      const v = typeof params.value === "number" ? params.value : null;
-                      return v !== null ? new Intl.NumberFormat("ru-RU").format(v) : "";
-                    },
-                  },
-                  labelLayout: { hideOverlap: true },
-                  ...(values.filter((v) => v !== null && v !== undefined).length >= 2
-                    ? {
-                        areaStyle: {
-                          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                            {
-                              offset: 0,
-                              color: withColorAlpha(accent, variant === "glass" ? 0.34 : 0.18),
-                            },
-                            { offset: 1, color: withColorAlpha(accent, 0) },
-                          ]),
-                        },
-                      }
-                    : {}),
-                  markLine: markLineOption,
-                },
-              ];
-
         const maxSeriesVal = Math.max(
           0,
           ...values.filter((v): v is number => v !== null && v !== undefined),
@@ -357,88 +454,211 @@ export function ChartFrame({
           targetLine?.value ?? 0,
         );
         const computedYMax = yMax ?? computeAreaScaleMax(maxSeriesVal);
+        const computedYMin = yMin ?? 0;
 
-        chart.setOption({
-          backgroundColor: "transparent",
-          animation: !reducedMotion,
-          animationDuration: reducedMotion ? 0 : 280,
-          grid: {
-            left: 44,
-            right: 16,
-            top: 26,
-            bottom: 28,
-          },
-          tooltip: {
-            trigger: "axis",
-            axisPointer: { type: type === "bar" ? "shadow" : "line" },
-            backgroundColor: elevatedBg,
-            borderColor: elevatedBorder,
-            borderWidth: 1,
-            borderRadius: 12,
-            textStyle: {
-              color: text,
-              fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
-              fontSize: 12,
-            },
-            formatter: (params: unknown) => {
-              const arr = Array.isArray(params) ? params : [params];
-              const first = arr[0] as { dataIndex?: number; name?: string } | undefined;
-              const idx = first?.dataIndex ?? -1;
-              const point = idx >= 0 ? series[idx] : undefined;
-              if (!point) return "";
-              const valStr =
-                point.value === null || point.value === undefined
-                  ? "—"
-                  : `${new Intl.NumberFormat("ru-RU").format(point.value)}${unit ? ` ${unit}` : ""}`;
-              const titleText = point.fullLabel ?? point.label;
-              const statusHtml = point.statusLabel
-                ? `<div style="color:${muted};margin-top:2px">${point.statusLabel}</div>`
-                : "";
-              const limitHtml =
-                point.limitValue !== undefined
-                  ? `<div style="color:${muted};font-variant-numeric:tabular-nums">Лимит: ${new Intl.NumberFormat("ru-RU").format(point.limitValue)}${unit ? ` ${unit}` : ""}</div>`
+        const applyChartOption = () => {
+          if (!chart || disposed) return;
+          const chartWidth = el.clientWidth || (isMobile ? 360 : 640);
+          const chartHeight = el.clientHeight || (isMobile ? 168 : 204);
+          const areaGrid = computeAreaGridLayout({
+            chartWidth,
+            chartHeight,
+            yMax: computedYMax,
+          });
+          const pointLabels =
+            type === "area"
+              ? computeAreaPointLabels(series, {
+                  chartWidth,
+                  chartHeight,
+                  yMin: computedYMin,
+                  yMax: computedYMax,
+                  variant,
+                  targetLine,
+                  unit,
+                })
+              : [];
+
+          const seriesList: import("echarts").SeriesOption[] =
+            type === "bar"
+              ? [
+                  {
+                    type: "bar",
+                    data: barData,
+                    barMaxWidth: 28,
+                    markLine: markLineOption,
+                  },
+                  {
+                    type: "scatter",
+                    data: baselineMarkers,
+                    silent: false,
+                    z: 5,
+                  },
+                  ...(hasVaryingLimits
+                    ? [
+                        {
+                          type: "line" as const,
+                          name: "Лимит",
+                          step: "middle" as const,
+                          data: series.map((p) => p.limitValue ?? null),
+                          showSymbol: false,
+                          lineStyle: {
+                            color: warning,
+                            type: "dashed" as const,
+                            width: 1.5,
+                          },
+                          z: 4,
+                        },
+                      ]
+                    : []),
+                ]
+              : [
+                  {
+                    type: "line",
+                    data: series.map((p, idx) => {
+                      if (p.value === null || p.value === undefined) return null;
+                      const lbl = pointLabels[idx];
+                      return {
+                        value: p.value,
+                        symbol: "circle",
+                        symbolSize: 8,
+                        itemStyle: {
+                          color: p.isExceeded ? danger : accent,
+                          borderColor: raised,
+                          borderWidth: 2,
+                        },
+                        label: lbl
+                          ? {
+                              show: lbl.show,
+                              position: lbl.position,
+                              align: lbl.align,
+                              offset: lbl.offset,
+                              formatter: lbl.text,
+                              color: text,
+                              fontSize: 12,
+                              fontWeight: 500,
+                              fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
+                            }
+                          : { show: false },
+                      };
+                    }),
+                    smooth: values.filter((v) => v !== null && v !== undefined).length >= 3 ? 0.35 : false,
+                    smoothMonotone: "x",
+                    connectNulls: false,
+                    showSymbol: true,
+                    symbol: "circle",
+                    symbolSize: 8,
+                    lineStyle: { color: accent, width: 3 },
+                    itemStyle: { color: accent },
+                    ...(values.filter((v) => v !== null && v !== undefined).length >= 2
+                      ? {
+                          areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                              {
+                                offset: 0,
+                                color: withColorAlpha(accent, variant === "glass" ? 0.34 : 0.18),
+                              },
+                              { offset: 1, color: withColorAlpha(accent, 0) },
+                            ]),
+                          },
+                        }
+                      : {}),
+                    markLine: markLineOption,
+                  },
+                ];
+
+          chart.setOption({
+            backgroundColor: "transparent",
+            animation: !reducedMotion,
+            animationDuration: reducedMotion ? 0 : 280,
+            grid:
+              type === "area"
+                ? {
+                    left: areaGrid.left,
+                    right: areaGrid.right,
+                    top: areaGrid.top,
+                    bottom: areaGrid.bottom,
+                  }
+                : {
+                    left: 44,
+                    right: 16,
+                    top: 26,
+                    bottom: 28,
+                  },
+            tooltip: {
+              trigger: "axis",
+              axisPointer: { type: type === "bar" ? "shadow" : "line" },
+              backgroundColor: elevatedBg,
+              borderColor: elevatedBorder,
+              borderWidth: 1,
+              borderRadius: 12,
+              textStyle: {
+                color: text,
+                fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
+                fontSize: 12,
+              },
+              formatter: (params: unknown) => {
+                const arr = Array.isArray(params) ? params : [params];
+                const first = arr[0] as { dataIndex?: number; name?: string } | undefined;
+                const idx = first?.dataIndex ?? -1;
+                const point = idx >= 0 ? series[idx] : undefined;
+                if (!point) return "";
+                const valStr =
+                  point.value === null || point.value === undefined
+                    ? "—"
+                    : `${new Intl.NumberFormat("ru-RU").format(point.value)}${unit ? ` ${unit}` : ""}`;
+                const titleText = point.fullLabel ?? point.label;
+                const statusHtml = point.statusLabel
+                  ? `<div style="color:${muted};margin-top:2px">${point.statusLabel}</div>`
                   : "";
-              const exceededHtml = point.isExceeded
-                ? `<div style="color:${danger};font-weight:500;margin-top:2px">Лимит превышен</div>`
-                : "";
-              return `<div style="font-weight:600">${titleText}</div><div style="font-variant-numeric:tabular-nums;margin-top:2px">${valStr}</div>${limitHtml}${statusHtml}${exceededHtml}`;
-            },
-          },
-          xAxis: {
-            type: "category",
-            data: labels,
-            boundaryGap: type === "bar",
-            axisLine: { show: false },
-            axisTick: { show: false },
-            axisLabel: {
-              color: muted,
-              fontSize: 11,
-              fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
-            },
-          },
-          yAxis: {
-            type: "value",
-            min: yMin ?? 0,
-            max: computedYMax,
-            interval: yInterval,
-            axisLine: { show: false },
-            axisTick: { show: false },
-            splitLine: {
-              lineStyle: {
-                color: divider,
-                type: "dashed",
-                width: 1,
+                const limitHtml =
+                  point.limitValue !== undefined
+                    ? `<div style="color:${muted};font-variant-numeric:tabular-nums">Лимит: ${new Intl.NumberFormat("ru-RU").format(point.limitValue)}${unit ? ` ${unit}` : ""}</div>`
+                    : "";
+                const exceededHtml = point.isExceeded
+                  ? `<div style="color:${danger};font-weight:500;margin-top:2px">Лимит превышен</div>`
+                  : "";
+                return `<div style="font-weight:600">${titleText}</div><div style="font-variant-numeric:tabular-nums;margin-top:2px">${valStr}</div>${limitHtml}${statusHtml}${exceededHtml}`;
               },
             },
-            axisLabel: {
-              color: muted,
-              fontSize: 11,
-              fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
-              formatter: (val: number) => new Intl.NumberFormat("ru-RU").format(val),
+            xAxis: {
+              type: "category",
+              data: labels,
+              boundaryGap: type === "bar",
+              axisLine: { show: false },
+              axisTick: { show: false },
+              axisLabel: {
+                color: muted,
+                fontSize: 11,
+                fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
+              },
             },
-          },
-          series: seriesList,
-        });
+            yAxis: {
+              type: "value",
+              min: computedYMin,
+              max: computedYMax,
+              interval: yInterval,
+              axisLine: { show: false },
+              axisTick: { show: false },
+              splitLine: {
+                lineStyle: {
+                  color: divider,
+                  type: "dashed",
+                  width: 1,
+                },
+              },
+              axisLabel: {
+                color: muted,
+                fontSize: 11,
+                margin: type === "area" ? areaGrid.yAxisMargin : 8,
+                fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
+                formatter: (val: number) => new Intl.NumberFormat("ru-RU").format(val),
+              },
+            },
+            series: seriesList,
+          });
+        };
+
+        applyChartOption();
 
         chart.on("click", (params: { dataIndex?: number }) => {
           const idx = params.dataIndex;
@@ -450,6 +670,7 @@ export function ChartFrame({
 
         if (typeof ResizeObserver === "function") {
           ro = new ResizeObserver(() => {
+            applyChartOption();
             chart?.resize();
           });
           ro.observe(el);

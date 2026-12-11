@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.7.2] - 2026-12-11 (M1.6.1 F04)
+
+### Fixed
+- **Area Glass (`ChartFrame`, `computeAreaGridLayout`, `computeAreaPointLabels`)**: устранено наложение числовых подписей точек на вертикальную ось, границы области построения, другие подписи и подпись `targetLine` (`paddingX` `12–14 px`, `align: "left"|"center"|"right"`, перенос `top -> bottom`, адаптивное скрытие конфликтующих подписей).
+
 ## [0.7.1] - 2026-12-11 (M1.6)
 
 ### Added

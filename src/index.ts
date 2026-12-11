@@ -106,8 +106,12 @@ export { CardHeader, type CardHeaderProps } from "./components/CardHeader";
 export { AreaChart, type AreaChartProps } from "./components/AreaChart";
 export {
   ChartFrame,
+  computeAreaGridLayout,
+  computeAreaPointLabels,
   computeAreaScaleMax,
   withColorAlpha,
+  type AreaGridLayout,
+  type AreaPointLabelPlacement,
   type ChartFrameProps,
   type ChartSeriesPoint,
   type ChartTargetLine,
