@@ -84,6 +84,7 @@ export { MultiSelect, type MultiSelectProps } from "./components/MultiSelect";
 export { NumberInput, type NumberInputProps } from "./components/NumberInput";
 export { OTPInput, type OTPInputProps } from "./components/OTPInput";
 export { ResourceCard, type ResourceCardProps, type ResourceMetric } from "./components/ResourceCard";
+export { ScrollArea, type ScrollAreaOrientation, type ScrollAreaProps } from "./components/ScrollArea";
 export { Sparkline, type SparklineProps, type SparklineTone } from "./components/Sparkline";
 export { Timeline, type TimelineItem, type TimelineProps, type TimelineTone } from "./components/Timeline";
 export { TimePicker, type TimePickerProps } from "./components/TimePicker";

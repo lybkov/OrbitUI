@@ -97,7 +97,7 @@ export function HistoryTable<T>({
 
   return (
     <>
-      <div className="orb:hidden orb:md:block orb:overflow-x-auto">
+      <div className="orb:hidden orb:md:block orb:overflow-x-auto orb-scrollbar">
         <table className="orb:w-full orb:border-collapse orb:text-left">
           <thead>
             <tr className="orb:border-b orb:border-[var(--divider)]">

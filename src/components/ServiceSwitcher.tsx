@@ -181,7 +181,7 @@ export function ServiceSwitcher({
           Нет добавленных сервисов
         </p>
       ) : (
-        <div className="orb:grid orb:grid-cols-3 orb:gap-3 orb:max-h-[320px] orb:overflow-y-auto">
+        <div className="orb:grid orb:grid-cols-3 orb:gap-3 orb:max-h-[320px] orb:overflow-y-auto orb-scrollbar">
           {data.map((item) => {
             const itemOrigin = normalizeServiceOrigin(item.url);
             const isCurrent = Boolean(currentOrigin && itemOrigin && itemOrigin === currentOrigin);

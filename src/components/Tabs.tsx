@@ -12,7 +12,7 @@ export function TabsList({ className, variant = "pill", ...props }: TabsListProp
   return (
     <TabsPrimitive.List
       className={cn(
-        "orb:inline-flex orb:items-center orb:max-w-full orb:overflow-x-auto",
+        "orb:inline-flex orb:items-center orb:max-w-full orb:overflow-x-auto orb-scrollbar",
         variant === "pill"
           ? "orb:p-1 orb:rounded-[14px] orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:gap-1"
           : "orb:border-b orb:border-[var(--divider)] orb:gap-4",

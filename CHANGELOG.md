@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0] - 2026-12-11 (M1.2)
+
+### Added
+- **`ScrollArea`**: новый публичный компонент прокрутки (`orientation`, `maxHeight`, `maxWidth`, `scrollbarGutter`, `ref`) и унифицированный дизайн скроллбаров OrbitUI (5 px внутри компонентов, 6 px для основной полосы страницы, прозрачная дорожка, нейтральный полупрозрачный ползунок, переход 150 мс, поддержка светлой/тёмной тем, Firefox `scrollbar-width: thin` и `prefers-reduced-motion`).
+- **`OverlayLayerContext`**: согласованный механизм управления `z-index` и контейнером портала для вложенных всплывающих компонентов внутри `Modal` и `BottomSheet`.
+
+### Fixed
+- **Стабильность геометрии при открытии модальных окон**: `useScrollLock` переведён на `useLayoutEffect`, а двойная компенсация ширины scrollbar со стороны `react-remove-scroll` (`body[data-scroll-locked]`) отключена при активном `html[data-orbit-scroll-locked="true"]`.
+- **Вложенные всплывающие компоненты (`Select`, `Popover`, `DropdownMenu`, `Tooltip`)**: порталятся в dedicated `portalContainer` внутри `DialogPrimitive.Content` с `zIndex >= dialogZ + 10`, корректно отображаются поверх `Modal` / `BottomSheet`, не обрезаются, не закрывают родительское окно при выборе/Escape и сохраняют фокус.
+- **Единый скроллбар `.orb-scrollbar`**: применён к `ServiceSwitcher`, `GlobalSearch`, `DropdownMenuContent`, `SelectPrimitive.Viewport`, `HistoryCard`, `FileManager` и `TabsList`.
+
 ## [0.2.3] - 2026-12-11 (M1.1)
 
 ### Fixed

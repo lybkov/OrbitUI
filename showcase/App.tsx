@@ -108,6 +108,7 @@ import {
   ProgressBar,
   ProgressCell,
   ResourceCard,
+  ScrollArea,
   SearchEntry,
   SearchProvider,
   SegmentedControl,
@@ -1051,6 +1052,51 @@ function ShowcaseContent({
               <SkeletonBlock className="orb:h-12 orb:w-full" />
             </Card>
 
+            <Card className="orb:space-y-4">
+              <CardHeader
+                title="ScrollArea"
+                description="Унифицированный минималистичный скроллбар OrbitUI (5px внутри компонентов)"
+              />
+              <div className="orb:grid orb:grid-cols-1 orb:md:grid-cols-2 orb:gap-4">
+                <div className="orb:space-y-2">
+                  <div className="orb:text-[13px] orb:font-medium orb:text-[var(--secondary)]">Вертикальная прокрутка</div>
+                  <ScrollArea
+                    maxHeight={140}
+                    className="orb:rounded-[var(--radius-md)] orb:border orb:border-[var(--border)] orb:p-3 orb:space-y-2"
+                    data-testid="showcase-scroll-vertical"
+                  >
+                    {Array.from({ length: 12 }, (_, idx) => (
+                      <div
+                        key={idx}
+                        className="orb:px-2.5 orb:py-1.5 orb:rounded-[var(--radius-sm)] orb:bg-[var(--surface-2)] orb:text-[13px]"
+                      >
+                        Элемент списка #{idx + 1}
+                      </div>
+                    ))}
+                  </ScrollArea>
+                </div>
+                <div className="orb:space-y-2">
+                  <div className="orb:text-[13px] orb:font-medium orb:text-[var(--secondary)]">Горизонтальная и вложенная</div>
+                  <ScrollArea
+                    orientation="horizontal"
+                    className="orb:rounded-[var(--radius-md)] orb:border orb:border-[var(--border)] orb:p-3"
+                    data-testid="showcase-scroll-horizontal"
+                  >
+                    <div className="orb:flex orb:gap-2 orb:w-[640px]">
+                      {Array.from({ length: 8 }, (_, idx) => (
+                        <div
+                          key={idx}
+                          className="orb:shrink-0 orb:w-[72px] orb:px-2 orb:py-3 orb:rounded-[var(--radius-sm)] orb:bg-[var(--surface-2)] orb:text-center orb:text-[12px]"
+                        >
+                          Col {idx + 1}
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
+                </div>
+              </div>
+            </Card>
+
             <Modal
               open={modalOpen}
               onOpenChange={setModalOpen}
@@ -1059,9 +1105,25 @@ function ShowcaseContent({
             >
               <div className="orb:space-y-3">
                 <p className="orb:text-[14px] orb:text-[var(--secondary)]">Содержимое модального окна OrbitUI.</p>
-                <Button variant="secondary" onClick={() => setConfirmOpen(true)}>
-                  Вложенный ConfirmDialog
-                </Button>
+                <Select
+                  label="Вложенный Select"
+                  value={selectVal}
+                  onValueChange={setSelectVal}
+                >
+                  <option value="normal">Обычный режим</option>
+                  <option value="strict">Строгий режим</option>
+                  <option value="custom">Пользовательский</option>
+                </Select>
+                <div className="orb:flex orb:flex-wrap orb:gap-2">
+                  <Popover
+                    trigger={<Button variant="secondary">Вложенный Popover</Button>}
+                  >
+                    <div className="orb:text-[13px] orb:p-1">Контент Popover внутри Modal</div>
+                  </Popover>
+                  <Button variant="secondary" onClick={() => setConfirmOpen(true)}>
+                    Вложенный ConfirmDialog
+                  </Button>
+                </div>
               </div>
             </Modal>
 

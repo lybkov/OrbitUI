@@ -1,6 +1,7 @@
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
 import { ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { useOverlayLayer } from "../lib/overlayLayer";
 
 export function DropdownMenu({
   modal = false,
@@ -19,14 +20,16 @@ export function DropdownMenuContent({
   align?: "start" | "center" | "end";
   className?: string;
 }) {
+  const { zIndex, portalContainer } = useOverlayLayer();
   return (
-    <DropdownPrimitive.Portal>
+    <DropdownPrimitive.Portal container={portalContainer ?? undefined}>
       <DropdownPrimitive.Content
         align={align}
         sideOffset={8}
         collisionPadding={12}
+        style={{ zIndex }}
         className={cn(
-          "orb-popover orb:z-[var(--z-menu)] orb:min-w-[200px] orb:max-w-[320px] orb:max-h-[var(--radix-dropdown-menu-content-available-height)] orb:overflow-y-auto orb:rounded-[14px] orb:p-[6px] orb:outline-none",
+          "orb-popover orb:min-w-[200px] orb:max-w-[320px] orb:max-h-[var(--radix-dropdown-menu-content-available-height)] orb:overflow-y-auto orb-scrollbar orb:rounded-[14px] orb:p-[6px] orb:outline-none",
           className,
         )}
       >

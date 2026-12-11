@@ -12,6 +12,55 @@
 
   html {
     scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  html[data-orbit-scroll-locked="true"] body[data-scroll-locked] {
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    width: var(--scrollbar-page-size);
+    height: var(--scrollbar-page-size);
+  }
+
+  html::-webkit-scrollbar-track,
+  body::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  html::-webkit-scrollbar-thumb,
+  body::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: var(--r-pill);
+    border: none;
+    box-shadow: none;
+    transition: background-color var(--scrollbar-transition) var(--ease);
+  }
+
+  html::-webkit-scrollbar-thumb:hover,
+  body::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+
+  html::-webkit-scrollbar-thumb:active,
+  body::-webkit-scrollbar-thumb:active {
+    background: var(--scrollbar-thumb-active);
+  }
+
+  html::-webkit-scrollbar-button,
+  body::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  html::-webkit-scrollbar-corner,
+  body::-webkit-scrollbar-corner {
+    background: transparent;
   }
 
   html,
@@ -166,9 +215,14 @@
     overscroll-behavior: contain;
   }
 
+  .orb-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
   .orb-scrollbar::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
   }
 
   .orb-scrollbar::-webkit-scrollbar-track {
@@ -176,8 +230,41 @@
   }
 
   .orb-scrollbar::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--muted) 30%, transparent);
+    background: var(--scrollbar-thumb);
     border-radius: var(--r-pill);
+    border: none;
+    box-shadow: none;
+    transition: background-color var(--scrollbar-transition) var(--ease);
+  }
+
+  .orb-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+
+  .orb-scrollbar::-webkit-scrollbar-thumb:active {
+    background: var(--scrollbar-thumb-active);
+  }
+
+  .orb-scrollbar::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .orb-scrollbar::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html::-webkit-scrollbar-thumb,
+    body::-webkit-scrollbar-thumb,
+    .orb-scrollbar::-webkit-scrollbar-thumb {
+      transition: none;
+    }
+  }
+
+  [data-animations="off"] .orb-scrollbar::-webkit-scrollbar-thumb {
+    transition: none;
   }
 }
 

@@ -108,6 +108,7 @@ export default function App() {
 - `ConfirmDialog`, `DestructiveDialog` (`open`, `title`, `description`, `onConfirm`, `tone?`, `pending?`, `error?`)
 - `FormDialog` (`open`, `title`, `submitLabel`, `onClose`, `onSubmit`, `dirty?`, `pending?`, `error?`)
 - `Popover`, `DropdownMenu` (`DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuLabel`, `DropdownMenuSeparator`), `Tooltip`
+- `ScrollArea` (`orientation?: "vertical" | "horizontal" | "both"`, `maxHeight?`, `maxWidth?`, `scrollbarGutter?`, `ref`)
 - `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent` (`variant?: "pill" | "underline"`)
 - `useToast()` -> `pushToast({ title, description?, tone?, action?, persistent? })`
 - `Badge` (`tone?`), `Chip` (`onRemove?`), `IconTile` (`icon?`, `size?`, `tone?`), `Avatar` (`name?`, `src?`, `size?`), `Divider`, `Spinner`

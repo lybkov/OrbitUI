@@ -105,6 +105,13 @@
     --z-dialog-popover: 320;
     --z-tooltip: 400;
     --z-toast: 500;
+
+    --scrollbar-size: 5px;
+    --scrollbar-page-size: 6px;
+    --scrollbar-transition: 150ms;
+    --scrollbar-thumb: rgba(16, 19, 24, 0.22);
+    --scrollbar-thumb-hover: rgba(16, 19, 24, 0.38);
+    --scrollbar-thumb-active: rgba(16, 19, 24, 0.52);
   }
 
   [data-theme="dark"] {
@@ -152,6 +159,10 @@
     --modal-border: rgba(255, 255, 255, 0.09);
     --modal-shadow: 0 12px 40px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.035);
     --modal-scrim: rgba(0, 0, 0, 0.2);
+
+    --scrollbar-thumb: rgba(242, 243, 246, 0.22);
+    --scrollbar-thumb-hover: rgba(242, 243, 246, 0.38);
+    --scrollbar-thumb-active: rgba(242, 243, 246, 0.52);
   }
 
   [data-density="compact"] {

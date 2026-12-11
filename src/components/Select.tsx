@@ -2,6 +2,7 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown } from "lucide-react";
 import { Children, isValidElement, ReactNode, Ref } from "react";
 import { cn } from "../lib/cn";
+import { useOverlayLayer } from "../lib/overlayLayer";
 
 const EMPTY_SENTINEL = "__orb_empty__";
 
@@ -79,6 +80,7 @@ export function Select({
   onChange,
   ref,
 }: SelectProps) {
+  const { zIndex, portalContainer } = useOverlayLayer();
   const resolvedOptions = options ?? extractOptionsFromChildren(children);
   const internalValue = toInternalValue(value);
   const internalDefaultValue = toInternalValue(defaultValue);
@@ -123,14 +125,15 @@ export function Select({
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
 
-      <SelectPrimitive.Portal>
+      <SelectPrimitive.Portal container={portalContainer ?? undefined}>
         <SelectPrimitive.Content
           position="popper"
           sideOffset={6}
           collisionPadding={12}
-          className="orb-popover orb:z-[var(--z-menu)] orb:min-w-[var(--radix-select-trigger-width)] orb:max-w-[min(420px,calc(100vw-24px))] orb:max-h-[300px] orb:rounded-[14px] orb:p-[6px] orb:outline-none orb:overflow-hidden"
+          style={{ zIndex }}
+          className="orb-popover orb:min-w-[var(--radix-select-trigger-width)] orb:max-w-[min(420px,calc(100vw-24px))] orb:max-h-[300px] orb:rounded-[14px] orb:p-[6px] orb:outline-none orb:overflow-hidden"
         >
-          <SelectPrimitive.Viewport className="orb:p-0.5 orb:max-h-[280px] orb:overflow-y-auto">
+          <SelectPrimitive.Viewport className="orb:p-0.5 orb:max-h-[280px] orb:overflow-y-auto orb-scrollbar">
             {resolvedOptions.map((opt) => {
               const itemVal = opt.value === "" ? EMPTY_SENTINEL : opt.value;
               return (

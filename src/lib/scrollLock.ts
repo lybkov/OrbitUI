@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 
 let lockCount = 0;
 let savedScrollY = 0;
@@ -59,7 +59,7 @@ export function releaseScrollLock(): void {
 }
 
 export function useScrollLock(active: boolean): void {
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!active) return;
     return acquireScrollLock();
   }, [active]);

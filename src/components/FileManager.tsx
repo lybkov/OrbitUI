@@ -38,7 +38,7 @@ export function FileManager({
   return (
     <div className={cn("orb:rounded-[20px] orb:bg-[var(--raised)] orb:border orb:border-[var(--border)] orb:overflow-hidden", className)}>
       <div className="orb:px-4 orb:py-3 orb:border-b orb:border-[var(--divider)] orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-3 orb:bg-[var(--surface)]/60">
-        <nav aria-label="Путь" className="orb:flex orb:items-center orb:gap-1 orb:text-[13px] orb:min-w-0 orb:overflow-x-auto">
+        <nav aria-label="Путь" className="orb:flex orb:items-center orb:gap-1 orb:text-[13px] orb:min-w-0 orb:overflow-x-auto orb-scrollbar">
           {path.map((segment, idx) => {
             const isLast = idx === path.length - 1;
             return (

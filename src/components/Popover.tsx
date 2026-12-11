@@ -1,6 +1,7 @@
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { useOverlayLayer } from "../lib/overlayLayer";
 
 export interface PopoverProps {
   open?: boolean;
@@ -21,17 +22,19 @@ export function Popover({
   side = "bottom",
   className,
 }: PopoverProps) {
+  const { zIndex, portalContainer } = useOverlayLayer();
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <PopoverPrimitive.Trigger asChild>{trigger}</PopoverPrimitive.Trigger>
-      <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Portal container={portalContainer ?? undefined}>
         <PopoverPrimitive.Content
           align={align}
           side={side}
           sideOffset={8}
           collisionPadding={12}
+          style={{ zIndex }}
           className={cn(
-            "orb-popover orb:z-[var(--z-menu)] orb:w-[min(320px,calc(100vw-24px))] orb:p-4 orb:outline-none",
+            "orb-popover orb:w-[min(320px,calc(100vw-24px))] orb:p-4 orb:outline-none",
             className,
           )}
         >

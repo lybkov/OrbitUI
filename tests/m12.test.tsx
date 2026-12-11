@@ -1,15 +1,21 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
   AppLoader,
+  BottomSheet,
   Button,
   FluidLoader,
   InlineLoader,
   InlineQuickEntry,
+  Modal,
   OTPInput,
   OrbitProvider,
   PageLoader,
   PageSkeleton,
+  Popover,
+  ScrollArea,
+  Select,
   Spinner,
 } from "../src";
 
@@ -287,5 +293,93 @@ describe("M1.2 OTPInput", () => {
     });
     expect(current).toBe("5678");
     expect(onComplete).toHaveBeenCalledWith("5678");
+  });
+});
+
+describe("ScrollArea & Nested Overlay Layers", () => {
+  it("renders ScrollArea with orientations, dimensions, ref forwarding, and orb-scrollbar", () => {
+    const ref = createRef<HTMLDivElement>();
+    const { rerender } = render(
+      <ScrollArea ref={ref} maxHeight={180} maxWidth={320} data-testid="sa">
+        <div>Content</div>
+      </ScrollArea>,
+    );
+
+    const el = screen.getByTestId("sa");
+    expect(ref.current).toBe(el);
+    expect(el.className).toContain("orb-scrollbar");
+    expect(el.className).toContain("orb:overflow-y-auto");
+    expect(el.className).toContain("orb:overflow-x-hidden");
+    expect(el.style.maxHeight).toBe("180px");
+    expect(el.style.maxWidth).toBe("320px");
+
+    rerender(
+      <ScrollArea orientation="horizontal" data-testid="sa">
+        <div>Content</div>
+      </ScrollArea>,
+    );
+    expect(el.className).toContain("orb:overflow-x-auto");
+    expect(el.className).toContain("orb:overflow-y-hidden");
+
+    rerender(
+      <ScrollArea orientation="both" scrollbarGutter data-testid="sa">
+        <div>Content</div>
+      </ScrollArea>,
+    );
+    expect(el.className).toContain("orb:overflow-auto");
+    expect(el.style.scrollbarGutter).toBe("stable");
+  });
+
+  it("portals Select inside Modal above dialog z-index and keeps Modal open on selection and Escape", async () => {
+    const onOpenChange = vi.fn();
+    const onValueChange = vi.fn();
+    render(
+      <OrbitProvider>
+        <Modal open onOpenChange={onOpenChange} title="Edit">
+          <Select label="TLS" value="verify" onValueChange={onValueChange}>
+            <option value="verify">Verify</option>
+            <option value="pin_sha256">Pin SHA-256</option>
+          </Select>
+        </Modal>
+      </OrbitProvider>,
+    );
+
+    const trigger = screen.getByRole("combobox");
+    fireEvent.click(trigger);
+
+    const option = await screen.findByRole("option", { name: "Pin SHA-256" });
+    const listbox = option.closest("[role='listbox']")?.parentElement as HTMLElement;
+    expect(Number(listbox?.style.zIndex || 0)).toBeGreaterThanOrEqual(320);
+
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    fireEvent.click(trigger);
+    const opt2 = await screen.findByRole("option", { name: "Pin SHA-256" });
+    fireEvent.click(opt2);
+
+    expect(onValueChange).toHaveBeenCalledWith("pin_sha256");
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("portals Popover inside BottomSheet above sheet z-index", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <OrbitProvider>
+        <BottomSheet open onOpenChange={onOpenChange} title="Sheet">
+          <Popover trigger={<Button>Open Popover</Button>}>
+            <div>Popover inside sheet</div>
+          </Popover>
+        </BottomSheet>
+      </OrbitProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Open Popover" }));
+    const content = await screen.findByText("Popover inside sheet");
+    const wrapper = content.closest("[data-radix-popper-content-wrapper]") as HTMLElement | null;
+    const popoverPanel = content.closest("[style*='z-index']") as HTMLElement | null;
+    const zVal = Number(wrapper?.style.zIndex || popoverPanel?.style.zIndex || 0);
+    expect(zVal).toBeGreaterThanOrEqual(320);
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 });

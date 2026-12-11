@@ -505,7 +505,7 @@ export function GlobalSearchProvider({
 
   const renderCategories = (
     <div
-      className="orb:flex orb:items-center orb:gap-1.5 orb:overflow-x-auto orb:pb-2 orb:border-b orb:border-[var(--divider)] orb:shrink-0"
+      className="orb:flex orb:items-center orb:gap-1.5 orb:overflow-x-auto orb-scrollbar orb:pb-2 orb:border-b orb:border-[var(--divider)] orb:shrink-0"
       role="tablist"
       aria-label="Области поиска"
     >
@@ -718,7 +718,7 @@ export function GlobalSearchProvider({
 
             <div className="orb:px-3 orb:pt-2 orb:shrink-0">{renderCategories}</div>
 
-            <div className="orb:flex-1 orb:min-h-0 orb:overflow-y-auto orb:overscroll-contain orb:px-3 orb:py-2 orb:space-y-3">
+            <div className="orb:flex-1 orb:min-h-0 orb:overflow-y-auto orb-scrollbar orb:overscroll-contain orb:px-3 orb:py-2 orb:space-y-3">
               {renderResults}
             </div>
           </div>,

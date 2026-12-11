@@ -2,6 +2,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { CSSProperties, ReactNode, RefObject, useEffect, useState } from "react";
 import { cn } from "../lib/cn";
+import { OverlayLayerContext } from "../lib/overlayLayer";
 import { useScrollLock } from "../lib/scrollLock";
 
 export function useIsMobileViewport(): boolean {
@@ -65,6 +66,8 @@ export function Modal({
   className,
 }: ModalProps) {
   useScrollLock(open);
+  const [portalEl, setPortalEl] = useState<HTMLDivElement | null>(null);
+  const dialogZ = nested ? 330 : 310;
   return (
     <DialogPrimitive.Root
       open={open}
@@ -78,24 +81,26 @@ export function Modal({
         <DialogPrimitive.Overlay
           className={cn("modal-overlay", nested && "orb:!z-[calc(var(--z-scrim)+20)]")}
         />
-        <div className={cn("modal-positioner", nested && "orb:!z-[calc(var(--z-dialog)+20)]")}>
-          <DialogPrimitive.Content
-            role={role}
-            data-modal="true"
-            style={{ "--modal-width": MODAL_WIDTHS[size] } as CSSProperties}
-            onOpenAutoFocus={(e) => {
-              if (initialFocusRef?.current) {
-                e.preventDefault();
-                initialFocusRef.current.focus();
-              }
-            }}
-            onEscapeKeyDown={(e) => {
-              if (preventClose) e.preventDefault();
-            }}
-            onPointerDownOutside={(e) => {
-              if (preventClose) e.preventDefault();
-            }}
+        <DialogPrimitive.Content
+          role={role}
+          data-modal="true"
+          onOpenAutoFocus={(e) => {
+            if (initialFocusRef?.current) {
+              e.preventDefault();
+              initialFocusRef.current.focus();
+            }
+          }}
+          onEscapeKeyDown={(e) => {
+            if (preventClose) e.preventDefault();
+          }}
+          onPointerDownOutside={(e) => {
+            if (preventClose) e.preventDefault();
+          }}
+          className={cn("modal-positioner", nested && "orb:!z-[calc(var(--z-dialog)+20)]")}
+        >
+          <div
             className={cn("modal-panel", className)}
+            style={{ "--modal-width": MODAL_WIDTHS[size] } as CSSProperties}
           >
             {!hideHeader && (
               <div className="modal-header orb:flex orb:items-start orb:justify-between orb:gap-3 orb:pb-4 orb:sm:pb-6">
@@ -119,15 +124,20 @@ export function Modal({
               </div>
             )}
 
-            <div className="modal-body orb-scrollbar orb:flex-1 orb:min-h-0">{children}</div>
+            <div className="modal-body orb-scrollbar orb:flex-1 orb:min-h-0">
+              <OverlayLayerContext.Provider value={{ zIndex: dialogZ + 10, portalContainer: portalEl }}>
+                {children}
+              </OverlayLayerContext.Provider>
+            </div>
 
             {footer && (
               <div className="modal-footer orb:pt-4 orb:sm:pt-6 orb:flex orb:flex-col-reverse orb:sm:flex-row orb:sm:flex-wrap orb:sm:items-center orb:sm:justify-end orb:gap-2.5 orb:sm:gap-3">
                 {footer}
               </div>
             )}
-          </DialogPrimitive.Content>
-        </div>
+          </div>
+          <div ref={setPortalEl} className="orb:pointer-events-auto" />
+        </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
   );
@@ -161,6 +171,8 @@ export function BottomSheet({
   className,
 }: BottomSheetProps) {
   useScrollLock(open);
+  const [portalEl, setPortalEl] = useState<HTMLDivElement | null>(null);
+  const dialogZ = nested ? 330 : 310;
   return (
     <DialogPrimitive.Root
       open={open}
@@ -220,12 +232,17 @@ export function BottomSheet({
                 <X className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
               </DialogPrimitive.Close>
             </div>
-            <div className="orb:py-3 orb:overflow-y-auto orb-scrollbar orb:flex-1 orb:min-h-0 orb:min-w-0">{children}</div>
+            <div className="orb:py-3 orb:overflow-y-auto orb-scrollbar orb:flex-1 orb:min-h-0 orb:min-w-0">
+              <OverlayLayerContext.Provider value={{ zIndex: dialogZ + 10, portalContainer: portalEl }}>
+                {children}
+              </OverlayLayerContext.Provider>
+            </div>
             {footer && (
               <div className="orb:pt-3 orb:border-t orb:border-[var(--divider)] orb:flex orb:flex-col-reverse orb:sm:flex-row orb:sm:flex-wrap orb:sm:items-center orb:sm:justify-end orb:gap-2 orb:shrink-0">
                 {footer}
               </div>
             )}
+            <div ref={setPortalEl} className="orb:pointer-events-auto" />
           </DialogPrimitive.Content>
         </div>
       </DialogPrimitive.Portal>
