@@ -142,6 +142,7 @@ export {
   ERROR_PAGE_VARIANTS,
   escapeHtml,
   renderErrorPageHtml,
+  renderErrorPageTemplate,
   type ErrorPageHtmlOptions,
   type ErrorPageVariantSpec,
 } from "./lib/errorPageHtml";

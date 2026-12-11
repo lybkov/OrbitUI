@@ -151,12 +151,201 @@ function sanitizeHref(href?: string): string | null {
   return null;
 }
 
+export function renderErrorPageTemplate(): string {
+  return `<!doctype html>
+<html lang="{{LANG}}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{TITLE}} — {{APP_NAME}}</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #e8ebf0;
+      --surface: rgba(255, 255, 255, 0.76);
+      --border: #d9dde6;
+      --divider: #e1e4ec;
+      --text: #101318;
+      --secondary: #4b5568;
+      --muted: #626c80;
+      --input: #eef0f5;
+      --accent: #0965df;
+      --on-accent: #ffffff;
+      --warning: #98630f;
+      --danger: #c92c3b;
+      --icon-warning-bg: #f5ead5;
+      --icon-danger-bg: #f7e1e4;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #191a1d;
+        --surface: rgba(45, 47, 51, 0.82);
+        --border: #353840;
+        --divider: #30333b;
+        --text: #f2f3f6;
+        --secondary: #b0b5c1;
+        --muted: #a0a8b7;
+        --input: #222428;
+        --accent: #8ab6ff;
+        --on-accent: #101318;
+        --warning: #fbbf24;
+        --danger: #f87171;
+        --icon-warning-bg: #403521;
+        --icon-danger-bg: #442b30;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Inter Variable", Inter, system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(65% 55% at 15% 10%, rgba(22, 119, 255, 0.12), transparent 70%),
+        radial-gradient(60% 50% at 85% 90%, rgba(22, 119, 255, 0.08), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--on-accent);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      border-radius: 32px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(22px) saturate(1.4);
+      -webkit-backdrop-filter: blur(22px) saturate(1.4);
+      padding: 24px;
+      box-shadow: 0 12px 40px rgba(31, 41, 65, 0.09);
+    }
+    .icon-tile {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: {{TONE_BG}};
+      color: {{TONE_INK}};
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 21px;
+      color: var(--secondary);
+    }
+    .retry-note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--input);
+      font-size: 13px;
+      color: var(--text);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+    .btn-secondary {
+      background: var(--input);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .meta {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--divider);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="brand">
+    <span class="brand-dot" aria-hidden="true">{{APP_INITIAL}}</span>
+    <span>{{APP_NAME}}</span>
+  </div>
+  <main class="card" role="main">
+    <div class="icon-tile" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+    </div>
+    <h1>{{TITLE}}</h1>
+    <p>{{DESCRIPTION}}</p>
+    {{RETRY_BLOCK}}
+    {{ACTIONS_BLOCK}}
+    <div class="meta">
+      <span>Код: {{TECHNICAL_CODE}}</span>
+      {{REQUEST_ID_BLOCK}}
+    </div>
+  </main>
+</body>
+</html>`;
+}
+
 export function renderErrorPageHtml(options: ErrorPageHtmlOptions = {}): string {
   const code = options.code ?? "unknown";
   const spec = ERROR_PAGE_VARIANTS[code] ?? ERROR_PAGE_VARIANTS.unknown;
   const title = escapeHtml(options.title ?? spec.title);
   const description = escapeHtml(options.description ?? spec.description);
   const appName = escapeHtml(options.appName ?? "Orbit");
+  const appInitial = escapeHtml((options.appName ?? "Orbit").slice(0, 1).toUpperCase());
   const technical = escapeHtml(
     options.technicalCode
       ? `${String(code).toUpperCase()} · ${options.technicalCode}`
@@ -186,192 +375,28 @@ export function renderErrorPageHtml(options: ErrorPageHtmlOptions = {}): string 
         ? "var(--warning)"
         : "var(--secondary)";
 
-  return `<!doctype html>
-<html lang="${escapeHtml(options.lang ?? "ru")}">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${title} — ${appName}</title>
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: #eef2f8;
-      --surface: rgba(255, 255, 255, 0.78);
-      --border: rgba(16, 19, 24, 0.10);
-      --text: #101318;
-      --secondary: #4a5568;
-      --muted: #64748b;
-      --input: rgba(16, 19, 24, 0.05);
-      --accent: #3b82f6;
-      --on-accent: #ffffff;
-      --warning: #d97706;
-      --danger: #dc2626;
-      --icon-warning-bg: rgba(217, 119, 6, 0.12);
-      --icon-danger-bg: rgba(220, 38, 38, 0.12);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0b0e14;
-        --surface: rgba(22, 27, 36, 0.78);
-        --border: rgba(242, 243, 246, 0.12);
-        --text: #f2f3f6;
-        --secondary: #a1aab8;
-        --muted: #7c8594;
-        --input: rgba(242, 243, 246, 0.08);
-        --warning: #f59e0b;
-        --danger: #f87171;
-        --icon-warning-bg: rgba(245, 158, 11, 0.16);
-        --icon-danger-bg: rgba(248, 113, 113, 0.16);
-      }
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100dvh;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(65% 55% at 15% 10%, rgba(59, 130, 246, 0.14), transparent 70%),
-        radial-gradient(60% 50% at 85% 90%, rgba(59, 130, 246, 0.10), transparent 70%),
-        var(--bg);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 20px;
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-    .brand-dot {
-      width: 28px;
-      height: 28px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: var(--on-accent);
-      display: grid;
-      place-items: center;
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .card {
-      width: 100%;
-      max-width: 460px;
-      border-radius: 28px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      backdrop-filter: blur(22px) saturate(1.4);
-      -webkit-backdrop-filter: blur(22px) saturate(1.4);
-      padding: 28px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.10);
-    }
-    .icon-tile {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: ${toneBg};
-      color: ${toneInk};
-      display: grid;
-      place-items: center;
-      margin-bottom: 16px;
-    }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 22px;
-      line-height: 28px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
-    p {
-      margin: 0;
-      font-size: 14px;
-      line-height: 21px;
-      color: var(--secondary);
-    }
-    .retry-note {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--input);
-      font-size: 13px;
-      color: var(--text);
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 20px;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 40px;
-      padding: 0 16px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 500;
-      text-decoration: none;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: var(--on-accent);
-    }
-    .btn-secondary {
-      background: var(--input);
-      color: var(--text);
-      border-color: var(--border);
-    }
-    .meta {
-      margin-top: 20px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      font-size: 12px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-  </style>
-</head>
-<body>
-  <div class="brand">
-    <span class="brand-dot" aria-hidden="true">${escapeHtml(appName.slice(0, 1).toUpperCase())}</span>
-    <span>${appName}</span>
-  </div>
-  <main class="card" role="main">
-    <div class="icon-tile" aria-hidden="true">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="12" y1="8" x2="12" y2="12"></line>
-        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-      </svg>
-    </div>
-    <h1>${title}</h1>
-    <p>${description}</p>
-    ${retryAfterSec ? `<div class="retry-note">Повторная попытка будет доступна через ${retryAfterSec} сек.</div>` : ""}
-    ${
-      primaryHref || secondaryHref
-        ? `<div class="actions">
+  const retryBlock = retryAfterSec
+    ? `<div class="retry-note">Повторная попытка будет доступна через ${retryAfterSec} сек.</div>`
+    : "";
+  const actionsBlock =
+    primaryHref || secondaryHref
+      ? `<div class="actions">
       ${primaryHref ? `<a class="btn btn-primary" href="${escapeHtml(primaryHref)}">${primaryLabel}</a>` : ""}
       ${secondaryHref && secondaryLabel ? `<a class="btn btn-secondary" href="${escapeHtml(secondaryHref)}">${secondaryLabel}</a>` : ""}
     </div>`
-        : ""
-    }
-    <div class="meta">
-      <span>Код: ${technical}</span>
-      ${requestId ? `<span>Запрос: ${requestId}</span>` : ""}
-    </div>
-  </main>
-</body>
-</html>`;
+      : "";
+  const requestIdBlock = requestId ? `<span>Запрос: ${requestId}</span>` : "";
+
+  return renderErrorPageTemplate()
+    .replaceAll("{{LANG}}", escapeHtml(options.lang ?? "ru"))
+    .replaceAll("{{TITLE}}", title)
+    .replaceAll("{{APP_NAME}}", appName)
+    .replaceAll("{{APP_INITIAL}}", appInitial)
+    .replaceAll("{{TONE_BG}}", toneBg)
+    .replaceAll("{{TONE_INK}}", toneInk)
+    .replaceAll("{{DESCRIPTION}}", description)
+    .replaceAll("{{RETRY_BLOCK}}", retryBlock)
+    .replaceAll("{{ACTIONS_BLOCK}}", actionsBlock)
+    .replaceAll("{{TECHNICAL_CODE}}", technical)
+    .replaceAll("{{REQUEST_ID_BLOCK}}", requestIdBlock);
 }

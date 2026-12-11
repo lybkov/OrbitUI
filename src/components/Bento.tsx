@@ -258,9 +258,9 @@ export function BentoCard({
   );
 
   return (
-    <Card className={cn("orb:w-full orb:flex orb:flex-col orb:justify-between orb:gap-4 orb:min-w-0", className)}>
+    <Card className={cn("orb:w-full orb:h-full orb:flex orb:flex-col orb:justify-between orb:gap-4 orb:min-w-0", className)}>
       <CardHeader title={titleNode} description={description} icon={icon} end={actions} headingLevel={2} />
-      <div className="orb:flex-1 orb:min-w-0">{children}</div>
+      <div className="orb:flex-1 orb:min-w-0 orb:flex orb:flex-col">{children}</div>
       {footer && <div className="orb:pt-2 orb:border-t orb:border-[var(--divider)]">{footer}</div>}
     </Card>
   );
@@ -332,7 +332,7 @@ export function BentoMetric({
   ) : error ? (
     <ErrorState message={error} onRetry={onRetry} />
   ) : (
-    <div className="orb:space-y-1.5">
+    <div className="orb:mt-auto orb:space-y-1.5">
       <div className="orb:flex orb:items-baseline orb:gap-1.5 orb:flex-wrap">
         <span className="orb:text-[28px] orb:leading-[34px] orb:font-semibold orb:text-[var(--heading)] tabular-nums">
           {value}
@@ -349,8 +349,8 @@ export function BentoMetric({
 
   if (compactHeader) {
     return (
-      <div ref={cardRef} className="orb:w-full orb:min-w-0">
-        <Card className={cn("orb:w-full orb:flex orb:flex-col orb:justify-between orb:gap-3 orb:min-w-0 orb:min-h-[120px]", className)}>
+      <div ref={cardRef} className="orb:w-full orb:h-full orb:min-w-0 orb:flex">
+        <Card className={cn("orb:w-full orb:h-full orb:flex orb:flex-col orb:justify-between orb:gap-3 orb:min-w-0 orb:min-h-[120px]", className)}>
           <div className="orb:space-y-1.5 orb:min-w-0">
             <div className="orb:flex orb:items-center orb:justify-between orb:gap-2 orb:min-w-0">
               {icon && <div className="orb:shrink-0">{icon}</div>}
@@ -370,14 +370,14 @@ export function BentoMetric({
               )}
             </h2>
           </div>
-          <div className="orb:flex-1 orb:min-w-0">{body}</div>
+          <div className="orb:flex-1 orb:min-w-0 orb:flex orb:flex-col">{body}</div>
         </Card>
       </div>
     );
   }
 
   return (
-    <div ref={cardRef} className="orb:w-full orb:min-w-0">
+    <div ref={cardRef} className="orb:w-full orb:h-full orb:min-w-0 orb:flex">
       <BentoCard title={title} href={href} icon={icon} actions={actions} className={cn("orb:min-h-[120px]", className)}>
         {body}
       </BentoCard>
@@ -438,25 +438,27 @@ export function BentoProgress({
       ) : error ? (
         <ErrorState message={error} onRetry={onRetry} />
       ) : (
-        <div className="orb:space-y-3">
-          <div className="orb:flex orb:items-baseline orb:justify-between orb:gap-2 orb:flex-wrap">
-            <div className="orb:flex orb:items-baseline orb:gap-1.5 orb:flex-wrap">
-              <span className="orb:text-[32px] orb:leading-[38px] orb:sm:text-[36px] orb:sm:leading-[44px] orb:font-semibold orb:text-[var(--heading)] tabular-nums">
-                {value}
-              </span>
-              {unit && (
-                <span className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--secondary)]">
-                  {unit}
+        <div className="orb:flex-1 orb:flex orb:flex-col orb:justify-between orb:gap-3">
+          <div className="orb:space-y-3">
+            <div className="orb:flex orb:items-baseline orb:justify-between orb:gap-2 orb:flex-wrap">
+              <div className="orb:flex orb:items-baseline orb:gap-1.5 orb:flex-wrap">
+                <span className="orb:text-[32px] orb:leading-[38px] orb:sm:text-[36px] orb:sm:leading-[44px] orb:font-semibold orb:text-[var(--heading)] tabular-nums">
+                  {value}
+                </span>
+                {unit && (
+                  <span className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--secondary)]">
+                    {unit}
+                  </span>
+                )}
+              </div>
+              {subtitle && (
+                <span className="orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)] tabular-nums">
+                  {subtitle}
                 </span>
               )}
             </div>
-            {subtitle && (
-              <span className="orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)] tabular-nums">
-                {subtitle}
-              </span>
-            )}
+            <ProgressBar percent={percent} tone={tone} label={progressLabel} valueText={progressValueText} />
           </div>
-          <ProgressBar percent={percent} tone={tone} label={progressLabel} valueText={progressValueText} />
           {meta && <div className="orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)]">{meta}</div>}
         </div>
       )}

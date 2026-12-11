@@ -5,7 +5,7 @@
 ## 1. Установка и подключение
 
 ```bash
-npm install github:lybkov/OrbitUI#v0.5.0
+npm install github:lybkov/OrbitUI#v0.6.0
 ```
 
 Входная точка приложения:
@@ -134,7 +134,7 @@ export default function App() {
 
 - `SkeletonBlock`, `EmptyState`, `ErrorState`, `OfflineNotice`, `PermissionDenied`, `Alert`
 - `ErrorPage` (`code?`, `title?`, `description?`, `appName?`, `logo?`, `technicalCode?`, `requestId?`, `retryAfter?`, `primaryAction?`, `secondaryAction?`) — полноэкранная страница ошибок (`400`, `401`, `403`, `404`, `429`, `500`, `502`, `503`, `504`, `"offline"`, `"unknown"`).
-- `renderErrorPageHtml(options)` и `@lybkov/orbitui/error-page.html` — автономный CSP-безопасный HTML-вариант `ErrorPage` без React и внешних CDN для серверных маршрутов (например, `/auth/callback`).
+- `renderErrorPageHtml(options)`, `renderErrorPageTemplate()`, `@lybkov/orbitui/error-page.html` и `@lybkov/orbitui/error-page-template.html` — автономный CSP-безопасный HTML-вариант `ErrorPage` без React, Node.js на запрос и внешних CDN для серверных маршрутов (например, `/auth/callback`). Запрещено дублировать HTML-разметку и CSS страницы ошибок внутри приложений-потребителей — серверные приложения должны использовать поставляемый шаблон `@lybkov/orbitui/error-page-template.html` с безопасным экранированием параметров.
 - `Spinner` (обратно-совместимая обёртка над `FluidLoader`)
 
 ### Выбор компонента отображения ошибки
@@ -142,6 +142,9 @@ export default function App() {
 - `ErrorState` — локальная ошибка загрузки внутри страницы, карточки или секции, не ломающая остальной интерфейс.
 - `Alert` — встроенное предупреждение или ошибка валидации в форме/секции.
 - `Toast` (`useToast`) — кратковременное уведомление о результате пользовательского действия.
+
+### Выравнивание карточек Bento (`BentoGrid`, `BentoCell`, `BentoCard`)
+- `BentoGrid` использует `items-stretch`, `BentoCell` растягивает вложенную карточку на всю высоту ряда, а `BentoCard`, `BentoMetric`, `BentoProgress`, `BentoChart` и остальные Bento-виджеты занимают `h-full` с вертикальным распределением содержимого (`flex-col justify-between`). Высота ряда определяется самой высокой карточкой автоматически без фиксированной высоты в пикселях; на мобильном в отдельных рядах карточки сохраняют естественную высоту.
 
 ### Стабильная геометрия `ScrollArea` и вложенные слои (`OverlayLayerContext`)
 - `ScrollArea` по умолчанию резервирует `scrollbar-gutter: stable` для `orientation="vertical"` и `"both"`, чтобы динамическое переполнение не смещало содержимое (отключается через `scrollbarGutter={false}`).

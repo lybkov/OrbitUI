@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0] - 2026-12-11 (M1.5)
+
+### Added & Fixed
+- **Bento (`BentoCard`, `BentoMetric`, `BentoProgress`)**: добавлено `orb:h-full` и вертикальное выравнивание содержимого (`orb:mt-auto` / `orb:justify-between`), благодаря чему карточки в одном ряду `BentoGrid` имеют одинаковую высоту без лишнего пустого пространства.
+- **`ErrorPage` HTML-шаблон**: добавлены `renderErrorPageTemplate()` и экспорт `@lybkov/orbitui/error-page-template.html` как единый источник разметки и стилей для серверных приложений без запуска Node.js на каждый запрос.
+- **`ORBITUI.md`**: зафиксированы правила растягивания карточек Bento, использования шаблона `error-page-template.html` и запрет дублирования дизайна ErrorPage.
+
 ## [0.5.0] - 2026-12-11 (M1.4)
 
 ### Added & Changed

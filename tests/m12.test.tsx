@@ -3,6 +3,10 @@ import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
   AppLoader,
+  BentoCell,
+  BentoGrid,
+  BentoMetric,
+  BentoProgress,
   BottomSheet,
   Button,
   ERROR_PAGE_VARIANTS,
@@ -21,6 +25,7 @@ import {
   Select,
   Spinner,
   renderErrorPageHtml,
+  renderErrorPageTemplate,
 } from "../src";
 
 describe("M1.2 FluidLoader & Loading Components", () => {
@@ -503,5 +508,34 @@ describe("ErrorPage React & Standalone HTML", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open Pop" }));
     const popBody = await screen.findByText("Elevated body");
     expect(popBody.closest(".orb-popover")).toBeInTheDocument();
+  });
+
+  it("stretches BentoMetric and BentoProgress to full cell height and exports error-page template", () => {
+    const { container } = render(
+      <OrbitProvider>
+        <BentoGrid>
+          <BentoCell span={6}>
+            <BentoProgress
+              title="Today"
+              value="60"
+              percent={50}
+              progressLabel="limit"
+              meta={<div>Extra lines</div>}
+            />
+          </BentoCell>
+          <BentoCell span={6}>
+            <BentoMetric title="Services" value="4 / 4" meta="Available" />
+          </BentoCell>
+        </BentoGrid>
+      </OrbitProvider>,
+    );
+    const cards = container.querySelectorAll(".orb-card");
+    expect(cards).toHaveLength(2);
+    cards.forEach((c) => expect(c.className).toContain("orb:h-full"));
+
+    const tpl = renderErrorPageTemplate();
+    expect(tpl).toContain("{{TITLE}}");
+    expect(tpl).toContain("{{DESCRIPTION}}");
+    expect(tpl).toContain("{{ACTIONS_BLOCK}}");
   });
 });

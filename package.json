@@ -1,6 +1,6 @@
 {
   "name": "@lybkov/orbitui",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "OrbitUI — standalone React + TypeScript design system and component library",
   "type": "module",
   "license": "MIT",
@@ -17,7 +17,8 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./error-page.html": "./dist/error-page.html"
+    "./error-page.html": "./dist/error-page.html",
+    "./error-page-template.html": "./dist/error-page-template.html"
   },
   "files": [
     "dist",
@@ -33,7 +34,7 @@
     "build": "npm run build:lib && npm run build:types && npm run build:error-page",
     "build:lib": "vite build",
     "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly",
-    "build:error-page": "node -e \"import('./dist/index.js').then(m => import('node:fs').then(fs => fs.writeFileSync('./dist/error-page.html', m.renderErrorPageHtml({ code: 'unknown', appName: 'Orbit' }))))\"",
+    "build:error-page": "node -e \"import('./dist/index.js').then(m => import('node:fs').then(fs => { fs.writeFileSync('./dist/error-page.html', m.renderErrorPageHtml({ code: 'unknown', appName: 'Orbit' })); fs.writeFileSync('./dist/error-page-template.html', m.renderErrorPageTemplate()); }))\"",
     "build:showcase": "vite build --config vite.showcase.config.ts",
     "prepare": "npm run build",
     "typecheck": "tsc --noEmit",
