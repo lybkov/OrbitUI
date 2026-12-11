@@ -1,0 +1,37 @@
+# Changelog
+
+## [0.1.0] - 2026-12-11 (M1 + M1.1 + M1.2 + M1.3)
+
+### Fixed (M1.3)
+- `GlobalSearch`: исправлено оформление мобильного оверлея (`z-[var(--z-dialog)]`, `bg-[var(--bg)]`, `text-[var(--text)]`) и добавлен браузерный регрессионный тест тёмной темы.
+- `AppShell` + `PageLoader`: основной контейнер Workspace переведён на `flex-1 flex flex-col`, чтобы `PageLoader` центрировался непосредственно в области Workspace.
+- `InlineQuickEntry`: хранение `operationId` неудачных быстрых операций переведено на `Map<string, string>`, что сохраняет независимые идентификаторы для нескольких пресетов при повторе.
+- Проверено выделение активного пункта Sidebar и контрастность интерактивных элементов в светлой и тёмной темах.
+
+### Added (M1.2)
+- Реализован единый стандарт загрузки **Fluid Shape**: `FluidLoader` (16, 24, 32, 44, 64 px), `InlineLoader`, `PageLoader`, `AppLoader` и `PageSkeleton` (`bento`, `cards`, `table`, `list`, `form`).
+- В `showcase/App.tsx` добавлен раздел «Загрузка» (`/loading`) с интерактивными примерами всех состояний загрузки и переходов `loading / success / empty / error`.
+- Добавлен запуск Playwright в `.github/workflows/ci.yml` и тесты `tests/m12.test.tsx`.
+
+### Changed (M1.2)
+- Унифицированы индикаторы загрузки в `Button`, `AuthScreen`, `Spinner`, `GlobalSearch`, `ThemeSelector` и `AccentColorPicker` на базе `FluidLoader` / `InlineLoader`.
+- Исправлен `InlineQuickEntry`: быстрые кнопки отправляют значение напрямую без изменения ручного ввода, добавлено состояние ошибки, блокировка повторной отправки и сохранение `operationId` при повторе.
+- Исправлен `OTPInput`: независимые позиции символов, отсутствие смещения цифр при удалении в середине кода, поддержка `Backspace`, `Delete`, стрелок, `Home`/`End` и вставки из буфера обмена.
+
+### Added
+- Инициализирован самостоятельный пакет `@lybkov/orbitui` (ESM + TypeScript declarations + precompiled `styles.css`).
+- Перенесены дизайн-токены (`tokens.css`), материалы (`materials.css`), глобальные стили (`globals.css`), система тем (`ThemeProvider`) и WCAG-контрастные акцентные цвета (`accent.ts`).
+- Создан корневой провайдер `OrbitProvider` (React Query, ThemeProvider, TooltipProvider, ToastProvider).
+- Выделена и адаптирована роутер-независимая оболочка `AppShell` (Header, плавающий Sidebar, Mobile TopBar + Dock + BottomSheet «Ещё»).
+- Перенесён `ServiceSwitcher` с реальным API `https://my.lybkov.ru/api/v1/public/services/menu`, кэшированием в `localStorage`, валидацией URL (`ipaddr.js`) и безопасным рендерингом SVG без `dangerouslySetInnerHTML`.
+- Перенесён `GlobalSearchProvider` с поддержкой статических записей, асинхронных `SearchProvider`, горячей клавиши `Cmd+K`/`Ctrl+K` и недавних запросов.
+- Создан `AuthScreen` со всеми состояниями (`idle`, `loading`, `error`, `session_expired`, `access_denied`, `offline`).
+- Перенесены все Bento-компоненты и добавлены `MetricCard`, `BentoTracker`, `InlineQuickEntry`.
+- Добавлены недостающие компоненты форм (`NumberInput`, `OTPInput`, `MultiSelect`, `TimePicker`, `FileUpload`), карточек (`EntityCard`, `ResourceCard`, `IntegrationCard`, `LimitCard`), данных (`DataTable`, `Timeline`), графиков (`DonutChart`, `Sparkline`), специализированные компоненты (`KanbanBoard`, `FileManager`, `LogViewer`), а также `Tabs`, `Alert`, `Spinner`, `Avatar`, `Divider`, `NotificationCard`, `SortableList`.
+- Добавлены GitHub Actions CI (`.github/workflows/ci.yml`) и Playwright E2E-тесты (`tests/e2e/showcase.spec.ts`).
+
+### Changed (M1.1)
+- Из `ThemeProvider` удалены предметные типы и состояния My (`DashboardLayoutData`, `EventsViewMode`, `ServicesViewMode`).
+- В `AppShell` удалены параметры `showSearch` и `showServiceSwitcher` — `GlobalSearch` и `ServiceSwitcher` теперь являются обязательными элементами оболочки.
+- В `README.md` и `ORBITUI.md` добавлена рекомендация установки с фиксацией версии (`github:lybkov/orbitui#v0.1.0`).
+- Исправлена вложенность `<button>` в `MultiSelect`.

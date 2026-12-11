@@ -1,0 +1,1365 @@
+import {
+  Activity,
+  Bell,
+  Calendar,
+  Check,
+  Clock,
+  Layers,
+  LayoutGrid,
+  Loader,
+  Palette,
+  Plus,
+  RefreshCw,
+  Server,
+  Settings,
+  ShieldCheck,
+  Sliders,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+  AccentColorPicker,
+  ActiveFilterChip,
+  AdaptiveDialog,
+  AgendaList,
+  Alert,
+  AppLoader,
+  AppNavItem,
+  AppShell,
+  AuthScreen,
+  AuthScreenStatus,
+  Avatar,
+  Badge,
+  BentoActivity,
+  BentoCalendar,
+  BentoCard,
+  BentoCell,
+  BentoChart,
+  BentoGrid,
+  BentoMetric,
+  BentoProgress,
+  BentoQuickActions,
+  BentoStatus,
+  BentoTracker,
+  BottomSheet,
+  Button,
+  CalendarEvent,
+  CalendarView,
+  Card,
+  CardHeader,
+  ChartFrame,
+  ChartSeriesPoint,
+  Checkbox,
+  Chip,
+  ConfirmDialog,
+  DataTable,
+  DataTableColumn,
+  DateOnly,
+  DatePicker,
+  DateRangePicker,
+  DestructiveDialog,
+  Divider,
+  DonutChart,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  EmptyState,
+  EntityCard,
+  ErrorState,
+  FileManager,
+  FileUpload,
+  FilterPanel,
+  FluidLoader,
+  FormDialog,
+  HistoryCard,
+  HistoryColumn,
+  HistoryTable,
+  IconButton,
+  IconTile,
+  InlineLoader,
+  InlineQuickEntry,
+  Input,
+  IntegrationCard,
+  KanbanBoard,
+  KanbanColumn,
+  LimitCard,
+  LogViewer,
+  MetricCard,
+  Modal,
+  MultiSelect,
+  NotificationCard,
+  NumberInput,
+  OfflineNotice,
+  OrbitProvider,
+  OTPInput,
+  PageHeading,
+  PageLoader,
+  PageSkeleton,
+  PageSkeletonVariant,
+  PageToolbar,
+  Pagination,
+  PeriodValue,
+  PermissionDenied,
+  Popover,
+  ProgressBar,
+  ProgressCell,
+  ResourceCard,
+  SearchEntry,
+  SearchProvider,
+  SegmentedControl,
+  Select,
+  ServiceStatus,
+  SettingRow,
+  SettingsCard,
+  SettingsGroup,
+  SkeletonBlock,
+  SortableList,
+  Sparkline,
+  Spinner,
+  Switch,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  Textarea,
+  ThemeSelector,
+  Timeline,
+  TimePicker,
+  useTheme,
+  useToast,
+} from "../src";
+
+const CATALOG_ITEMS = [
+  { id: "c-app-shell", title: "AppShell", category: "Оболочка", route: "/" },
+  { id: "c-bento", title: "BentoGrid & MetricCard", category: "Bento", route: "/" },
+  { id: "c-chart", title: "ChartFrame (ECharts)", category: "Графики", route: "/" },
+  { id: "c-buttons", title: "Button & IconButton", category: "Базовые", route: "/components" },
+  { id: "c-forms", title: "Input, Select, Switch, Checkbox", category: "Формы", route: "/components" },
+  { id: "c-dates", title: "DatePicker & DateRangePicker", category: "Календарь", route: "/components" },
+  { id: "c-dialogs", title: "Modal, BottomSheet, ConfirmDialog", category: "Диалоги", route: "/components" },
+  { id: "c-history", title: "HistoryCard & HistoryTable", category: "Таблицы", route: "/components" },
+  { id: "c-auth", title: "AuthScreen", category: "Авторизация", route: "/auth" },
+  { id: "c-loading", title: "FluidLoader & PageLoader", category: "Загрузка", route: "/loading" },
+  { id: "c-theme", title: "ThemeSelector & AccentColorPicker", category: "Оформление", route: "/appearance" },
+];
+
+const CHART_POINTS: ChartSeriesPoint[] = [
+  { isoDate: "2026-12-01", value: 380, label: "1 дек" },
+  { isoDate: "2026-12-02", value: 445, label: "2 дек" },
+  { isoDate: "2026-12-03", value: 410, label: "3 дек" },
+  { isoDate: "2026-12-04", value: 520, label: "4 дек" },
+  { isoDate: "2026-12-05", value: 485, label: "5 дек" },
+  { isoDate: "2026-12-06", value: 310, label: "6 дек" },
+  { isoDate: "2026-12-07", value: 560, label: "7 дек" },
+];
+
+interface HistoryRow {
+  id: string;
+  date: string;
+  service: string;
+  duration: string;
+  status: "ok" | "warn";
+}
+
+const HISTORY_ROWS: HistoryRow[] = [
+  { id: "1", date: "11 дек, 12:40", service: "API Gateway", duration: "18 мс", status: "ok" },
+  { id: "2", date: "11 дек, 11:15", service: "Auth OIDC", duration: "42 мс", status: "ok" },
+  { id: "3", date: "11 дек, 09:30", service: "Proxmox Node 1", duration: "194 мс", status: "warn" },
+  { id: "4", date: "10 дек, 22:05", service: "Caddy Proxy", duration: "12 мс", status: "ok" },
+];
+
+const HISTORY_COLUMNS: HistoryColumn<HistoryRow>[] = [
+  { id: "date", label: "Время", render: (r) => <span className="tabular-nums">{r.date}</span> },
+  { id: "service", label: "Сервис", render: (r) => <span className="font-medium">{r.service}</span> },
+  { id: "duration", label: "Задержка", align: "end", render: (r) => <span className="tabular-nums">{r.duration}</span> },
+  {
+    id: "status",
+    label: "Статус",
+    align: "end",
+    render: (r) => (
+      <Badge tone={r.status === "ok" ? "success" : "warning"}>
+        {r.status === "ok" ? "Норма" : "Задержка"}
+      </Badge>
+    ),
+  },
+];
+
+const SAMPLE_EVENTS: CalendarEvent[] = [
+  {
+    id: "ev-1",
+    title: "Релиз OrbitUI M1",
+    start: "2026-12-11",
+    allDay: true,
+    pinned: true,
+    tone: "accent",
+    description: "Финальная сборка и проверка пакета",
+  },
+  {
+    id: "ev-2",
+    title: "Обновление Proxmox",
+    start: "2026-12-12",
+    allDay: true,
+    tone: "warning",
+  },
+  {
+    id: "ev-3",
+    title: "Синхронизация команды",
+    start: "2026-12-15",
+    allDay: true,
+    tone: "success",
+  },
+];
+
+function ShowcaseContent({
+  activePath,
+  onNavigate,
+}: {
+  activePath: string;
+  onNavigate: (path: string) => void;
+}) {
+  const { pushToast } = useToast();
+  const { density, setDensity, glassEffects, setGlassEffects, animations, setAnimations } = useTheme();
+
+  const [inputVal, setInputVal] = useState("OrbitUI Design System");
+  const [textareaVal, setTextareaVal] = useState(
+    "Самостоятельная библиотека компонентов с glassmorphism-материалами.",
+  );
+  const [checked, setChecked] = useState(true);
+  const [switched, setSwitched] = useState(true);
+  const [selectVal, setSelectVal] = useState("normal");
+  const [segmentVal, setSegmentVal] = useState("cards");
+  const [dateVal, setDateVal] = useState<DateOnly | null>("2026-12-11");
+  const [periodVal, setPeriodVal] = useState<PeriodValue>({
+    kind: "preset",
+    id: "30d",
+    range: { from: "2026-11-12", to: "2026-12-11" },
+  });
+  const [searchFilter, setSearchFilter] = useState("");
+  const [selectedCalDate, setSelectedCalDate] = useState<DateOnly>("2026-12-11");
+  const [calMonth, setCalMonth] = useState("2026-12");
+  const [page, setPage] = useState(1);
+
+  const [numVal, setNumVal] = useState(8);
+  const [otpVal, setOtpVal] = useState("4281");
+  const [multiVal, setMultiVal] = useState<string[]>(["react", "ts"]);
+  const [timeVal, setTimeVal] = useState("14:30");
+  const [filesVal, setFilesVal] = useState<File[]>([]);
+  const [trackerMinutes, setTrackerMinutes] = useState(390);
+  const [tableSelected, setTableSelected] = useState<string[]>(["1"]);
+  const [kanbanCols, setKanbanCols] = useState<KanbanColumn[]>([
+    {
+      id: "todo",
+      title: "К выполнению",
+      items: [
+        { id: "k1", title: "Проверить токены", tag: "UI", assignee: "Andrey" },
+        { id: "k2", title: "Добавить тесты", tag: "QA", tagTone: "warning" as const },
+      ],
+    },
+    {
+      id: "doing",
+      title: "В работе",
+      items: [{ id: "k3", title: "Сборка M1.1", tag: "Release", tagTone: "accent" as const }],
+    },
+    {
+      id: "done",
+      title: "Готово",
+      items: [{ id: "k4", title: "AppShell & Bento", tag: "Done", tagTone: "success" as const }],
+    },
+  ]);
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [adaptiveOpen, setAdaptiveOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [destructiveOpen, setDestructiveOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const [authStatus, setAuthStatus] = useState<AuthScreenStatus>("idle");
+  const [skeletonVariant, setSkeletonVariant] = useState<PageSkeletonVariant>("bento");
+  const [btnLoading, setBtnLoading] = useState(false);
+  const [simulateEntryError, setSimulateEntryError] = useState(false);
+  const [demoState, setDemoState] = useState<"loading" | "success" | "empty" | "error">("loading");
+  const [showAppLoader, setShowAppLoader] = useState(false);
+
+  const [sortableItems, setSortableItems] = useState([
+    { id: "s1", name: "My.", url: "https://my.lybkov.ru" },
+    { id: "s2", name: "Auth", url: "https://auth.lybkov.ru" },
+    { id: "s3", name: "OrbitUI", url: "https://ui.lybkov.ru" },
+  ]);
+
+  const activeFilters: ActiveFilterChip[] = searchFilter
+    ? [{ id: "q", label: `Поиск: ${searchFilter}`, onRemove: () => setSearchFilter("") }]
+    : [];
+
+  if (activePath === "/loading") {
+    return (
+      <div className="space-y-6">
+        <PageHeading
+          title="Загрузка и скелетоны"
+          description="Единый стандарт Fluid Shape: FluidLoader, PageLoader, AppLoader, InlineLoader и PageSkeleton"
+        />
+
+        {showAppLoader && (
+          <div className="relative">
+            <AppLoader appName="OrbitUI" label="Проверка сессии и загрузка профиля..." />
+            <div className="fixed bottom-8 inset-x-0 z-[calc(var(--z-dialog)+1)] flex justify-center">
+              <Button variant="secondary" onClick={() => setShowAppLoader(false)}>
+                Завершить AppLoader
+              </Button>
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card className="space-y-4">
+            <CardHeader title="FluidLoader — размеры" description="16, 24, 32, 44 (по умолчанию) и 64 px" />
+            <div className="flex flex-wrap items-center gap-6 py-2">
+              {([16, 24, 32, 44, 64] as const).map((sz) => (
+                <div key={sz} className="flex flex-col items-center gap-2">
+                  <FluidLoader size={sz} />
+                  <span className="text-[12px] text-[var(--muted)] tabular-nums">{sz} px</span>
+                </div>
+              ))}
+            </div>
+            <Divider />
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="text-[13px] text-[var(--secondary)]">InlineLoader:</span>
+              <InlineLoader size={16} />
+              <InlineLoader size={24} />
+              <Button
+                variant="primary"
+                loading={btnLoading}
+                onClick={() => {
+                  setBtnLoading(true);
+                  setTimeout(() => {
+                    setBtnLoading(false);
+                    pushToast({ title: "Операция выполнена", tone: "success" });
+                  }, 1200);
+                }}
+              >
+                {btnLoading ? "Выполнение..." : "Запустить операцию"}
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setShowAppLoader(true);
+                  setTimeout(() => setShowAppLoader(false), 2000);
+                }}
+              >
+                Запустить AppLoader (2с)
+              </Button>
+            </div>
+          </Card>
+
+          <Card className="space-y-4">
+            <CardHeader title="PageLoader" description="Центрирование в рабочей области (44 px, отступ 20 px)" />
+            <PageLoader label="Загрузка данных рабочего пространства..." className="min-h-[200px] py-4" />
+          </Card>
+        </div>
+
+        <Card className="space-y-4">
+          <CardHeader title="InlineQuickEntry — успешная и ошибочная отправка" />
+          <div className="flex items-center gap-3">
+            <Switch
+              checked={simulateEntryError}
+              onCheckedChange={setSimulateEntryError}
+              label="Симулировать ошибку отправки"
+            />
+          </div>
+          <InlineQuickEntry
+            presets={["Быстрый статус", "Отчёт за день"]}
+            onSubmit={async (val, meta) => {
+              await new Promise((r) => setTimeout(r, 700));
+              if (simulateEntryError) {
+                throw new Error(`Ошибка отправки (${meta.operationId.slice(0, 8)})`);
+              }
+              pushToast({ title: `Отправлено (${meta.source}): ${val}`, tone: "success" });
+            }}
+          />
+        </Card>
+
+        <Card className="space-y-4">
+          <CardHeader
+            title="Переход между состояниями"
+            end={
+              <SegmentedControl
+                value={demoState}
+                onChange={(v) => setDemoState(v as "loading" | "success" | "empty" | "error")}
+                options={[
+                  { id: "loading", label: "Loading" },
+                  { id: "success", label: "Success" },
+                  { id: "empty", label: "Empty" },
+                  { id: "error", label: "Error" },
+                ]}
+              />
+            }
+          />
+          {demoState === "loading" && <PageLoader label="Загрузка содержимого..." className="min-h-[160px] py-4" />}
+          {demoState === "success" && (
+            <Alert tone="success" title="Данные загружены">
+              Все показатели успешно обновлены.
+            </Alert>
+          )}
+          {demoState === "empty" && (
+            <EmptyState title="Нет записей" description="Список пока пуст." />
+          )}
+          {demoState === "error" && (
+            <ErrorState
+              message="Не удалось загрузить данные"
+              detail="Сервер вернул ошибку 503."
+              onRetry={() => setDemoState("loading")}
+            />
+          )}
+        </Card>
+
+        <Card className="space-y-4">
+          <CardHeader
+            title="PageSkeleton — варианты"
+            end={
+              <SegmentedControl
+                value={skeletonVariant}
+                onChange={(v) => setSkeletonVariant(v as PageSkeletonVariant)}
+                options={[
+                  { id: "bento", label: "Bento" },
+                  { id: "cards", label: "Cards" },
+                  { id: "table", label: "Table" },
+                  { id: "list", label: "List" },
+                  { id: "form", label: "Form" },
+                ]}
+              />
+            }
+          />
+          <PageSkeleton variant={skeletonVariant} rows={3} />
+        </Card>
+      </div>
+    );
+  }
+
+  if (activePath === "/auth") {
+    return (
+      <div className="space-y-6">
+        <PageHeading
+          title="AuthScreen"
+          description="Готовое окно авторизации с поддержкой состояний загрузки, ошибок, истечения сессии и отсутствия доступа"
+        />
+        <Card className="p-4 flex flex-wrap items-center gap-2">
+          <SegmentedControl
+            value={authStatus}
+            onChange={(v) => setAuthStatus(v as AuthScreenStatus)}
+            options={[
+              { id: "idle", label: "Ожидание" },
+              { id: "loading", label: "Загрузка" },
+              { id: "error", label: "Ошибка" },
+              { id: "session_expired", label: "Сессия истекла" },
+              { id: "access_denied", label: "Нет доступа" },
+              { id: "offline", label: "Офлайн" },
+            ]}
+          />
+        </Card>
+        <div className="rounded-[24px] overflow-hidden border border-[var(--border)]">
+          <AuthScreen
+            appName="OrbitUI"
+            subtitle="Вход в рабочее пространство"
+            status={authStatus}
+            onLogin={() => pushToast({ title: "Нажата кнопка входа", tone: "info" })}
+            onRetry={() => setAuthStatus("idle")}
+            className="min-h-[460px]"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (activePath === "/appearance") {
+    return (
+      <div className="space-y-6">
+        <PageHeading
+          title="Оформление и темы"
+          description="Светлая, тёмная и системная темы, акцентные цвета с WCAG-проверкой контраста, плотность и материалы"
+        />
+
+        <SettingsGroup
+          title="Тема и акцент"
+          description="Настройки применяются мгновенно и сохраняются в localStorage"
+        >
+          <SettingsCard title="Палитра">
+            <SettingRow
+              title="Тема оформления"
+              subtitle="Переключение между светлой, тёмной и системной темой"
+            >
+              <ThemeSelector />
+            </SettingRow>
+            <SettingRow
+              title="Акцентный цвет"
+              subtitle="Автоматический расчёт токенов --accent-ink, --accent-solid и --accent-soft"
+            >
+              <AccentColorPicker />
+            </SettingRow>
+          </SettingsCard>
+        </SettingsGroup>
+
+        <SettingsGroup title="Материалы и плотность">
+          <SettingsCard title="Параметры рендеринга">
+            <SettingRow title="Плотность интерфейса" subtitle="Compact, Normal или Wide">
+              <SegmentedControl
+                value={density}
+                onChange={(v) => setDensity(v as "compact" | "normal" | "wide")}
+                options={[
+                  { id: "compact", label: "Компактно" },
+                  { id: "normal", label: "Обычно" },
+                  { id: "wide", label: "Свободно" },
+                ]}
+              />
+            </SettingRow>
+            <SettingRow
+              title="Эффекты стекла (Glassmorphism)"
+              subtitle="Backdrop blur и полупрозрачные панели"
+            >
+              <Switch checked={glassEffects} onCheckedChange={setGlassEffects} />
+            </SettingRow>
+            <SettingRow
+              title="Анимации интерфейса"
+              subtitle="Плавные переходы и пульсация индикаторов"
+            >
+              <Switch checked={animations} onCheckedChange={setAnimations} />
+            </SettingRow>
+          </SettingsCard>
+        </SettingsGroup>
+      </div>
+    );
+  }
+
+  if (activePath === "/components") {
+    return (
+      <div className="space-y-6">
+        <PageHeading
+          title="Каталог компонентов"
+          description="Все универсальные элементы OrbitUI в едином визуальном стиле"
+          actions={
+            <Button
+              variant="primary"
+              onClick={() =>
+                pushToast({
+                  title: "Уведомление OrbitUI",
+                  description: "Toast работает корректно",
+                  tone: "success",
+                })
+              }
+            >
+              <Bell className="w-4 h-4" />
+              <span>Показать Toast</span>
+            </Button>
+          }
+        />
+
+        <Tabs defaultValue="basic">
+          <TabsList>
+            <TabsTrigger value="basic">Базовые</TabsTrigger>
+            <TabsTrigger value="forms">Формы и выбор</TabsTrigger>
+            <TabsTrigger value="data">Данные и списки</TabsTrigger>
+            <TabsTrigger value="specialized">Специализированные</TabsTrigger>
+            <TabsTrigger value="overlays">Диалоги и состояния</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="basic" className="space-y-6">
+            <Card className="space-y-4">
+              <CardHeader title="Кнопки и действия" description="Варианты primary, secondary, ghost, danger" />
+              <div className="flex flex-wrap items-center gap-3">
+                <Button variant="primary">Primary</Button>
+                <Button variant="secondary">Secondary</Button>
+                <Button variant="ghost">Ghost</Button>
+                <Button variant="danger">Danger</Button>
+                <Button variant="primary" disabled>
+                  Disabled
+                </Button>
+                <IconButton aria-label="Добавить">
+                  <Plus className="w-4 h-4" />
+                </IconButton>
+                <IconButton aria-label="Удалить">
+                  <Trash2 className="w-4 h-4" />
+                </IconButton>
+              </div>
+            </Card>
+
+            <Card className="space-y-4">
+              <CardHeader title="Бейджи, чипы, иконки и статусы" />
+              <div className="flex flex-wrap items-center gap-3">
+                <Badge tone="neutral">Neutral</Badge>
+                <Badge tone="accent">Accent</Badge>
+                <Badge tone="success">Success</Badge>
+                <Badge tone="warning">Warning</Badge>
+                <Badge tone="danger">Danger</Badge>
+                <Chip onRemove={() => pushToast({ title: "Чип удалён" })}>Съёмный чип</Chip>
+                <Chip>Обычный чип</Chip>
+              </div>
+              <Divider />
+              <div className="flex flex-wrap items-center gap-4">
+                <IconTile icon={Server} tone="accent" />
+                <IconTile icon={ShieldCheck} tone="success" />
+                <IconTile icon={Activity} tone="warning" />
+                <IconTile icon={Trash2} tone="danger" />
+                <Avatar name="Andrey Lybkov" size="md" />
+                <Spinner size="sm" label="Загрузка..." />
+                <ServiceStatus state="healthy" serviceName="API" />
+                <ServiceStatus state="syncing" serviceName="Sync" pendingCount={2} />
+                <ServiceStatus state="degraded" serviceName="Node" />
+              </div>
+            </Card>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Alert tone="info" title="Информация">
+                Стандартное информационное сообщение.
+              </Alert>
+              <Alert tone="success" title="Готово">
+                Операция выполнена успешно.
+              </Alert>
+              <Alert tone="warning" title="Внимание">
+                Проверьте параметры перед сохранением.
+              </Alert>
+              <Alert tone="danger" title="Ошибка">
+                Не удалось подключиться к серверу.
+              </Alert>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="forms" className="space-y-6">
+            <Card className="space-y-4">
+              <CardHeader title="Поля ввода и переключатели" />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Input
+                  label="Название"
+                  value={inputVal}
+                  onChange={(e) => setInputVal(e.target.value)}
+                  placeholder="Введите текст..."
+                />
+                <Select
+                  label="Выбор варианта"
+                  value={selectVal}
+                  onValueChange={setSelectVal}
+                  options={[
+                    { value: "compact", label: "Компактный" },
+                    { value: "normal", label: "Обычный" },
+                    { value: "wide", label: "Расширенный" },
+                  ]}
+                />
+                <div className="space-y-1.5">
+                  <span className="text-[13px] font-medium text-[var(--secondary)]">Дата</span>
+                  <DatePicker value={dateVal} onChange={setDateVal} />
+                </div>
+                <div className="space-y-1.5">
+                  <span className="text-[13px] font-medium text-[var(--secondary)]">Период</span>
+                  <DateRangePicker value={periodVal} onChange={setPeriodVal} timeZone="UTC" />
+                </div>
+              </div>
+              <Textarea
+                label="Описание"
+                value={textareaVal}
+                onChange={(e) => setTextareaVal(e.target.value)}
+                rows={3}
+              />
+              <div className="flex flex-wrap items-center gap-6 pt-2">
+                <Checkbox
+                  checked={checked}
+                  onCheckedChange={(v) => setChecked(Boolean(v))}
+                  label="Чекбокс активен"
+                />
+                <Switch
+                  checked={switched}
+                  onCheckedChange={setSwitched}
+                  label="Переключатель"
+                />
+                <SegmentedControl
+                  value={segmentVal}
+                  onChange={setSegmentVal}
+                  options={[
+                    { id: "cards", label: "Карточки" },
+                    { id: "list", label: "Список" },
+                  ]}
+                />
+              </div>
+              <Divider />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <NumberInput
+                  label="Количество воркеров"
+                  value={numVal}
+                  onChange={setNumVal}
+                  min={1}
+                  max={32}
+                  unit="шт"
+                />
+                <TimePicker label="Время запуска" value={timeVal} onChange={setTimeVal} />
+                <MultiSelect
+                  label="Стек технологий"
+                  value={multiVal}
+                  onChange={setMultiVal}
+                  options={[
+                    { value: "react", label: "React 19" },
+                    { value: "ts", label: "TypeScript" },
+                    { value: "tw", label: "Tailwind v4" },
+                    { value: "echarts", label: "ECharts" },
+                  ]}
+                />
+                <OTPInput label="Код подтверждения (OTP)" value={otpVal} onChange={setOtpVal} length={6} />
+              </div>
+              <FileUpload
+                label="Загрузка файлов"
+                files={filesVal}
+                onChange={setFilesVal}
+                multiple
+                accept=".json,.png,.svg"
+              />
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="data" className="space-y-6">
+            <PageToolbar
+              rows={[
+                {
+                  id: "main",
+                  start: (
+                    <Input
+                      value={searchFilter}
+                      onChange={(e) => setSearchFilter(e.target.value)}
+                      placeholder="Фильтр записей..."
+                      className="w-full sm:w-[260px]"
+                    />
+                  ),
+                  actions: [
+                    {
+                      id: "refresh",
+                      label: "Обновить",
+                      icon: <RefreshCw className="w-4 h-4" />,
+                      variant: "primary",
+                      primary: true,
+                      onClick: () => pushToast({ title: "Обновлено", tone: "info" }),
+                    },
+                  ],
+                },
+              ]}
+            />
+
+            <FilterPanel
+              activeCount={activeFilters.length}
+              chips={activeFilters}
+              onReset={() => setSearchFilter("")}
+            >
+              <p className="text-[13px] text-[var(--secondary)]">Панель фильтров в Popover/BottomSheet</p>
+            </FilterPanel>
+
+            <HistoryCard
+              title="Журнал проверок"
+              summary={[
+                { id: "total", label: "Всего", value: String(HISTORY_ROWS.length) },
+                { id: "ok", label: "Успешно", value: "3" },
+                { id: "avg", label: "Задержка", value: "66 мс" },
+              ]}
+              pagination={
+                <Pagination
+                  page={page}
+                  pageSize={4}
+                  total={12}
+                  shownCount={4}
+                  onPageChange={setPage}
+                />
+              }
+            >
+              <HistoryTable
+                rows={HISTORY_ROWS}
+                rowId={(r) => r.id}
+                columns={HISTORY_COLUMNS}
+                state="ready"
+              />
+            </HistoryCard>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="space-y-4">
+                <CardHeader title="Прогресс и уведомления" />
+                <ProgressCell
+                  label="Рабочее время"
+                  semantics="goal"
+                  value={{ kind: "known", value: 420, total: 480 }}
+                />
+                <ProgressBar percent={88} tone="success" />
+                <NotificationCard
+                  title="Сервис Proxmox доступен"
+                  message="Задержка ответа стабилизировалась на уровне 18 мс."
+                  level="success"
+                  source="Мониторинг"
+                  timestamp="2 минуты назад"
+                  unread
+                />
+              </Card>
+
+              <Card className="space-y-4">
+                <CardHeader title="Сортируемый список (DnD)" />
+                <SortableList
+                  items={sortableItems}
+                  onReorder={setSortableItems}
+                  renderItem={(item) => (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-[14px]">{item.name}</span>
+                      <span className="text-[12px] text-[var(--muted)]">{item.url}</span>
+                    </div>
+                  )}
+                />
+              </Card>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <CalendarView
+                events={SAMPLE_EVENTS}
+                month={calMonth}
+                selectedDate={selectedCalDate}
+                timeZone="UTC"
+                todayDate="2026-12-11"
+                onMonthChange={setCalMonth}
+                onSelectDate={setSelectedCalDate}
+              />
+              <Card>
+                <CardHeader title="Ближайшие события" />
+                <div className="mt-4">
+                  <AgendaList events={SAMPLE_EVENTS} timeZone="UTC" todayDate="2026-12-11" />
+                </div>
+              </Card>
+            </div>
+
+            <Card className="space-y-4">
+              <CardHeader title="DataTable (сортировка и выбор)" />
+              <DataTable
+                rows={HISTORY_ROWS}
+                rowId={(r) => r.id}
+                selectable
+                selectedIds={tableSelected}
+                onSelectionChange={setTableSelected}
+                columns={HISTORY_COLUMNS.map((c) => ({
+                  ...c,
+                  sortable: c.id === "service" || c.id === "duration",
+                  sortValue:
+                    c.id === "service"
+                      ? (r: HistoryRow) => r.service
+                      : c.id === "duration"
+                        ? (r: HistoryRow) => r.duration
+                        : undefined,
+                })) as DataTableColumn<HistoryRow>[]}
+              />
+            </Card>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="space-y-4">
+                <CardHeader title="DonutChart и Sparkline" />
+                <DonutChart
+                  centerValue="128"
+                  centerLabel="всего"
+                  segments={[
+                    { id: "d1", label: "Успешно", value: 96 },
+                    { id: "d2", label: "Предупреждения", value: 24 },
+                    { id: "d3", label: "Ошибки", value: 8 },
+                  ]}
+                />
+                <Divider />
+                <div className="flex items-center justify-between">
+                  <span className="text-[13px] text-[var(--secondary)]">Задержка за 7 дней</span>
+                  <Sparkline data={[22, 28, 19, 34, 25, 18, 21]} tone="success" />
+                </div>
+              </Card>
+
+              <Card className="space-y-4">
+                <CardHeader title="Timeline" />
+                <Timeline
+                  items={[
+                    { id: "t1", title: "Сборка завершена", description: "dist/styles.css (359 kB)", timestamp: "13:40", tone: "success" },
+                    { id: "t2", title: "Запуск тестов Vitest", description: "Все тесты пройдены", timestamp: "13:41", tone: "accent" },
+                    { id: "t3", title: "Проверка npm pack", timestamp: "13:42", tone: "neutral" },
+                  ]}
+                />
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="specialized" className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <EntityCard
+                title="Сервис My."
+                subtitle="my.lybkov.ru"
+                description="Личное рабочее пространство с Bento-дашбордом и трекером."
+                avatarName="My App"
+                badges={<><Badge tone="success">Active</Badge><Badge tone="accent">v1.0</Badge></>}
+                meta={[
+                  { id: "m1", label: "Регион", value: "eu-central" },
+                  { id: "m2", label: "Аптайм", value: "99.98%" },
+                ]}
+              />
+              <ResourceCard
+                name="proxmox-node-01"
+                subtitle="LXC 104 · Ubuntu 24.04"
+                state="healthy"
+                stateLabel="Online"
+                metrics={[
+                  { id: "cpu", label: "CPU", percent: 34, detail: "2 / 6 vCPU" },
+                  { id: "ram", label: "RAM", percent: 68, detail: "5.4 / 8.0 ГБ" },
+                ]}
+              />
+              <LimitCard
+                title="Хранилище бэкапов"
+                current={82}
+                limit={100}
+                unit="ГБ"
+                description="Ежедневные снапшоты"
+                resetLabel="Сброс 1 числа"
+              />
+              <IntegrationCard
+                title="OIDC Авторизация"
+                description="Подключение централизованного входа"
+                icon={ShieldCheck}
+                statusLabel="Подключено"
+                statusTone="success"
+                collapsible
+                defaultOpen={false}
+              >
+                <p className="text-[13px] text-[var(--secondary)]">Issuer: https://auth.lybkov.ru</p>
+              </IntegrationCard>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <BentoTracker
+                title="Трекер фокуса"
+                current={trackerMinutes}
+                target={480}
+                unit="мин"
+                subtitle="Сегодня"
+                presets={[
+                  { id: "p15", label: "+15м", amount: 15 },
+                  { id: "p30", label: "+30м", amount: 30 },
+                  { id: "p60", label: "+1ч", amount: 60 },
+                ]}
+                onAdd={(amt) => setTrackerMinutes((m) => m + amt)}
+              />
+              <Card className="space-y-3">
+                <CardHeader title="InlineQuickEntry" description="Быстрое добавление задач или записей" />
+                <InlineQuickEntry
+                  presets={["Проверить логи", "Обновить сервис", "Создать бэкап"]}
+                  onSubmit={(val) => pushToast({ title: `Добавлено: ${val}`, tone: "success" })}
+                />
+              </Card>
+            </div>
+
+            <KanbanBoard
+              columns={kanbanCols}
+              onMoveCard={(cardId, fromId, toId) => {
+                setKanbanCols((cols) => {
+                  const fromCol = cols.find((c) => c.id === fromId);
+                  const card = fromCol?.items.find((i) => i.id === cardId);
+                  if (!card) return cols;
+                  return cols.map((c) => {
+                    if (c.id === fromId) return { ...c, items: c.items.filter((i) => i.id !== cardId) };
+                    if (c.id === toId) return { ...c, items: [...c.items, card] };
+                    return c;
+                  });
+                });
+              }}
+            />
+
+            <FileManager
+              path={["OrbitUI", "src", "components"]}
+              entries={[
+                { id: "f1", name: "tokens", kind: "folder", updatedAt: "11 дек" },
+                { id: "f2", name: "AppShell.tsx", kind: "file", size: "15.2 КБ", updatedAt: "11 дек" },
+                { id: "f3", name: "Bento.tsx", kind: "file", size: "22.8 КБ", updatedAt: "11 дек" },
+              ]}
+            />
+
+            <LogViewer
+              logs={[
+                { id: "l1", timestamp: "13:40:01", level: "info", source: "vite", message: "dist/styles.css built in 258ms" },
+                { id: "l2", timestamp: "13:40:05", level: "warn", source: "api", message: "Slow response from node-02 (194ms)" },
+                { id: "l3", timestamp: "13:40:12", level: "error", source: "auth", message: "Token expired for session #481" },
+              ]}
+            />
+          </TabsContent>
+
+          <TabsContent value="overlays" className="space-y-6">
+            <Card className="space-y-4">
+              <CardHeader title="Диалоги, меню и всплывающие окна" />
+              <div className="flex flex-wrap gap-3">
+                <Button variant="secondary" onClick={() => setModalOpen(true)}>
+                  Modal
+                </Button>
+                <Button variant="secondary" onClick={() => setSheetOpen(true)}>
+                  BottomSheet
+                </Button>
+                <Button variant="secondary" onClick={() => setAdaptiveOpen(true)}>
+                  AdaptiveDialog
+                </Button>
+                <Button variant="secondary" onClick={() => setConfirmOpen(true)}>
+                  ConfirmDialog
+                </Button>
+                <Button variant="danger" onClick={() => setDestructiveOpen(true)}>
+                  DestructiveDialog
+                </Button>
+                <Button variant="primary" onClick={() => setFormOpen(true)}>
+                  FormDialog
+                </Button>
+
+                <Popover trigger={<Button variant="ghost">Popover</Button>}>
+                  <div className="p-3 text-[13px] max-w-[220px]">
+                    Стеклянный Popover с автоматическим позиционированием.
+                  </div>
+                </Popover>
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost">DropdownMenu</Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    <DropdownMenuLabel>Действия</DropdownMenuLabel>
+                    <DropdownMenuItem onSelect={() => pushToast({ title: "Выбран пункт 1" })}>
+                      Редактировать
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      className="text-[var(--danger)]"
+                      onSelect={() => pushToast({ title: "Удаление", tone: "danger" })}
+                    >
+                      Удалить
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </Card>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <EmptyState
+                icon={Layers}
+                title="Нет элементов"
+                description="Добавьте первую запись для начала работы."
+              />
+              <ErrorState
+                message="Ошибка загрузки"
+                detail="Сервер не ответил вовремя."
+                onRetry={() => {}}
+              />
+              <OfflineNotice />
+              <PermissionDenied />
+            </div>
+
+            <Card className="space-y-3">
+              <CardHeader title="SkeletonBlock" />
+              <SkeletonBlock className="h-5 w-1/3" />
+              <SkeletonBlock className="h-12 w-full" />
+            </Card>
+
+            <Modal
+              open={modalOpen}
+              onOpenChange={setModalOpen}
+              title="Модальное окно"
+              description="Базовый Modal на Radix Dialog"
+            >
+              <p className="text-[14px] text-[var(--secondary)]">Содержимое модального окна OrbitUI.</p>
+            </Modal>
+
+            <BottomSheet open={sheetOpen} onOpenChange={setSheetOpen} title="BottomSheet">
+              <p className="text-[14px] text-[var(--secondary)]">
+                Нижняя шторка для мобильных и быстрых действий.
+              </p>
+            </BottomSheet>
+
+            <AdaptiveDialog open={adaptiveOpen} onOpenChange={setAdaptiveOpen} title="AdaptiveDialog">
+              <p className="text-[14px] text-[var(--secondary)]">
+                На десктопе — Modal, на мобильных — BottomSheet.
+              </p>
+            </AdaptiveDialog>
+
+            <ConfirmDialog
+              open={confirmOpen}
+              onOpenChange={setConfirmOpen}
+              title="Подтвердить действие?"
+              description="Изменения вступят в силу сразу."
+              onConfirm={() => {
+                setConfirmOpen(false);
+                pushToast({ title: "Подтверждено", tone: "success" });
+              }}
+            />
+
+            <DestructiveDialog
+              open={destructiveOpen}
+              onOpenChange={setDestructiveOpen}
+              title="Удалить элемент?"
+              description="Это действие нельзя отменить."
+              confirmLabel="Удалить"
+              onConfirm={() => {
+                setDestructiveOpen(false);
+                pushToast({ title: "Удалено", tone: "danger" });
+              }}
+            />
+
+            <FormDialog
+              open={formOpen}
+              onClose={() => setFormOpen(false)}
+              title="Создать запись"
+              submitLabel="Сохранить"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setFormOpen(false);
+                pushToast({ title: "Форма сохранена", tone: "success" });
+              }}
+            >
+              <Input label="Название" placeholder="Например: Новый сервис" required />
+            </FormDialog>
+          </TabsContent>
+        </Tabs>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeading
+        title="OrbitUI Showcase"
+        description="Демонстрация Bento-композиций, карточек метрик, графиков ECharts и интерактивных виджетов"
+        actions={
+          <Button variant="primary" onClick={() => onNavigate("/components")}>
+            <Sparkles className="w-4 h-4" />
+            <span>Открыть каталог</span>
+          </Button>
+        }
+      />
+
+      <BentoGrid>
+        <MetricCard
+          span={3}
+          title="Активные компоненты"
+          value={46}
+          delta="+12%"
+          trend="up"
+          subtitle="за неделю"
+          icon={Layers}
+          tone="accent"
+        />
+        <MetricCard
+          span={3}
+          title="Доступность API"
+          value="99.98%"
+          delta="+0.02%"
+          trend="up"
+          subtitle="SLA"
+          icon={ShieldCheck}
+          tone="success"
+        />
+        <MetricCard
+          span={3}
+          title="Средний отклик"
+          value="24 мс"
+          delta="-4 мс"
+          trend="up"
+          subtitle="p95"
+          icon={Activity}
+          tone="warning"
+        />
+        <MetricCard
+          span={3}
+          title="Время сборки"
+          value="0.3 с"
+          subtitle="Vite + TW4"
+          icon={Clock}
+          tone="accent"
+        />
+
+        <BentoCell span={8}>
+          <BentoChart
+            title="Динамика нагрузки"
+            facts={[
+              { id: "peak", label: "Пик", value: "560" },
+              { id: "avg", label: "Среднее", value: "444" },
+            ]}
+          >
+            <ChartFrame
+              series={CHART_POINTS}
+              type="area"
+              targetLine={{ value: 450, label: "Цель" }}
+              unit=" ед."
+              height={220}
+            />
+          </BentoChart>
+        </BentoCell>
+
+        <BentoCell span={4}>
+          <BentoProgress
+            title="Прогресс недели"
+            value="420"
+            unit="/ 480"
+            subtitle="87.5% от цели"
+            percent={87.5}
+            tone="accent"
+            progressLabel="Выполнено 87.5%"
+          />
+        </BentoCell>
+
+        <BentoCell span={4}>
+          <BentoStatus title="Состояние узлов">
+            <div className="space-y-2.5 text-[13px]">
+              <div className="flex items-center justify-between">
+                <span>my.lybkov.ru</span>
+                <Badge tone="success">Online</Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>auth.lybkov.ru</span>
+                <Badge tone="success">Online</Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>proxmox-01</span>
+                <Badge tone="warning">Load 74%</Badge>
+              </div>
+            </div>
+          </BentoStatus>
+        </BentoCell>
+
+        <BentoCell span={4}>
+          <BentoCalendar
+            title="Ближайшие события"
+            todayDate="2026-12-11"
+            items={[
+              { id: "e1", title: "Релиз OrbitUI M1", date: "2026-12-11", pinned: true },
+              { id: "e2", title: "Обновление Proxmox", date: "2026-12-12" },
+            ]}
+          />
+        </BentoCell>
+
+        <BentoCell span={4}>
+          <BentoCard title="Быстрые действия">
+            <BentoQuickActions columns={2}>
+              <Button variant="quick" onClick={() => onNavigate("/components")}>
+                <Layers className="w-4 h-4" />
+                <span>Каталог UI</span>
+              </Button>
+              <Button variant="quick" onClick={() => onNavigate("/appearance")}>
+                <Palette className="w-4 h-4" />
+                <span>Темы</span>
+              </Button>
+              <Button variant="quick" onClick={() => onNavigate("/auth")}>
+                <ShieldCheck className="w-4 h-4" />
+                <span>Окно входа</span>
+              </Button>
+            </BentoQuickActions>
+          </BentoCard>
+        </BentoCell>
+      </BentoGrid>
+
+      <BentoGrid>
+        <BentoCell span={6}>
+          <BentoMetric
+            title="Трекер времени"
+            value="7ч 15м"
+            meta="Сегодня · Цель 8ч"
+            icon={<IconTile icon={Clock} tone="success" />}
+          />
+        </BentoCell>
+        <BentoCell span={6}>
+          <BentoActivity title="Последняя активность">
+            <div className="space-y-2.5 text-[13px]">
+              <div className="flex items-center justify-between">
+                <span>Сборка @lybkov/orbitui</span>
+                <span className="inline-flex items-center gap-1 text-[var(--success)]">
+                  <Check className="w-3.5 h-3.5" />
+                  Готово
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[var(--secondary)]">
+                <span>Проверка ServiceSwitcher API</span>
+                <span>2 мин назад</span>
+              </div>
+            </div>
+          </BentoActivity>
+        </BentoCell>
+      </BentoGrid>
+
+      <BentoCard title="Быстрый старт" description="Минимальный пример подключения OrbitUI">
+        <pre className="text-[12px] leading-[18px] p-3.5 rounded-[14px] bg-[var(--input)] border border-[var(--border)] overflow-x-auto text-[var(--text)]">
+{`import { OrbitProvider, AppShell, BentoGrid, MetricCard } from "@lybkov/orbitui";
+import "@lybkov/orbitui/styles.css";`}
+        </pre>
+      </BentoCard>
+    </div>
+  );
+}
+
+export default function App() {
+  const [activePath, setActivePath] = useState("/");
+
+  const navigation: AppNavItem[] = useMemo(
+    () => [
+      { id: "overview", label: "Обзор", mobileLabel: "Обзор", to: "/", icon: LayoutGrid },
+      { id: "components", label: "Компоненты", mobileLabel: "UI", to: "/components", icon: Layers, badge: 64 },
+      { id: "loading", label: "Загрузка", mobileLabel: "Загрузка", to: "/loading", icon: Loader },
+      { id: "auth", label: "Авторизация", mobileLabel: "Вход", to: "/auth", icon: ShieldCheck },
+      { id: "appearance", label: "Оформление", mobileLabel: "Темы", to: "/appearance", icon: Palette, pinned: "bottom" },
+    ],
+    [],
+  );
+
+  const searchProvider: SearchProvider = useMemo(
+    () => ({
+      id: "catalog",
+      label: "Компоненты",
+      search: async (query) => {
+        const q = query.trim().toLowerCase();
+        const entries: SearchEntry[] = CATALOG_ITEMS.filter(
+          (item) => item.title.toLowerCase().includes(q) || item.category.toLowerCase().includes(q),
+        ).map((item) => ({
+          id: item.id,
+          title: item.title,
+          subtitle: item.category,
+          kind: "data",
+          route: item.route,
+          keywords: [item.category],
+          icon: <Sliders className="w-4 h-4" />,
+        }));
+        return { entries, hasMore: false };
+      },
+    }),
+    [],
+  );
+
+  const searchEntries: SearchEntry[] = useMemo(
+    () => [
+      {
+        id: "setting-accent",
+        title: "Акцентный цвет",
+        subtitle: "Оформление",
+        kind: "setting",
+        route: "/appearance",
+        keywords: ["accent", "color", "цвет"],
+        icon: <Settings className="w-4 h-4" />,
+      },
+      {
+        id: "action-calendar",
+        title: "Перейти к календарю",
+        subtitle: "Быстрое действие",
+        kind: "action",
+        route: "/components",
+        keywords: ["calendar", "events", "календарь"],
+        icon: <Calendar className="w-4 h-4" />,
+      },
+    ],
+    [],
+  );
+
+  return (
+    <OrbitProvider>
+      <AppShell
+        appName="OrbitUI"
+        navigation={navigation}
+        activePath={activePath}
+        onNavigate={(to) => setActivePath(to)}
+        searchProvider={searchProvider}
+        searchEntries={searchEntries}
+        serviceStatus={{ state: "healthy", serviceName: "OrbitUI" }}
+        user={{ name: "Andrey Lybkov", roleLabel: "Showcase" }}
+      >
+        <ShowcaseContent activePath={activePath} onNavigate={setActivePath} />
+      </AppShell>
+    </OrbitProvider>
+  );
+}

@@ -1,0 +1,207 @@
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --font: "Inter Variable", Inter, system-ui, -apple-system, sans-serif;
+    --bg: #e8ebf0;
+    --workspace: #edf0f4;
+    --surface: #f3f4f8;
+    --raised: #f7f8fb;
+    --input: #eef0f5;
+    --text: #101318;
+    --heading: #101318;
+    --secondary: #4b5568;
+    --muted: #626c80;
+    --border: #d9dde6;
+    --divider: #e1e4ec;
+    --accent: #1677ff;
+    --accent-ink: #0756bf;
+    --accent-solid: #0965df;
+    --on-accent: #ffffff;
+    --accent-soft: #d6e5ff;
+    --button-primary-bg: var(--accent-solid);
+    --button-primary-text: var(--on-accent);
+    --button-secondary-text: var(--text);
+    --button-danger-text: var(--danger);
+    --success: #16865a;
+    --warning: #98630f;
+    --danger: #c92c3b;
+    --info: #0756bf;
+    --check-border: #929bad;
+
+    --glass-bg: rgba(255, 255, 255, 0.48);
+    --glass-border: rgba(255, 255, 255, 0.65);
+    --glass-fallback: #f3f4f8;
+    --shadow: 0 8px 32px rgba(31, 41, 65, 0.045);
+    --glass-shadow: 0 8px 32px rgba(31, 41, 65, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    --scrim: rgba(20, 25, 36, 0.28);
+    --blur: 24px;
+    --saturation: 125%;
+
+    --canvas: linear-gradient(155deg, #edf0f4, #e8ebf0);
+    --card-background: rgba(255, 255, 255, 0.76);
+    --card-fallback: #f7f8fa;
+    --card-border: 1px solid rgba(255, 255, 255, 0.86);
+    --card-shadow: 0 4px 20px rgba(31, 41, 65, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    --card-radius: var(--r-xl);
+    --card-padding: var(--pad);
+    --icon-tile-bg: var(--accent-soft);
+    --icon-tile-ink: var(--accent-ink);
+    --icon-success-bg: #dcefe7;
+    --icon-warning-bg: #f5ead5;
+    --icon-danger-bg: #f7e1e4;
+
+    --modal-bg: rgba(247, 248, 251, 0.88);
+    --modal-fallback: #f3f4f8;
+    --modal-border: rgba(255, 255, 255, 0.7);
+    --modal-shadow: 0 12px 40px rgba(31, 41, 65, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    --modal-scrim: rgba(73, 82, 105, 0.09);
+    --modal-blur: 32px;
+    --modal-saturation: 105%;
+
+    --r-xs: 6px;
+    --r-sm: 10px;
+    --r-md: 12px;
+    --r-lg: 16px;
+    --r-xl: 24px;
+    --r-panel: 28px;
+    --r-hero: 32px;
+    --r-pill: 9999px;
+
+    --s1: 4px;
+    --s2: 8px;
+    --s3: 12px;
+    --s4: 16px;
+    --s5: 20px;
+    --s6: 24px;
+    --s8: 32px;
+    --s10: 40px;
+    --s12: 48px;
+
+    --button-h: 40px;
+    --input-h: 42px;
+    --row-h: 52px;
+    --settings-h: 64px;
+    --pad: 24px;
+    --gap: 24px;
+    --page-padding-inline: 24px;
+    --page-padding-top: 20px;
+    --toolbar-content-gap: 20px;
+    --section-gap: 24px;
+    --toolbar-control-gap: 8px;
+    --toolbar-group-gap: 16px;
+    --toolbar-row-gap: 12px;
+
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --fast: 120ms;
+    --normal: 200ms;
+    --slow: 300ms;
+
+    --z-content: 0;
+    --z-sticky: 10;
+    --z-shell: 100;
+    --z-menu: 200;
+    --z-scrim: 300;
+    --z-dialog: 310;
+    --z-dialog-popover: 320;
+    --z-tooltip: 400;
+    --z-toast: 500;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #191a1d;
+    --workspace: #1e2023;
+    --surface: #27292d;
+    --raised: #2d2f33;
+    --input: #222428;
+    --text: #f2f3f6;
+    --heading: #f2f3f6;
+    --secondary: #b0b5c1;
+    --muted: #a0a8b7;
+    --border: #353840;
+    --divider: #30333b;
+    --accent: #5595ff;
+    --accent-ink: #8ab6ff;
+    --accent-solid: #8ab6ff;
+    --on-accent: #101318;
+    --accent-soft: #263b5c;
+    --success: #48c78e;
+    --warning: #fbbf24;
+    --danger: #f87171;
+    --info: #8ab6ff;
+    --check-border: #858d9d;
+
+    --glass-bg: rgba(36, 38, 45, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.07);
+    --glass-fallback: #24262d;
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    --scrim: rgba(0, 0, 0, 0.48);
+
+    --canvas: linear-gradient(155deg, #202124, #191a1d);
+    --card-background: rgba(45, 47, 51, 0.82);
+    --card-fallback: #2b2d31;
+    --card-border: 1px solid rgba(255, 255, 255, 0.08);
+    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.025);
+    --icon-success-bg: #233d33;
+    --icon-warning-bg: #403521;
+    --icon-danger-bg: #442b30;
+
+    --modal-bg: rgba(41, 44, 52, 0.88);
+    --modal-fallback: #292c34;
+    --modal-border: rgba(255, 255, 255, 0.09);
+    --modal-shadow: 0 12px 40px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    --modal-scrim: rgba(0, 0, 0, 0.2);
+  }
+
+  [data-density="compact"] {
+    --button-h: 32px;
+    --input-h: 36px;
+    --row-h: 40px;
+    --settings-h: 52px;
+    --pad: 16px;
+    --gap: 12px;
+    --page-padding-inline: 16px;
+    --page-padding-top: 16px;
+    --toolbar-content-gap: 16px;
+    --section-gap: 16px;
+    --toolbar-control-gap: 8px;
+    --toolbar-group-gap: 12px;
+    --toolbar-row-gap: 8px;
+  }
+
+  [data-density="wide"] {
+    --button-h: 48px;
+    --input-h: 48px;
+    --row-h: 64px;
+    --settings-h: 76px;
+    --pad: 32px;
+    --gap: 32px;
+    --page-padding-inline: 32px;
+    --page-padding-top: 24px;
+    --toolbar-content-gap: 24px;
+    --section-gap: 32px;
+    --toolbar-control-gap: 12px;
+    --toolbar-group-gap: 20px;
+    --toolbar-row-gap: 16px;
+  }
+}
+
+@keyframes lyb-halo-pulse {
+  0%, 100% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+.lyb-status-halo {
+  animation: lyb-halo-pulse 2.8s ease-in-out infinite;
+}
+
+[data-animations="off"] .lyb-status-halo {
+  animation: none !important;
+}

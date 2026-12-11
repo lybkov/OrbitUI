@@ -1,0 +1,291 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import {
+  AppLoader,
+  Button,
+  FluidLoader,
+  InlineLoader,
+  InlineQuickEntry,
+  OTPInput,
+  OrbitProvider,
+  PageLoader,
+  PageSkeleton,
+  Spinner,
+} from "../src";
+
+describe("M1.2 FluidLoader & Loading Components", () => {
+  it("renders FluidLoader in all supported sizes with accent styling and accessibility", () => {
+    const sizes = [16, 24, 32, 44, 64] as const;
+    const { container } = render(
+      <OrbitProvider defaultAccentColor="#8B5CF6">
+        <div>
+          {sizes.map((size) => (
+            <FluidLoader key={size} size={size} label={`Load ${size}`} />
+          ))}
+        </div>
+      </OrbitProvider>,
+    );
+
+    const shapes = container.querySelectorAll(".orbit-fluid-shape");
+    expect(shapes).toHaveLength(5);
+    sizes.forEach((size, idx) => {
+      const el = shapes[idx] as HTMLElement;
+      expect(el.style.width).toBe(`${size}px`);
+      expect(el.style.height).toBe(`${size}px`);
+    });
+    expect(screen.getAllByRole("status")).toHaveLength(5);
+    expect(document.documentElement.getAttribute("data-accent")).toBe("#8B5CF6");
+  });
+
+  it("sets data-animations=off when animations are disabled for reduced-motion support", () => {
+    render(
+      <OrbitProvider defaultAnimations={false}>
+        <FluidLoader size={44} />
+      </OrbitProvider>,
+    );
+    expect(document.documentElement.getAttribute("data-animations")).toBe("off");
+  });
+
+  it("renders PageLoader, InlineLoader, Spinner, and PageSkeleton variants", () => {
+    const { container } = render(
+      <OrbitProvider>
+        <div>
+          <PageLoader label="Загрузка раздела" />
+          <InlineLoader size={24} />
+          <Spinner size="lg" label="Спиннер" />
+          <Button loading>Отправка</Button>
+          <PageSkeleton variant="bento" />
+          <PageSkeleton variant="cards" rows={2} />
+          <PageSkeleton variant="table" rows={2} />
+          <PageSkeleton variant="list" rows={2} />
+          <PageSkeleton variant="form" rows={2} />
+        </div>
+      </OrbitProvider>,
+    );
+
+    expect(screen.getByText("Загрузка раздела")).toBeInTheDocument();
+    expect(screen.getByText("Спиннер")).toBeInTheDocument();
+    expect(container.querySelectorAll(".orbit-fluid-shape").length).toBeGreaterThanOrEqual(4);
+    expect(screen.getByLabelText("Загрузка сетки")).toBeInTheDocument();
+    expect(screen.getByLabelText("Загрузка карточек")).toBeInTheDocument();
+    expect(screen.getByLabelText("Загрузка таблицы")).toBeInTheDocument();
+    expect(screen.getByLabelText("Загрузка списка")).toBeInTheDocument();
+    expect(screen.getByLabelText("Загрузка формы")).toBeInTheDocument();
+  });
+
+  it("AppLoader hides protected UI while initializing", () => {
+    function Gate({ ready }: { ready: boolean }) {
+      if (!ready) {
+        return <AppLoader appName="SecureApp" label="Проверка доступа..." />;
+      }
+      return <div>Protected Dashboard</div>;
+    }
+
+    const { rerender } = render(
+      <OrbitProvider>
+        <Gate ready={false} />
+      </OrbitProvider>,
+    );
+
+    expect(screen.getByText("Проверка доступа...")).toBeInTheDocument();
+    expect(screen.queryByText("Protected Dashboard")).not.toBeInTheDocument();
+
+    rerender(
+      <OrbitProvider>
+        <Gate ready={true} />
+      </OrbitProvider>,
+    );
+    expect(screen.getByText("Protected Dashboard")).toBeInTheDocument();
+  });
+});
+
+describe("M1.2 InlineQuickEntry", () => {
+  it("submits preset directly without altering manual input", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(
+      <OrbitProvider>
+        <InlineQuickEntry
+          placeholder="Ввод"
+          presets={["Быстрая задача"]}
+          onSubmit={onSubmit}
+        />
+      </OrbitProvider>,
+    );
+
+    const input = screen.getByPlaceholderText("Ввод") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "Черновик" } });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Быстрая задача" }));
+    });
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      "Быстрая задача",
+      expect.objectContaining({ source: "preset" }),
+    );
+    expect(input.value).toBe("Черновик");
+  });
+
+  it("preserves manual input, shows error, keeps operationId on retry, and blocks concurrent submits", async () => {
+    let rejectFirst = true;
+    let resolvePending: (() => void) | null = null;
+    const opIds: string[] = [];
+
+    const onSubmit = vi.fn((_val: string, meta: { operationId: string }) => {
+      opIds.push(meta.operationId);
+      if (rejectFirst) {
+        rejectFirst = false;
+        return Promise.reject(new Error("Сбой сети"));
+      }
+      return new Promise<void>((resolve) => {
+        resolvePending = resolve;
+      });
+    });
+
+    render(
+      <OrbitProvider>
+        <InlineQuickEntry placeholder="Ввод" submitLabel="Отправить" onSubmit={onSubmit} />
+      </OrbitProvider>,
+    );
+
+    const input = screen.getByPlaceholderText("Ввод") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "Важная запись" } });
+
+    await act(async () => {
+      fireEvent.submit(input.closest("form")!);
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Сбой сети");
+    expect(input.value).toBe("Важная запись");
+
+    // Retry same failed operation: should keep same operationId and show InlineLoader while pending
+    act(() => {
+      fireEvent.submit(input.closest("form")!);
+    });
+
+    expect(document.querySelector(".orbit-fluid-shape")).not.toBeNull();
+    // Duplicate submit while pending is blocked
+    fireEvent.submit(input.closest("form")!);
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+    expect(opIds[0]).toBe(opIds[1]);
+
+    await act(async () => {
+      resolvePending?.();
+    });
+
+    await waitFor(() => {
+      expect(input.value).toBe("");
+    });
+  });
+
+  it("preserves independent operationIds for multiple failed quick presets", async () => {
+    const calls: Array<{ value: string; operationId: string }> = [];
+    let shouldFail = true;
+    const onSubmit = vi.fn((value: string, meta: { operationId: string }) => {
+      calls.push({ value, operationId: meta.operationId });
+      if (shouldFail) return Promise.reject(new Error("fail"));
+      return Promise.resolve();
+    });
+
+    render(
+      <OrbitProvider>
+        <InlineQuickEntry presets={["A", "B"]} onSubmit={onSubmit} />
+      </OrbitProvider>,
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "A" }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "B" }));
+    });
+
+    shouldFail = false;
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "A" }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "B" }));
+    });
+
+    expect(calls).toHaveLength(4);
+    expect(calls[0]?.operationId).toBe(calls[2]?.operationId);
+    expect(calls[1]?.operationId).toBe(calls[3]?.operationId);
+    expect(calls[0]?.operationId).not.toBe(calls[1]?.operationId);
+  });
+});
+
+describe("M1.2 OTPInput", () => {
+  it("deletes middle digit without shifting subsequent digits and supports replace/paste/arrows", () => {
+    let current = "1234";
+    const onComplete = vi.fn();
+
+    const { rerender } = render(
+      <OrbitProvider>
+        <OTPInput
+          length={4}
+          value={current}
+          onChange={(v) => {
+            current = v;
+          }}
+          onComplete={onComplete}
+        />
+      </OrbitProvider>,
+    );
+
+    const slot1 = screen.getByLabelText("Цифра 1 из 4") as HTMLInputElement;
+    const slot2 = screen.getByLabelText("Цифра 2 из 4") as HTMLInputElement;
+    const slot3 = screen.getByLabelText("Цифра 3 из 4") as HTMLInputElement;
+    const slot4 = screen.getByLabelText("Цифра 4 из 4") as HTMLInputElement;
+
+    expect(slot2.getAttribute("inputmode")).toBe("numeric");
+
+    // Delete middle digit at index 1 ("2")
+    fireEvent.keyDown(slot2, { key: "Backspace" });
+    rerender(
+      <OrbitProvider>
+        <OTPInput
+          length={4}
+          value={current}
+          onChange={(v) => {
+            current = v;
+          }}
+          onComplete={onComplete}
+        />
+      </OrbitProvider>,
+    );
+
+    expect(slot1.value).toBe("1");
+    expect(slot2.value).toBe("");
+    expect(slot3.value).toBe("3");
+    expect(slot4.value).toBe("4");
+
+    // Replace slot 2 with "9" -> completes "1934"
+    fireEvent.change(slot2, { target: { value: "9" } });
+    expect(current).toBe("1934");
+    expect(onComplete).toHaveBeenCalledWith("1934");
+
+    // Delete key on slot 3
+    rerender(
+      <OrbitProvider>
+        <OTPInput
+          length={4}
+          value={current}
+          onChange={(v) => {
+            current = v;
+          }}
+          onComplete={onComplete}
+        />
+      </OrbitProvider>,
+    );
+    fireEvent.keyDown(slot3, { key: "Delete" });
+    expect(current).toBe("19 4");
+
+    // Paste full 4-digit code
+    fireEvent.paste(slot1, {
+      clipboardData: { getData: () => "5678" },
+    });
+    expect(current).toBe("5678");
+    expect(onComplete).toHaveBeenCalledWith("5678");
+  });
+});

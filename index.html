@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#e8ebf0" />
+    <title>OrbitUI Showcase</title>
+    <script>
+      (function () {
+        try {
+          var acct = localStorage.getItem("orbit_active_account") || "default";
+          var mode = localStorage.getItem("orbit_theme:" + acct) || "system";
+          var resolved =
+            mode === "light" || mode === "dark"
+              ? mode
+              : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          var density = localStorage.getItem("orbit_density") || "normal";
+          var glass = localStorage.getItem("orbit_glass") || "on";
+          var anim = localStorage.getItem("orbit_animations") || "on";
+          var root = document.documentElement;
+          root.setAttribute("data-theme", resolved);
+          root.setAttribute("data-theme-mode", mode);
+          root.setAttribute("data-density", density);
+          root.setAttribute("data-glass", glass === "off" || glass === "false" ? "off" : "on");
+          root.setAttribute("data-animations", anim === "off" || anim === "false" ? "off" : "on");
+          root.style.colorScheme = resolved;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/showcase/main.tsx"></script>
+  </body>
+</html>

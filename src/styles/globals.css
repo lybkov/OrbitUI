@@ -1,0 +1,184 @@
+@layer reset, tokens, base, materials, components, layouts, utilities, overrides;
+
+@import "@fontsource-variable/inter";
+@import "tailwindcss";
+@import "../tokens/tokens.css";
+@import "../materials/materials.css";
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--canvas);
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 21px;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  [data-glass="off"] body {
+    background: var(--bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  [data-animations="off"] *,
+  [data-animations="off"] *::before,
+  [data-animations="off"] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  .checkbox-control {
+    box-sizing: border-box;
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    border: 1px solid var(--check-border);
+    border-radius: 6px;
+    background: var(--raised);
+    color: var(--accent-ink);
+    transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
+  }
+
+  .checkbox-control[data-state="checked"],
+  .checkbox-control[data-state="indeterminate"] {
+    background: var(--accent-soft);
+    border-color: var(--accent-ink);
+  }
+
+  .checkbox-control svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 2.25;
+  }
+
+  .checkbox-control:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 3px;
+  }
+
+  .checkbox-control:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .checkbox-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+  }
+
+  @media (max-width: 767px) {
+    .checkbox-field {
+      min-height: 44px;
+    }
+  }
+
+  .command-result {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text);
+    transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+  }
+
+  .command-result:hover {
+    background: var(--input);
+  }
+
+  .command-result[data-active="true"] {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .command-result-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 10px;
+    background: var(--input);
+    color: var(--secondary);
+  }
+
+  .command-result[data-active="true"] .command-result-icon {
+    color: var(--accent-ink);
+  }
+
+  .command-result-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .command-result-title {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+  }
+
+  .command-result-subtitle {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted);
+  }
+
+  .command-results {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .orb-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .orb-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .orb-scrollbar::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--muted) 30%, transparent);
+    border-radius: var(--r-pill);
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -1,0 +1,254 @@
+@layer materials {
+  .orb-canvas {
+    background: var(--canvas);
+  }
+
+  [data-glass="off"] .orb-canvas {
+    background: var(--bg);
+  }
+
+  .orb-card {
+    background: var(--card-background);
+    border: var(--card-border);
+    box-shadow: var(--card-shadow);
+    border-radius: var(--card-radius);
+    padding: var(--card-padding);
+    min-width: 0;
+  }
+
+  [data-glass="off"] .orb-card {
+    background: var(--card-fallback);
+    box-shadow: none;
+    border: 1px solid var(--border);
+  }
+
+  .glass {
+    background: var(--glass-fallback);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturation));
+      backdrop-filter: blur(var(--blur)) saturate(var(--saturation));
+    }
+  }
+
+  [data-glass="off"] .glass {
+    background: var(--glass-fallback);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: var(--glass-fallback);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-scrim);
+    background: var(--modal-scrim);
+  }
+
+  .modal-positioner {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-dialog);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+
+  .modal-panel {
+    box-sizing: border-box;
+    pointer-events: auto;
+    width: min(
+      var(--modal-width, 560px),
+      calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))
+    );
+    max-width: 100%;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    display: flex;
+    flex-direction: column;
+    padding: var(--pad);
+    border-radius: var(--r-xl);
+    border: 1px solid var(--modal-border);
+    background: var(--modal-fallback);
+    box-shadow: var(--modal-shadow);
+    color: var(--text);
+    min-width: 0;
+    animation: orb-modal-in var(--normal) var(--ease);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .modal-panel {
+      background: var(--modal-bg);
+      -webkit-backdrop-filter: blur(var(--modal-blur)) saturate(var(--modal-saturation));
+      backdrop-filter: blur(var(--modal-blur)) saturate(var(--modal-saturation));
+    }
+  }
+
+  [data-glass="off"] .modal-panel {
+    background: var(--modal-fallback);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .modal-panel {
+      background: var(--modal-fallback);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  .modal-header,
+  .modal-footer {
+    flex-shrink: 0;
+  }
+
+  .modal-body {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  @keyframes orb-modal-in {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .orb-popover {
+    background: var(--glass-fallback);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: var(--r-lg);
+    color: var(--text);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .orb-popover {
+      background: var(--modal-bg);
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturation));
+      backdrop-filter: blur(var(--blur)) saturate(var(--saturation));
+    }
+  }
+
+  [data-glass="off"] .orb-popover {
+    background: var(--glass-fallback);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .orb-dock {
+    background: var(--glass-fallback);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .orb-dock {
+      background: rgba(255, 255, 255, 0.62);
+      -webkit-backdrop-filter: blur(24px) saturate(125%);
+      backdrop-filter: blur(24px) saturate(125%);
+    }
+
+    [data-theme="dark"] .orb-dock {
+      background: rgba(36, 38, 45, 0.72);
+    }
+  }
+
+  [data-glass="off"] .orb-dock {
+    background: var(--glass-fallback);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .orb-dock {
+      background: var(--glass-fallback);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .dashboard-mobile-kpi {
+      background: var(--card-background);
+      border: var(--card-border);
+      box-shadow: var(--card-shadow);
+      border-radius: 18px;
+      padding: 14px;
+      min-height: 104px;
+      min-width: 0;
+    }
+
+    .dashboard-mobile-card {
+      background: var(--card-background);
+      border: var(--card-border);
+      box-shadow: var(--card-shadow);
+      border-radius: 20px;
+      padding: 16px;
+      min-width: 0;
+    }
+
+    [data-glass="off"] .dashboard-mobile-kpi,
+    [data-glass="off"] .dashboard-mobile-card {
+      background: var(--card-fallback);
+      box-shadow: none;
+      border: 1px solid var(--border);
+    }
+  }
+
+  @keyframes orbit-fluid {
+    0%, 100% {
+      border-radius: 42% 58% 62% 38%;
+      transform: rotate(0deg) scale(1);
+    }
+    50% {
+      border-radius: 62% 38% 35% 65%;
+      transform: rotate(180deg) scale(0.9);
+    }
+  }
+
+  .orbit-fluid-shape {
+    display: inline-block;
+    flex-shrink: 0;
+    border-radius: 42% 58% 62% 38%;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--accent) 20%, #ffffff),
+      var(--accent)
+    );
+    box-shadow:
+      inset 0 2px 5px #ffffff99,
+      0 5px 18px color-mix(in srgb, var(--accent) 25%, transparent);
+    animation: orbit-fluid 3s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orbit-fluid-shape {
+      animation: none;
+    }
+  }
+
+  [data-animations="off"] .orbit-fluid-shape {
+    animation: none !important;
+  }
+}
