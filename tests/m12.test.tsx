@@ -5,6 +5,9 @@ import {
   AppLoader,
   BottomSheet,
   Button,
+  ERROR_PAGE_VARIANTS,
+  ErrorPage,
+  ErrorPageCode,
   FluidLoader,
   InlineLoader,
   InlineQuickEntry,
@@ -17,6 +20,7 @@ import {
   ScrollArea,
   Select,
   Spinner,
+  renderErrorPageHtml,
 } from "../src";
 
 describe("M1.2 FluidLoader & Loading Components", () => {
@@ -312,6 +316,7 @@ describe("ScrollArea & Nested Overlay Layers", () => {
     expect(el.className).toContain("orb:overflow-x-hidden");
     expect(el.style.maxHeight).toBe("180px");
     expect(el.style.maxWidth).toBe("320px");
+    expect(el.style.scrollbarGutter).toBe("stable");
 
     rerender(
       <ScrollArea orientation="horizontal" data-testid="sa">
@@ -320,14 +325,15 @@ describe("ScrollArea & Nested Overlay Layers", () => {
     );
     expect(el.className).toContain("orb:overflow-x-auto");
     expect(el.className).toContain("orb:overflow-y-hidden");
+    expect(el.style.scrollbarGutter).toBe("");
 
     rerender(
-      <ScrollArea orientation="both" scrollbarGutter data-testid="sa">
+      <ScrollArea orientation="both" scrollbarGutter={false} data-testid="sa">
         <div>Content</div>
       </ScrollArea>,
     );
     expect(el.className).toContain("orb:overflow-auto");
-    expect(el.style.scrollbarGutter).toBe("stable");
+    expect(el.style.scrollbarGutter).toBe("");
   });
 
   it("portals Select inside Modal above dialog z-index and keeps Modal open on selection and Escape", async () => {
@@ -381,5 +387,108 @@ describe("ScrollArea & Nested Overlay Layers", () => {
     const zVal = Number(wrapper?.style.zIndex || popoverPanel?.style.zIndex || 0);
     expect(zVal).toBeGreaterThanOrEqual(320);
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("supports 3-level nested Modals and OverlayLayerContext in Modal footer", async () => {
+    render(
+      <OrbitProvider>
+        <Modal open onOpenChange={() => {}} title="Level 1">
+          <div>L1</div>
+          <Modal open onOpenChange={() => {}} title="Level 2">
+            <div>L2</div>
+            <Modal
+              open
+              onOpenChange={() => {}}
+              title="Level 3"
+              footer={
+                <Popover trigger={<Button>Footer Popover</Button>}>
+                  <div>Footer Popover Body</div>
+                </Popover>
+              }
+            >
+              <div>L3</div>
+            </Modal>
+          </Modal>
+        </Modal>
+      </OrbitProvider>,
+    );
+
+    const dialogs = Array.from(document.querySelectorAll<HTMLElement>("[data-modal='true']"));
+    expect(dialogs).toHaveLength(3);
+    expect(Number(dialogs[0]!.style.zIndex)).toBe(310);
+    expect(Number(dialogs[1]!.style.zIndex)).toBe(340);
+    expect(Number(dialogs[2]!.style.zIndex)).toBe(370);
+
+    fireEvent.click(screen.getByRole("button", { name: "Footer Popover" }));
+    const popText = await screen.findByText("Footer Popover Body");
+    const wrapper = popText.closest("[data-radix-popper-content-wrapper]") as HTMLElement | null;
+    expect(Number(wrapper?.style.zIndex || 0)).toBeGreaterThanOrEqual(380);
+  });
+});
+
+describe("ErrorPage React & Standalone HTML", () => {
+  it("renders all standard ErrorPage variants, Retry-After, and loading FluidLoader", () => {
+    const codes: ErrorPageCode[] = [
+      400,
+      401,
+      403,
+      404,
+      429,
+      500,
+      502,
+      503,
+      504,
+      "offline",
+      "unknown",
+    ];
+    const onPrimary = vi.fn();
+    const { rerender } = render(
+      <OrbitProvider>
+        <ErrorPage
+          code={429}
+          appName="My"
+          technicalCode="rate_limited"
+          requestId="req-123"
+          retryAfter={15}
+          primaryAction={{ onClick: onPrimary, loading: true }}
+        />
+      </OrbitProvider>,
+    );
+
+    expect(screen.getByRole("heading", { name: ERROR_PAGE_VARIANTS[429].title })).toBeInTheDocument();
+    expect(screen.getByText(/15 сек\./)).toBeInTheDocument();
+    expect(screen.getByText(/429 · rate_limited/)).toBeInTheDocument();
+    expect(screen.getByText(/req-123/)).toBeInTheDocument();
+    expect(document.querySelector(".orbit-fluid-shape")).toBeInTheDocument();
+
+    for (const c of codes) {
+      rerender(
+        <OrbitProvider>
+          <ErrorPage code={c} />
+        </OrbitProvider>,
+      );
+      expect(screen.getByRole("heading", { name: ERROR_PAGE_VARIANTS[c].title })).toBeInTheDocument();
+    }
+  });
+
+  it("renders standalone CSP-safe HTML and escapes XSS payloads", () => {
+    const html = renderErrorPageHtml({
+      code: 429,
+      appName: "My <App>",
+      technicalCode: 'rate_limited"><script>alert(1)</script>',
+      requestId: "req-<b>1</b>",
+      retryAfter: 12,
+      primaryHref: "/auth/login",
+      secondaryHref: "javascript:alert(1)",
+      secondaryLabel: "Unsafe",
+    });
+
+    expect(html).toContain("<!doctype html>");
+    expect(html).not.toContain("<script>alert(1)</script>");
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+    expect(html).toContain("&lt;b&gt;1&lt;/b&gt;");
+    expect(html).toContain('href="/auth/login"');
+    expect(html).not.toContain("javascript:alert(1)");
+    expect(html).toContain("12 сек.");
   });
 });

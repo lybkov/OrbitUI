@@ -69,6 +69,8 @@ import {
   DropdownMenuTrigger,
   EmptyState,
   EntityCard,
+  ErrorPage,
+  ErrorPageCode,
   ErrorState,
   FileManager,
   FileUpload,
@@ -232,6 +234,10 @@ function ShowcaseContent({
   const [checked, setChecked] = useState(true);
   const [switched, setSwitched] = useState(true);
   const [selectVal, setSelectVal] = useState("normal");
+  const [scrollDynamicOverflow, setScrollDynamicOverflow] = useState(false);
+  const [nestedLevel2Open, setNestedLevel2Open] = useState(false);
+  const [nestedLevel3Open, setNestedLevel3Open] = useState(false);
+  const [errorPageCode, setErrorPageCode] = useState<ErrorPageCode>(404);
   const [segmentVal, setSegmentVal] = useState("cards");
   const [dateVal, setDateVal] = useState<DateOnly | null>("2026-12-11");
   const [periodVal, setPeriodVal] = useState<PeriodValue>({
@@ -1053,10 +1059,19 @@ function ShowcaseContent({
             </Card>
 
             <Card className="orb:space-y-4">
-              <CardHeader
-                title="ScrollArea"
-                description="Унифицированный минималистичный скроллбар OrbitUI (5px внутри компонентов)"
-              />
+              <div className="orb:flex orb:flex-wrap orb:items-start orb:justify-between orb:gap-3">
+                <CardHeader
+                  title="ScrollArea"
+                  description="Унифицированный минималистичный скроллбар OrbitUI (5px внутри компонентов, стабильный gutter)"
+                />
+                <Button
+                  variant="secondary"
+                  data-testid="toggle-scroll-overflow"
+                  onClick={() => setScrollDynamicOverflow((v) => !v)}
+                >
+                  {scrollDynamicOverflow ? "Скрыть переполнение" : "Добавить переполнение"}
+                </Button>
+              </div>
               <div className="orb:grid orb:grid-cols-1 orb:md:grid-cols-2 orb:gap-4">
                 <div className="orb:space-y-2">
                   <div className="orb:text-[13px] orb:font-medium orb:text-[var(--secondary)]">Вертикальная прокрутка</div>
@@ -1065,9 +1080,10 @@ function ShowcaseContent({
                     className="orb:rounded-[var(--radius-md)] orb:border orb:border-[var(--border)] orb:p-3 orb:space-y-2"
                     data-testid="showcase-scroll-vertical"
                   >
-                    {Array.from({ length: 12 }, (_, idx) => (
+                    {Array.from({ length: scrollDynamicOverflow ? 14 : 2 }, (_, idx) => (
                       <div
                         key={idx}
+                        data-testid={idx === 0 ? "scroll-inner-item" : undefined}
                         className="orb:px-2.5 orb:py-1.5 orb:rounded-[var(--radius-sm)] orb:bg-[var(--surface-2)] orb:text-[13px]"
                       >
                         Элемент списка #{idx + 1}
@@ -1097,11 +1113,59 @@ function ShowcaseContent({
               </div>
             </Card>
 
+            <Card className="orb:space-y-4">
+              <CardHeader
+                title="ErrorPage"
+                description="Полноэкранная страница ошибок OrbitUI (400–504, offline, unknown)"
+              />
+              <div className="orb:flex orb:flex-wrap orb:gap-2">
+                {([400, 401, 403, 404, 429, 500, 502, 503, 504, "offline", "unknown"] as const).map((code) => (
+                  <Button
+                    key={String(code)}
+                    variant={errorPageCode === code ? "primary" : "secondary"}
+                    onClick={() => setErrorPageCode(code)}
+                  >
+                    {String(code)}
+                  </Button>
+                ))}
+              </div>
+              <div className="orb:rounded-[var(--radius-lg)] orb:overflow-hidden orb:border orb:border-[var(--border)]">
+                <ErrorPage
+                  code={errorPageCode}
+                  appName="OrbitUI"
+                  technicalCode={errorPageCode === 429 ? "rate_limited" : undefined}
+                  retryAfter={errorPageCode === 429 ? 30 : undefined}
+                  primaryAction={{ onClick: () => pushToast({ title: `Действие для ${errorPageCode}` }) }}
+                  className="orb:!min-h-[360px]"
+                />
+              </div>
+            </Card>
+
             <Modal
               open={modalOpen}
               onOpenChange={setModalOpen}
               title="Модальное окно"
               description="Базовый Modal на Radix Dialog"
+              footer={
+                <>
+                  <Popover trigger={<Button variant="ghost">Footer Popover</Button>}>
+                    <div className="orb:text-[13px] orb:p-1">Popover из footer Modal</div>
+                  </Popover>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="secondary">Footer Menu</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuItem onSelect={() => pushToast({ title: "Пункт из footer" })}>
+                        Действие в footer
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  <Button variant="primary" onClick={() => setNestedLevel2Open(true)}>
+                    Открыть уровень 2
+                  </Button>
+                </>
+              }
             >
               <div className="orb:space-y-3">
                 <p className="orb:text-[14px] orb:text-[var(--secondary)]">Содержимое модального окна OrbitUI.</p>
@@ -1125,6 +1189,30 @@ function ShowcaseContent({
                   </Button>
                 </div>
               </div>
+              <Modal
+                open={nestedLevel2Open}
+                onOpenChange={setNestedLevel2Open}
+                title="Модальное окно уровень 2"
+                footer={
+                  <Button variant="primary" onClick={() => setNestedLevel3Open(true)}>
+                    Открыть уровень 3
+                  </Button>
+                }
+              >
+                <div className="orb:space-y-3">
+                  <Select label="Select уровня 2" value={selectVal} onValueChange={setSelectVal}>
+                    <option value="normal">Обычный</option>
+                    <option value="strict">Строгий</option>
+                  </Select>
+                </div>
+                <Modal
+                  open={nestedLevel3Open}
+                  onOpenChange={setNestedLevel3Open}
+                  title="Модальное окно уровень 3"
+                >
+                  <p className="orb:text-[14px] orb:text-[var(--secondary)]">Третий уровень вложенности Modal.</p>
+                </Modal>
+              </Modal>
             </Modal>
 
             <BottomSheet open={sheetOpen} onOpenChange={setSheetOpen} title="BottomSheet">

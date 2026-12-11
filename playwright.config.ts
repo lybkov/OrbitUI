@@ -27,6 +27,14 @@ export default defineConfig({
       name: "webkit-desktop",
       use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } },
     },
+    ...(process.platform !== "darwin" || process.env.PLAYWRIGHT_FIREFOX === "1"
+      ? [
+          {
+            name: "firefox-desktop",
+            use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } },
+          },
+        ]
+      : []),
   ],
   webServer: {
     command: "npm run preview -- --host 127.0.0.1 --port 4174",

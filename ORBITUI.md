@@ -127,4 +127,16 @@ export default function App() {
 | `PageSkeleton` | Известная геометрия контента | `variant?: "bento" \| "cards" \| "table" \| "list" \| "form"`, `rows?` |
 
 - `SkeletonBlock`, `EmptyState`, `ErrorState`, `OfflineNotice`, `PermissionDenied`, `Alert`
+- `ErrorPage` (`code?`, `title?`, `description?`, `appName?`, `logo?`, `technicalCode?`, `requestId?`, `retryAfter?`, `primaryAction?`, `secondaryAction?`) — полноэкранная страница ошибок (`400`, `401`, `403`, `404`, `429`, `500`, `502`, `503`, `504`, `"offline"`, `"unknown"`).
+- `renderErrorPageHtml(options)` и `@lybkov/orbitui/error-page.html` — автономный CSP-безопасный HTML-вариант `ErrorPage` без React и внешних CDN для серверных маршрутов (например, `/auth/callback`).
 - `Spinner` (обратно-совместимая обёртка над `FluidLoader`)
+
+### Выбор компонента отображения ошибки
+- `ErrorPage` — неизвестный маршрут, фатальная ошибка приложения (`ErrorBoundary`), ошибка первичной загрузки, отказ/сбой авторизации, недоступность приложения.
+- `ErrorState` — локальная ошибка загрузки внутри страницы, карточки или секции, не ломающая остальной интерфейс.
+- `Alert` — встроенное предупреждение или ошибка валидации в форме/секции.
+- `Toast` (`useToast`) — кратковременное уведомление о результате пользовательского действия.
+
+### Стабильная геометрия `ScrollArea` и вложенные слои (`OverlayLayerContext`)
+- `ScrollArea` по умолчанию резервирует `scrollbar-gutter: stable` для `orientation="vertical"` и `"both"`, чтобы динамическое переполнение не смещало содержимое (отключается через `scrollbarGutter={false}`).
+- `OverlayLayerContext` автоматически вычисляет `depth`, `zIndex`, `dialogZIndex` и `portalContainer` для `header`, `body` и `footer` в `Modal` и `BottomSheet` на любом уровне вложенности и блокирует закрытие родителя по `Escape` / `PointerDownOutside`, пока открыт дочерний слой.

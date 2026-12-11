@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0] - 2026-12-11 (M1.3)
+
+### Added
+- **`ErrorPage`**: универсальный полноэкранный компонент ошибок (`400`, `401`, `403`, `404`, `429`, `500`, `502`, `503`, `504`, `"offline"`, `"unknown"`), поддержка `retryAfter`, `requestId`, `technicalCode`, `FluidLoader` на кнопке повтора и экспорт `ERROR_PAGE_VARIANTS`.
+- **Автономный HTML-вариант `ErrorPage`**: `renderErrorPageHtml(options)`, `escapeHtml` и статический артефакт `@lybkov/orbitui/error-page.html` без React, внешнего JS и CDN (CSP-safe, адаптивный, light/dark `prefers-color-scheme`).
+
+### Fixed
+- **F01 (`ScrollArea`)**: `scrollbarGutter` по умолчанию включён (`"stable"`) для `orientation="vertical"` и `"both"`, исключая смещение ширины содержимого при динамическом появлении переполнения; поддерживается явное отключение `scrollbarGutter={false}`.
+- **F02 (`OverlayLayerContext` и `Modal`/`BottomSheet`)**: динамическое вычисление `depth`, `scrimZ`, `dialogZ`, `popupZ` для произвольной глубины вложенности, распространение контекста на `header`, `body` и `footer`, учёт открытых дочерних модальных слоёв при обработке `Escape` и `PointerDownOutside`.
+- **F03 (`geometry.spec.ts`)**: строгая проверка всех 4 координат (`left`, `top`, `width`, `height`), `scrollY`, обязательного наличия элементов оболочки, 3 уровней вложенности `Modal`, popup в `footer` и динамического переполнения `ScrollArea`.
+- **F04 (`Firefox`)**: добавлена конфигурация `firefox-desktop` для Linux/CI (`PLAYWRIGHT_FIREFOX=1` или GitHub Actions) и подтверждено прохождение `showcase.spec.ts` и `geometry.spec.ts` в Firefox 159.0 через Docker.
+
 ## [0.3.0] - 2026-12-11 (M1.2)
 
 ### Added

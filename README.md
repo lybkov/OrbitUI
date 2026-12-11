@@ -9,7 +9,7 @@
 Через GitHub с фиксацией версии (тег или commit SHA):
 
 ```bash
-npm install github:lybkov/orbitui#v0.1.0
+npm install github:lybkov/OrbitUI#v0.4.0
 ```
 
 Или из локального tarball (`npm pack`):

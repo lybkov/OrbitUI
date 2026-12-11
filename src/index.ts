@@ -133,6 +133,19 @@ export {
   DropdownMenuTrigger,
 } from "./components/DropdownMenu";
 export {
+  ErrorPage,
+  type ErrorPageAction,
+  type ErrorPageCode,
+  type ErrorPageProps,
+} from "./components/ErrorPage";
+export {
+  ERROR_PAGE_VARIANTS,
+  escapeHtml,
+  renderErrorPageHtml,
+  type ErrorPageHtmlOptions,
+  type ErrorPageVariantSpec,
+} from "./lib/errorPageHtml";
+export {
   AgendaList,
   CalendarView,
   DateTile,

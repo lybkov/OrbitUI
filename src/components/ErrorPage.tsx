@@ -1,0 +1,173 @@
+import {
+  AlertTriangle,
+  Clock,
+  FileQuestion,
+  Lock,
+  ServerCrash,
+  ShieldAlert,
+  WifiOff,
+} from "lucide-react";
+import { ReactNode } from "react";
+import { cn } from "../lib/cn";
+import { ERROR_PAGE_VARIANTS, ErrorPageCode } from "../lib/errorPageHtml";
+import { Button } from "./Button";
+import { Card } from "./Card";
+import { IconTile } from "./IconTile";
+
+export type { ErrorPageCode } from "../lib/errorPageHtml";
+
+export interface ErrorPageAction {
+  label?: string;
+  onClick?: () => void;
+  href?: string;
+  loading?: boolean;
+  disabled?: boolean;
+}
+
+export interface ErrorPageProps {
+  code?: ErrorPageCode;
+  title?: string;
+  description?: string;
+  appName?: string;
+  logo?: ReactNode;
+  technicalCode?: string;
+  requestId?: string;
+  retryAfter?: number;
+  primaryAction?: ErrorPageAction;
+  secondaryAction?: ErrorPageAction;
+  className?: string;
+}
+
+function getErrorIcon(code: ErrorPageCode) {
+  switch (code) {
+    case 401:
+      return Lock;
+    case 403:
+      return ShieldAlert;
+    case 404:
+      return FileQuestion;
+    case 429:
+    case 504:
+      return Clock;
+    case "offline":
+      return WifiOff;
+    case 500:
+    case 502:
+    case 503:
+      return ServerCrash;
+    default:
+      return AlertTriangle;
+  }
+}
+
+export function ErrorPage({
+  code = "unknown",
+  title,
+  description,
+  appName = "Orbit",
+  logo,
+  technicalCode,
+  requestId,
+  retryAfter,
+  primaryAction,
+  secondaryAction,
+  className,
+}: ErrorPageProps) {
+  const variant = ERROR_PAGE_VARIANTS[code] ?? ERROR_PAGE_VARIANTS.unknown;
+  const Icon = getErrorIcon(code);
+  const resolvedTitle = title ?? variant.title;
+  const resolvedDescription = description ?? variant.description;
+  const primaryLabel = primaryAction?.label ?? variant.defaultActionLabel;
+  const hasPrimary = Boolean(primaryAction?.onClick || primaryAction?.href);
+  const hasSecondary = Boolean(secondaryAction?.onClick || secondaryAction?.href);
+  const retrySeconds =
+    typeof retryAfter === "number" && retryAfter > 0 ? Math.ceil(retryAfter) : null;
+
+  return (
+    <main
+      className={cn(
+        "orb-canvas orb:min-h-[100dvh] orb:flex orb:flex-col orb:items-center orb:justify-center orb:px-4 orb:py-6",
+        className,
+      )}
+    >
+      <div className="orb:inline-flex orb:items-center orb:gap-2.5 orb:mb-5">
+        {logo ?? (
+          <span
+            aria-hidden="true"
+            className="orb:w-7 orb:h-7 orb:rounded-[10px] orb:bg-[var(--accent)] orb:text-[var(--on-accent)] orb:inline-grid orb:place-items-center orb:text-[13px] orb:font-bold"
+          >
+            {appName.slice(0, 1).toUpperCase()}
+          </span>
+        )}
+        <span className="orb:text-[16px] orb:font-semibold orb:text-[var(--text)]">{appName}</span>
+      </div>
+
+      <Card radius="hero" className="orb:w-full orb:max-w-[460px] orb:space-y-4">
+        <IconTile icon={Icon} size="lg" tone={variant.tone} />
+
+        <div className="orb:space-y-1.5">
+          <h1 className="orb:text-[22px] orb:leading-[28px] orb:font-semibold orb:text-[var(--text)]">
+            {resolvedTitle}
+          </h1>
+          <p className="orb:text-[14px] orb:leading-[21px] orb:text-[var(--secondary)]">
+            {resolvedDescription}
+          </p>
+        </div>
+
+        {retrySeconds !== null && (
+          <div className="orb:rounded-[12px] orb:bg-[var(--input)] orb:px-3 orb:py-2.5 orb:text-[13px] orb:text-[var(--text)] tabular-nums">
+            Повторная попытка будет доступна через {retrySeconds} сек.
+          </div>
+        )}
+
+        {(hasPrimary || hasSecondary) && (
+          <div className="orb:flex orb:flex-wrap orb:gap-2.5 orb:pt-1">
+            {hasPrimary &&
+              (primaryAction?.href && !primaryAction.onClick ? (
+                <a
+                  href={primaryAction.href}
+                  className="orb:inline-flex orb:items-center orb:justify-center orb:h-10 orb:px-4 orb:rounded-[12px] orb:text-[14px] orb:font-medium orb:bg-[var(--button-primary-bg)] orb:text-[var(--button-primary-text)] orb:no-underline"
+                >
+                  {primaryLabel}
+                </a>
+              ) : (
+                <Button
+                  variant="primary"
+                  loading={primaryAction?.loading}
+                  disabled={primaryAction?.disabled}
+                  onClick={primaryAction?.onClick}
+                >
+                  {primaryLabel}
+                </Button>
+              ))}
+            {hasSecondary &&
+              (secondaryAction?.href && !secondaryAction.onClick ? (
+                <a
+                  href={secondaryAction.href}
+                  className="orb:inline-flex orb:items-center orb:justify-center orb:h-10 orb:px-4 orb:rounded-[12px] orb:text-[14px] orb:font-medium orb:bg-[var(--input)] orb:text-[var(--text)] orb:border orb:border-[var(--border)] orb:no-underline"
+                >
+                  {secondaryAction.label ?? "Назад"}
+                </a>
+              ) : (
+                <Button
+                  variant="secondary"
+                  loading={secondaryAction?.loading}
+                  disabled={secondaryAction?.disabled}
+                  onClick={secondaryAction?.onClick}
+                >
+                  {secondaryAction?.label ?? "Назад"}
+                </Button>
+              ))}
+          </div>
+        )}
+
+        <div className="orb:pt-3 orb:border-t orb:border-[var(--divider)] orb:flex orb:flex-wrap orb:gap-x-4 orb:gap-y-1 orb:text-[12px] orb:text-[var(--muted)] tabular-nums">
+          <span>
+            Код: {technicalCode ? `${String(code).toUpperCase()} · ${technicalCode}` : String(code).toUpperCase()}
+          </span>
+          {requestId && <span>Запрос: {requestId}</span>}
+        </div>
+      </Card>
+    </main>
+  );
+}

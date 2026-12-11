@@ -37,16 +37,26 @@ function assertZeroShift(
   label: string,
   before: Awaited<ReturnType<typeof captureShellGeometry>>,
   current: Awaited<ReturnType<typeof captureShellGeometry>>,
+  isMobile: boolean,
+  options?: { allowMissingDock?: boolean },
 ) {
-  const keys = ["header", "sidebar", "main", "dock", "heading"] as const;
-  for (const key of keys) {
+  const required = isMobile
+    ? options?.allowMissingDock
+      ? (["header", "main", "heading"] as const)
+      : (["header", "main", "dock", "heading"] as const)
+    : (["header", "sidebar", "main", "heading"] as const);
+  for (const key of required) {
     const b = before[key];
     const c = current[key];
+    expect(b, `${label} before.${key} missing`).not.toBeNull();
+    expect(c, `${label} current.${key} missing`).not.toBeNull();
     if (!b || !c) continue;
     expect(Math.abs(c.left - b.left), `${label} ${key}.left`).toBeLessThanOrEqual(0.5);
     expect(Math.abs(c.top - b.top), `${label} ${key}.top`).toBeLessThanOrEqual(0.5);
     expect(Math.abs(c.width - b.width), `${label} ${key}.width`).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(c.height - b.height), `${label} ${key}.height`).toBeLessThanOrEqual(0.5);
   }
+  expect(Math.abs(current.scrollY - before.scrollY), `${label} scrollY`).toBeLessThanOrEqual(1);
 }
 
 test.describe("OrbitUI Background Geometry Stability", () => {
@@ -91,76 +101,98 @@ test.describe("OrbitUI Background Geometry Stability", () => {
     // 1. Non-modal Popover: must not lock scroll or shift geometry
     await page.getByRole("button", { name: "Popover" }).click();
     expect(await page.evaluate(() => document.documentElement.hasAttribute("data-orbit-scroll-locked"))).toBe(false);
-    assertZeroShift("Popover open", before, await captureShellGeometry(page, isMobile));
+    assertZeroShift("Popover open", before, await captureShellGeometry(page, isMobile), isMobile);
     await page.keyboard.press("Escape");
-    assertZeroShift("Popover close", before, await captureShellGeometry(page, isMobile));
+    assertZeroShift("Popover close", before, await captureShellGeometry(page, isMobile), isMobile);
 
     // 2. Non-modal DropdownMenu: must not lock scroll or shift geometry
     await page.getByRole("button", { name: "DropdownMenu" }).click();
     expect(await page.evaluate(() => document.documentElement.hasAttribute("data-orbit-scroll-locked"))).toBe(false);
-    assertZeroShift("DropdownMenu open", before, await captureShellGeometry(page, isMobile));
+    assertZeroShift("DropdownMenu open", before, await captureShellGeometry(page, isMobile), isMobile);
     await page.keyboard.press("Escape");
-    assertZeroShift("DropdownMenu close", before, await captureShellGeometry(page, isMobile));
+    assertZeroShift("DropdownMenu close", before, await captureShellGeometry(page, isMobile), isMobile);
 
     // 3. ServiceSwitcher: must not shift geometry
     await page.getByRole("button", { name: "Сервисы" }).first().click();
-    assertZeroShift("ServiceSwitcher open", before, await captureShellGeometry(page, isMobile));
+    assertZeroShift("ServiceSwitcher open", before, await captureShellGeometry(page, isMobile), isMobile);
     await page.keyboard.press("Escape");
-    assertZeroShift("ServiceSwitcher close", before, await captureShellGeometry(page, isMobile));
+    assertZeroShift("ServiceSwitcher close", before, await captureShellGeometry(page, isMobile), isMobile);
 
-    // 4. Modal + nested Select, Popover, and ConfirmDialog: must lock scroll, 0px shift, and restore scrollY on close
+    // 4. Modal + nested Select, Popover (body + footer), 3-level Modal, and ConfirmDialog
     await page.getByRole("button", { name: "Modal", exact: true }).click();
     const modal = page.getByRole("dialog", { name: "Модальное окно" });
     await expect(modal).toBeVisible();
-    assertZeroShift("Modal open", before, await captureShellGeometry(page, isMobile));
+    assertZeroShift("Modal open", before, await captureShellGeometry(page, isMobile), isMobile);
 
     // Nested Select inside Modal: Escape closes Select only; choosing option keeps Modal open
     const nestedSelect = modal.getByRole("combobox");
     await nestedSelect.click();
     await expect(page.getByRole("listbox")).toBeVisible();
-    assertZeroShift("Nested Select open", before, await captureShellGeometry(page, isMobile));
+    assertZeroShift("Nested Select open", before, await captureShellGeometry(page, isMobile), isMobile);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("listbox")).toHaveCount(0);
     await expect(modal).toBeVisible();
-    assertZeroShift("Nested Select Escape", before, await captureShellGeometry(page, isMobile));
+    assertZeroShift("Nested Select Escape", before, await captureShellGeometry(page, isMobile), isMobile);
 
     await nestedSelect.click();
     await page.getByRole("option", { name: "Строгий режим" }).click();
     await expect(nestedSelect).toContainText("Строгий режим");
     await expect(modal).toBeVisible();
-    assertZeroShift("Nested Select chosen", before, await captureShellGeometry(page, isMobile));
+    assertZeroShift("Nested Select chosen", before, await captureShellGeometry(page, isMobile), isMobile);
 
-    // Nested Popover inside Modal
+    // Nested Popover inside Modal body & footer
     await modal.getByRole("button", { name: "Вложенный Popover" }).click();
     await expect(page.getByText("Контент Popover внутри Modal")).toBeVisible();
-    assertZeroShift("Nested Popover open", before, await captureShellGeometry(page, isMobile));
+    assertZeroShift("Nested Popover open", before, await captureShellGeometry(page, isMobile), isMobile);
     await page.keyboard.press("Escape");
     await expect(page.getByText("Контент Popover внутри Modal")).toHaveCount(0);
     await expect(modal).toBeVisible();
-    assertZeroShift("Nested Popover Escape", before, await captureShellGeometry(page, isMobile));
+
+    await modal.getByRole("button", { name: "Footer Popover" }).click();
+    await expect(page.getByText("Popover из footer Modal")).toBeVisible();
+    assertZeroShift("Footer Popover open", before, await captureShellGeometry(page, isMobile), isMobile);
+    await page.keyboard.press("Escape");
+    await expect(page.getByText("Popover из footer Modal")).toHaveCount(0);
+
+    // 3-level nested Modal + Select in level 2
+    await modal.getByRole("button", { name: "Открыть уровень 2" }).click();
+    const modal2 = page.getByRole("dialog", { name: "Модальное окно уровень 2" });
+    await expect(modal2).toBeVisible();
+    assertZeroShift("Modal level 2 open", before, await captureShellGeometry(page, isMobile), isMobile);
+    await modal2.getByRole("button", { name: "Открыть уровень 3" }).click();
+    const modal3 = page.getByRole("dialog", { name: "Модальное окно уровень 3" });
+    await expect(modal3).toBeVisible();
+    assertZeroShift("Modal level 3 open", before, await captureShellGeometry(page, isMobile), isMobile);
+    await page.waitForFunction(() => Boolean(document.activeElement?.closest("[data-layer-depth='3']")));
+    await page.keyboard.press("Escape");
+    await expect(modal3).toHaveCount(0);
+    await expect(modal2).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(modal2).toHaveCount(0);
+    await expect(modal).toBeVisible();
 
     await page.getByRole("button", { name: "Вложенный ConfirmDialog" }).click();
     await expect(page.getByRole("dialog", { name: "Подтвердить действие?" })).toBeVisible();
-    assertZeroShift("Nested ConfirmDialog open", before, await captureShellGeometry(page, isMobile));
+    assertZeroShift("Nested ConfirmDialog open", before, await captureShellGeometry(page, isMobile), isMobile);
 
     // Close nested ConfirmDialog -> Modal still open and scroll still locked
     await page.getByRole("button", { name: "Отмена" }).click();
     expect(await page.evaluate(() => document.documentElement.getAttribute("data-orbit-scroll-locked"))).toBe("true");
-    assertZeroShift("Nested ConfirmDialog close", before, await captureShellGeometry(page, isMobile));
+    assertZeroShift("Nested ConfirmDialog close", before, await captureShellGeometry(page, isMobile), isMobile);
 
     // Close Modal -> scroll unlocked and scrollY preserved
     await page.keyboard.press("Escape");
     expect(await page.evaluate(() => document.documentElement.hasAttribute("data-orbit-scroll-locked"))).toBe(false);
     const afterModal = await captureShellGeometry(page, isMobile);
-    assertZeroShift("Modal close", before, afterModal);
+    assertZeroShift("Modal close", before, afterModal, isMobile);
     expect(Math.abs(afterModal.scrollY - before.scrollY)).toBeLessThanOrEqual(1);
 
     // 5. BottomSheet
     await page.getByRole("button", { name: "BottomSheet" }).click();
     await expect(page.getByRole("dialog", { name: "BottomSheet" })).toBeVisible();
-    assertZeroShift("BottomSheet open", before, await captureShellGeometry(page, isMobile));
+    assertZeroShift("BottomSheet open", before, await captureShellGeometry(page, isMobile), isMobile);
     await page.keyboard.press("Escape");
-    assertZeroShift("BottomSheet close", before, await captureShellGeometry(page, isMobile));
+    assertZeroShift("BottomSheet close", before, await captureShellGeometry(page, isMobile), isMobile);
 
     // 6. GlobalSearch in Dark theme
     await page.evaluate(() => {
@@ -170,13 +202,25 @@ test.describe("OrbitUI Background Geometry Stability", () => {
     const beforeDark = await captureShellGeometry(page, isMobile);
     await page.getByRole("button", { name: /Поиск/i }).first().click();
     await expect(page.getByPlaceholder(/Найти|Поиск/i)).toBeVisible();
-    assertZeroShift("GlobalSearch dark open", beforeDark, await captureShellGeometry(page, isMobile));
-    await page.keyboard.press("Escape");
-    assertZeroShift("GlobalSearch dark close", beforeDark, await captureShellGeometry(page, isMobile));
+    assertZeroShift("GlobalSearch dark open", beforeDark, await captureShellGeometry(page, isMobile), isMobile, {
+      allowMissingDock: true,
+    });
+    if (isMobile) {
+      await page.getByRole("button", { name: /Закрыть|Отмена/i }).last().click();
+    } else {
+      await page.keyboard.press("Escape");
+    }
+    await expect(page.getByPlaceholder(/Найти|Поиск/i)).toHaveCount(0);
+    assertZeroShift("GlobalSearch dark close", beforeDark, await captureShellGeometry(page, isMobile), isMobile);
 
-    // 7. ScrollArea vertical and horizontal scrolling without geometry shift
+    // 7. Dynamic ScrollArea overflow & scrolling without geometry shift
     const vScroll = page.getByTestId("showcase-scroll-vertical");
     await vScroll.scrollIntoViewIfNeeded();
+    const innerWidthBefore = await page.getByTestId("scroll-inner-item").evaluate((el) => el.getBoundingClientRect().width);
+    await page.getByTestId("toggle-scroll-overflow").click();
+    const innerWidthAfter = await page.getByTestId("scroll-inner-item").evaluate((el) => el.getBoundingClientRect().width);
+    expect(Math.abs(innerWidthAfter - innerWidthBefore)).toBeLessThanOrEqual(0.5);
+
     const beforeScrollArea = await captureShellGeometry(page, isMobile);
     const vScrolled = await vScroll.evaluate((el) => {
       el.scrollTop = 60;
@@ -190,6 +234,6 @@ test.describe("OrbitUI Background Geometry Stability", () => {
       return el.scrollLeft;
     });
     expect(hScrolled).toBeGreaterThan(0);
-    assertZeroShift("ScrollArea scroll", beforeScrollArea, await captureShellGeometry(page, isMobile));
+    assertZeroShift("ScrollArea scroll", beforeScrollArea, await captureShellGeometry(page, isMobile), isMobile);
   });
 });

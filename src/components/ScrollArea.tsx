@@ -22,17 +22,18 @@ export function ScrollArea({
   orientation = "vertical",
   maxHeight,
   maxWidth,
-  scrollbarGutter = false,
+  scrollbarGutter,
   className,
   style,
   ref,
   children,
   ...props
 }: ScrollAreaProps) {
+  const reserveGutter = scrollbarGutter ?? orientation !== "horizontal";
   const mergedStyle: CSSProperties = {
     ...(maxHeight !== undefined ? { maxHeight } : {}),
     ...(maxWidth !== undefined ? { maxWidth } : {}),
-    ...(scrollbarGutter ? { scrollbarGutter: "stable" } : {}),
+    ...(reserveGutter ? { scrollbarGutter: "stable" } : {}),
     ...style,
   };
 
