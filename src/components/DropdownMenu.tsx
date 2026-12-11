@@ -2,7 +2,12 @@ import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
 import { ReactNode } from "react";
 import { cn } from "../lib/cn";
 
-export const DropdownMenu = DropdownPrimitive.Root;
+export function DropdownMenu({
+  modal = false,
+  ...props
+}: DropdownPrimitive.DropdownMenuProps) {
+  return <DropdownPrimitive.Root modal={modal} {...props} />;
+}
 export const DropdownMenuTrigger = DropdownPrimitive.Trigger;
 
 export function DropdownMenuContent({

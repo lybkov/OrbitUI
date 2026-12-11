@@ -439,6 +439,42 @@ function ToolbarRowView({ row }: { row: ToolbarRow }) {
     </DropdownMenu>
   );
 
+  const measureGroupNode = actions.length > 0 && (
+    <div
+      ref={measureGroupRef}
+      aria-hidden="true"
+      className="fixed -top-[9999px] left-0 invisible pointer-events-none flex items-center gap-2 whitespace-nowrap"
+    >
+      {secondary.map((action) => (
+        <span key={action.id} data-measure-action={action.id} className="inline-flex items-center">
+          {renderInlineAction(action)}
+        </span>
+      ))}
+      {primary && (
+        <span data-measure-action={primary.id} className="inline-flex items-center">
+          {renderInlineAction(primary)}
+        </span>
+      )}
+      {actions
+        .filter((action) => action.compactOnMobile && action.icon)
+        .map((action) => (
+          <span
+            key={`compact-${action.id}`}
+            data-measure-compact={action.id}
+            className="inline-flex items-center"
+          >
+            {renderInlineAction(action, true)}
+          </span>
+        ))}
+      <div ref={moreMeasureRef} className="inline-flex items-center">
+        <Button variant="secondary" tabIndex={-1}>
+          <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          <span>{row.overflowLabel ?? "Ещё"}</span>
+        </Button>
+      </div>
+    </div>
+  );
+
   if (layout.pairPrimaryWithStart && visiblePrimary) {
     return (
       <div ref={rowRef} className="relative flex flex-col items-stretch gap-2 min-h-[var(--button-h)] min-w-0">
@@ -462,6 +498,7 @@ function ToolbarRowView({ row }: { row: ToolbarRow }) {
             {overflowMenu}
           </div>
         </div>
+        {measureGroupNode}
       </div>
     );
   }
@@ -503,41 +540,7 @@ function ToolbarRowView({ row }: { row: ToolbarRow }) {
         </div>
       )}
 
-      {actions.length > 0 && (
-        <div
-          ref={measureGroupRef}
-          aria-hidden="true"
-          className="fixed -top-[9999px] left-0 invisible pointer-events-none flex items-center gap-2 whitespace-nowrap"
-        >
-          {secondary.map((action) => (
-            <span key={action.id} data-measure-action={action.id} className="inline-flex items-center">
-              {renderInlineAction(action)}
-            </span>
-          ))}
-          {primary && (
-            <span data-measure-action={primary.id} className="inline-flex items-center">
-              {renderInlineAction(primary)}
-            </span>
-          )}
-          {actions
-            .filter((action) => action.compactOnMobile && action.icon)
-            .map((action) => (
-              <span
-                key={`compact-${action.id}`}
-                data-measure-compact={action.id}
-                className="inline-flex items-center"
-              >
-                {renderInlineAction(action, true)}
-              </span>
-            ))}
-          <div ref={moreMeasureRef} className="inline-flex items-center">
-            <Button variant="secondary" tabIndex={-1}>
-              <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-              <span>{row.overflowLabel ?? "Ещё"}</span>
-            </Button>
-          </div>
-        </div>
-      )}
+      {measureGroupNode}
     </div>
   );
 }

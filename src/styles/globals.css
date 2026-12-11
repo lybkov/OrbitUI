@@ -10,6 +10,10 @@
     box-sizing: border-box;
   }
 
+  html {
+    scrollbar-gutter: stable;
+  }
+
   html,
   body {
     margin: 0;
@@ -23,7 +27,7 @@
     font-size: 14px;
     line-height: 21px;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   [data-glass="off"] body {
@@ -180,5 +184,13 @@
 @layer utilities {
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer overrides {
+  html body[data-scroll-locked] {
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
   }
 }

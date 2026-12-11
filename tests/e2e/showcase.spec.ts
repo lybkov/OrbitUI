@@ -62,7 +62,11 @@ test.describe("OrbitUI Showcase Browser Audit", () => {
     await page.getByRole("button", { name: "Сервисы" }).first().click();
     await expect(page.getByTitle("My.")).toBeVisible();
     await expect(page.getByTitle("Auth")).toBeVisible();
-    await page.keyboard.press("Escape");
+    if (isMobile) {
+      await page.getByRole("dialog", { name: "Сервисы" }).getByRole("button", { name: "Закрыть" }).click();
+    } else {
+      await page.keyboard.press("Escape");
+    }
 
     // Navigate to Components & check all tabs
     if (isMobile) {
@@ -109,7 +113,7 @@ test.describe("OrbitUI Showcase Browser Audit", () => {
     // Navigate to Appearance & toggle dark theme
     if (isMobile) {
       await page.getByRole("navigation", { name: "Мобильная навигация" }).getByRole("button", { name: "Ещё" }).click();
-      await page.getByRole("button", { name: "Оформление" }).click();
+      await page.getByRole("dialog", { name: "Меню и профиль" }).getByRole("button", { name: "Оформление" }).click();
     } else {
       await page.locator('aside[aria-label="Основная навигация"]').getByRole("button", { name: "Оформление" }).click();
     }

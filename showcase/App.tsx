@@ -1057,7 +1057,12 @@ function ShowcaseContent({
               title="Модальное окно"
               description="Базовый Modal на Radix Dialog"
             >
-              <p className="text-[14px] text-[var(--secondary)]">Содержимое модального окна OrbitUI.</p>
+              <div className="space-y-3">
+                <p className="text-[14px] text-[var(--secondary)]">Содержимое модального окна OrbitUI.</p>
+                <Button variant="secondary" onClick={() => setConfirmOpen(true)}>
+                  Вложенный ConfirmDialog
+                </Button>
+              </div>
             </Modal>
 
             <BottomSheet open={sheetOpen} onOpenChange={setSheetOpen} title="BottomSheet">
@@ -1075,6 +1080,7 @@ function ShowcaseContent({
             <ConfirmDialog
               open={confirmOpen}
               onOpenChange={setConfirmOpen}
+              nested={modalOpen}
               title="Подтвердить действие?"
               description="Изменения вступят в силу сразу."
               onConfirm={() => {

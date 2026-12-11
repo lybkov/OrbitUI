@@ -59,7 +59,11 @@ export function Button({
       )}
       {...props}
     >
-      {loading && <InlineLoader size={16} />}
+      {loading && (
+        <span aria-hidden="true" className="inline-flex shrink-0">
+          <InlineLoader size={16} />
+        </span>
+      )}
       {children}
     </button>
   );

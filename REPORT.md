@@ -1,24 +1,30 @@
-# Отчёт по этапу M1.3 — OrbitUI (`@lybkov/orbitui`)
+# Отчёт — исправление геометрии интерфейса OrbitUI (`v0.1.1`)
 
-## 1. Исправления замечаний M1.2
+## 1. Причина дефекта
 
-1. **Фон `GlobalSearch` в тёмной теме**:
-   - В `src/components/GlobalSearch.tsx` исправлен мобильный оверлей (`z-[var(--z-dialog)]`, `bg-[var(--bg)]`, `text-[var(--text)]`), десктопная панель использует тематические токены `--modal-bg` (`rgba(41, 44, 52, 0.88)`) / `--modal-fallback` (`#292c34`).
-2. **Выделение активного пункта Sidebar в обеих темах**:
-   - Проверено в светлой (`--accent-soft: #d6e5ff`, `--accent-ink: #0756bf`) и тёмной (`--accent-soft: #263b5c`, `--accent-ink: #8ab6ff`) темах.
-3. **Контрастность интерактивных элементов в тёмной теме**:
-   - Подтверждены контрастные токены `--button-primary-bg` / `--on-accent`, `--raised` / `--text`, `--input` / `--muted`, `--accent-soft` / `--accent-ink` (все >= 4.5:1 WCAG AA).
-4. **Центрирование `PageLoader` в Workspace**:
-   - В `src/components/AppShell.tsx` `<main>` и внутренний контейнер Workspace переведены на `flex-1 flex flex-col`, благодаря чему `PageLoader` центрируется по вертикали и горизонтали непосредственно внутри рабочей области.
-5. **Сохранение `operationId` неудачных быстрых операций `InlineQuickEntry`**:
-   - В `src/components/InlineQuickEntry.tsx` `failedPresetOpRef` заменён на `Map<string, string>`, сохраняющий независимые идентификаторы для каждого неуспешного пресета до его успешной отправки.
-6. **Браузерный регрессионный тест `GlobalSearch` в тёмной теме**:
-   - В `tests/e2e/showcase.spec.ts` добавлена проверка тёмной темы `GlobalSearch` (тёмный фон, светлый текст) и активного пункта Sidebar в `chromium-desktop` и `chromium-mobile`.
+1. **Мутация `document.body` библиотекой `react-remove-scroll-bar`**: Radix `Dialog` (`Modal`, `BottomSheet`, `ConfirmDialog`, `GlobalSearch`), `DropdownMenu` и `Select` при `modal={true}` инжектировали стиль `body[data-scroll-locked] { overflow: hidden !important; margin-right: <scrollbarWidth>px !important; }`. Из-за этого `body` и Workspace (`<main>`) сжимались на ширину полосы прокрутки, тогда как фиксированные `Header` и `MobileBottomNav` оставались на прежней ширине.
+2. **Потеря позиции `sticky` на мобильном Header**: `overflow: hidden !important` на `body` превращал `body` в scroll-контейнер с `scrollTop = 0`, из-за чего `sticky top-0` мобильного Header прыгал на величину `window.scrollY`.
+3. **Отсутствие `scrollbar-gutter: stable` и использование `overflow-x: hidden` на `html, body`**: при блокировке прокрутки без резервирования полосы прокрутки менялась ширина viewport.
+4. **Немодальные меню и вложенные окна**: `DropdownMenu` по умолчанию работал с `modal={true}`, а `GlobalSearch` на мобильных использовал отдельную блокировку `document.body.style.overflow = "hidden"`.
 
-## 2. Результаты проверок
+## 2. Реализованные исправления
+
+- **`src/lib/scrollLock.ts`**: единый reference-counted менеджер блокировки прокрутки (`acquireScrollLock`, `releaseScrollLock`, `useScrollLock`, `getScrollLockCount`). Блокирует прокрутку только на `document.documentElement`, не допускает повторной компенсации во вложенных окнах, сохраняет и восстанавливает `window.scrollY` после закрытия последнего окна.
+- **`src/styles/globals.css`**: добавлен `scrollbar-gutter: stable` на `html`, `overflow-x: clip` на `html, body` и правило `@layer overrides { html body[data-scroll-locked] { margin: 0 !important; padding: 0 !important; overflow: visible !important; } }`.
+- **`src/components/Modal.tsx` и `src/components/GlobalSearch.tsx`**: подключён единый `useScrollLock(open)`.
+- **`src/components/DropdownMenu.tsx`**: установлено `modal = false` по умолчанию.
+- **`src/components/SegmentedControl.tsx`**: добавлен `max-w-full overflow-x-auto` для стабильной мобильной геометрии.
+- **Документация**: в `ORBITUI.md` зафиксировано обязательное правило неизменности геометрии фонового интерфейса (`0 px`), обновлены `CHANGELOG.md` и версия пакета `0.1.1`.
+
+## 3. Результаты тестирования
 
 - `npm run build` — успешно (`dist/index.js`, `dist/styles.css`, `dist/*.d.ts`).
 - `npm run typecheck` — 0 ошибок.
-- `npm run test:ci` — 3 файла (`orbitui.test.tsx`, `components.test.tsx`, `m12.test.tsx`), **24/24 тестов пройдены**.
+- `npm run test:ci` — 4 файла (`orbitui.test.tsx`, `components.test.tsx`, `m12.test.tsx`, `scrollLock.test.ts`), **25/25 тестов пройдены**.
 - `npm run build:showcase` — успешно.
-- `npm run test:e2e` — **2/2 Playwright-сценария пройдены** (`chromium-mobile`, `chromium-desktop`).
+- `npm run test:e2e` (`tests/e2e/showcase.spec.ts` + `tests/e2e/geometry.spec.ts`) — **8/8 сценариев пройдены** (`chromium-desktop`, `chromium-tablet`, `chromium-mobile`, `webkit-desktop`): подтверждён сдвиг `<= 0.5 px` (`0 px`) для `Header`, `Sidebar`, `Workspace`, `Mobile Dock` и контента при открытии/закрытии `Popover`, `DropdownMenu`, `ServiceSwitcher`, `Modal`, вложенного `ConfirmDialog`, `BottomSheet` и `GlobalSearch` (со скроллом, без скролла, в светлой и тёмной темах).
+
+## 4. Версия и публикация
+
+- **Новая версия**: `0.1.1`
+- **Git-тег**: `v0.1.1`

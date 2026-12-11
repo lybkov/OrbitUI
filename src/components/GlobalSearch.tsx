@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, ChevronRight, CornerDownLeft, RefreshCw, Search, X
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../lib/cn";
+import { useScrollLock } from "../lib/scrollLock";
 import { InlineLoader } from "./FluidLoader";
 import { useTheme } from "../theme/ThemeProvider";
 
@@ -185,7 +186,6 @@ export function GlobalSearchProvider({
   const inputRef = useRef<HTMLInputElement>(null);
   const mobileInputRef = useRef<HTMLInputElement>(null);
   const prevAccountRef = useRef<string | null>(accountKey);
-  const savedScrollYRef = useRef(0);
   const prevFocusRef = useRef<HTMLElement | null>(null);
 
   const enabledProviders = useMemo(
@@ -249,12 +249,10 @@ export function GlobalSearchProvider({
   }, [open, accountKey]);
 
   const isMobileOverlayOpen = open && isMobile;
+  useScrollLock(open);
 
   useEffect(() => {
     if (!isMobileOverlayOpen) return;
-    savedScrollYRef.current = window.scrollY;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
 
     const vv = window.visualViewport;
     const syncViewport = () => {
@@ -278,10 +276,8 @@ export function GlobalSearchProvider({
       vv?.removeEventListener("resize", syncViewport);
       vv?.removeEventListener("scroll", syncViewport);
       window.removeEventListener("resize", syncViewport);
-      document.body.style.overflow = prevOverflow;
       setVvHeight(null);
       setVvTop(0);
-      window.scrollTo(0, savedScrollYRef.current);
       prevFocusRef.current?.focus?.();
     };
   }, [isMobileOverlayOpen]);

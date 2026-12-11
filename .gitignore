@@ -4,6 +4,7 @@ dist-showcase
 M1
 M1.2
 M1.3
+M1.4
 *.tgz
 .DS_Store
 coverage

@@ -5,7 +5,7 @@
 ## 1. Установка и подключение
 
 ```bash
-npm install github:lybkov/orbitui#v0.1.0
+npm install github:lybkov/orbitui#v0.1.1
 ```
 
 Входная точка приложения:
@@ -38,6 +38,7 @@ export default function App() {
 4. **Не дублировать `ServiceSwitcher` и не подменять его статическим списком** — по умолчанию он использует `https://my.lybkov.ru/api/v1/public/services/menu`, кэширует ответ в `localStorage` и безопасно рендерит SVG через `DOMParser`.
 5. **Использовать CSS-токены** (`--bg`, `--surface`, `--raised`, `--input`, `--text`, `--heading`, `--secondary`, `--muted`, `--border`, `--divider`, `--accent`, `--accent-ink`, `--accent-solid`, `--accent-soft`, `--success`, `--warning`, `--danger`) вместо захардкоженных цветов.
 6. **Единый стандарт загрузки — Fluid Shape**: не использовать сторонние спиннеры или `animate-spin`. Для любых состояний загрузки применять `FluidLoader`, `InlineLoader`, `PageLoader`, `AppLoader` или `PageSkeleton`.
+7. **Неизменность геометрии фонового интерфейса**: открытие любых модальных и немодальных всплывающих окон (`Modal`, `BottomSheet`, `ConfirmDialog`, `GlobalSearch`, `Popover`, `DropdownMenu`, `ServiceSwitcher`, `Tooltip`) не должно сдвигать или сжимать фоновый интерфейс (`0 px`). Запрещено добавлять `padding-right` / `margin-right` на `body`; для кастомных оверлеев использовать `useScrollLock(open)` / `acquireScrollLock()`.
 
 ## 3. Провайдер и оболочка
 

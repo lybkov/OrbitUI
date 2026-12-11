@@ -1,5 +1,6 @@
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { MouseEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { cn } from "../lib/cn";
+import { useOptionalOrbitNavigate } from "../lib/navigation";
 import { Card } from "./Card";
 import { CardHeader } from "./CardHeader";
 import { DateOnly } from "./DatePicker";
@@ -226,9 +227,28 @@ export function BentoCard({
   children,
   className,
 }: BentoCardProps) {
+  const onNavigate = useOptionalOrbitNavigate();
+  const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      href &&
+      href.startsWith("/") &&
+      !href.startsWith("//") &&
+      onNavigate &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.shiftKey &&
+      !e.altKey &&
+      e.button === 0
+    ) {
+      e.preventDefault();
+      onNavigate(href);
+    }
+  };
+
   const titleNode = href ? (
     <a
       href={href}
+      onClick={handleLinkClick}
       className="inline-flex items-center min-w-0 max-w-full min-h-[44px] md:min-h-0 -my-2.5 md:my-0 hover:text-[var(--accent)] transition-colors focus:outline-none break-words"
     >
       <span>{title}</span>
@@ -275,6 +295,23 @@ export function BentoMetric({
 }: BentoMetricProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [compactHeader, setCompactHeader] = useState(false);
+  const onNavigate = useOptionalOrbitNavigate();
+  const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      href &&
+      href.startsWith("/") &&
+      !href.startsWith("//") &&
+      onNavigate &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.shiftKey &&
+      !e.altKey &&
+      e.button === 0
+    ) {
+      e.preventDefault();
+      onNavigate(href);
+    }
+  };
 
   useEffect(() => {
     const el = cardRef.current;
@@ -323,6 +360,7 @@ export function BentoMetric({
               {href ? (
                 <a
                   href={href}
+                  onClick={handleLinkClick}
                   className="inline-flex items-center min-h-[44px] -my-2 hover:text-[var(--accent)] transition-colors focus:outline-none break-words"
                 >
                   <span>{title}</span>

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { ReactNode, useMemo, useState } from "react";
 import { cn } from "../lib/cn";
+import { OrbitNavigationContext } from "../lib/navigation";
 import { ThemeMode, useOptionalTheme, useTheme } from "../theme/ThemeProvider";
 import {
   GlobalSearchProvider,
@@ -23,7 +24,7 @@ import { BottomSheet } from "./Modal";
 import { ProfileMenu, getUserInitials } from "./ProfileMenu";
 import { ServiceState, ServiceStatus } from "./ServiceStatus";
 import { DEFAULT_SERVICE_MENU_API_URL, ServiceSwitcher } from "./ServiceSwitcher";
-import { Tooltip } from "./Tooltip";
+import { Tooltip, TooltipProvider } from "./Tooltip";
 
 export interface AppNavItem {
   id: string;
@@ -566,39 +567,40 @@ function AppShellFrame({
         />
       </header>
 
-      {!isMobileOverlayOpen && (
-        <header className="md:hidden sticky top-0 z-[var(--z-shell)] h-[calc(56px+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] px-3 flex items-center justify-between gap-2 glass border-x-0 border-t-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                onClick={() => homeItem && onSelectNav(homeItem)}
-                className="text-[24px] leading-[28px] font-bold tracking-tight text-[var(--text)] rounded-lg px-1 min-h-[44px] inline-flex items-center shrink-0 cursor-pointer"
-              >
-                {brandNode}
-              </button>
-              <ServiceSwitcher
-                apiUrl={serviceSwitcherUrl}
-                currentServiceUrl={currentServiceUrl}
-              />
-            </div>
-            {sectionTitle && (
-              <span
-                className="text-[14px] leading-[20px] font-medium text-[var(--secondary)] truncate border-l border-[var(--divider)] pl-2.5"
-                title={sectionTitle}
-              >
-                {sectionTitle}
-              </span>
-            )}
+      <header
+        aria-hidden={isMobileOverlayOpen || undefined}
+        className="md:hidden sticky top-0 z-[var(--z-shell)] h-[calc(56px+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] px-3 flex items-center justify-between gap-2 glass border-x-0 border-t-0"
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => homeItem && onSelectNav(homeItem)}
+              className="text-[24px] leading-[28px] font-bold tracking-tight text-[var(--text)] rounded-lg px-1 min-h-[44px] inline-flex items-center shrink-0 cursor-pointer"
+            >
+              {brandNode}
+            </button>
+            <ServiceSwitcher
+              apiUrl={serviceSwitcherUrl}
+              currentServiceUrl={currentServiceUrl}
+            />
           </div>
+          {sectionTitle && (
+            <span
+              className="text-[14px] leading-[20px] font-medium text-[var(--secondary)] truncate border-l border-[var(--divider)] pl-2.5"
+              title={sectionTitle}
+            >
+              {sectionTitle}
+            </span>
+          )}
+        </div>
 
-          <HeaderRightActions
-            appName={appName}
-            serviceStatus={serviceStatus}
-            headerActions={headerActions}
-          />
-        </header>
-      )}
+        <HeaderRightActions
+          appName={appName}
+          serviceStatus={serviceStatus}
+          headerActions={headerActions}
+        />
+      </header>
 
       <OrbitSidebar
         navigation={navigation}
@@ -704,7 +706,7 @@ export function AppShell({
 
     const appearanceEntries: SearchEntry[] = [
       {
-        id: "appearance:light",
+        id: "theme:light",
         title: "Светлая тема",
         subtitle: "Оформление",
         kind: "appearance",
@@ -713,7 +715,7 @@ export function AppShell({
         onSelect: () => setThemeMode("light"),
       },
       {
-        id: "appearance:dark",
+        id: "theme:dark",
         title: "Тёмная тема",
         subtitle: "Оформление",
         kind: "appearance",
@@ -722,7 +724,7 @@ export function AppShell({
         onSelect: () => setThemeMode("dark"),
       },
       {
-        id: "appearance:system",
+        id: "theme:system",
         title: "Системная тема",
         subtitle: "Оформление",
         kind: "appearance",
@@ -736,39 +738,43 @@ export function AppShell({
   }, [navigation, searchEntries, setThemeMode]);
 
   return (
-    <GlobalSearchProvider
-      entries={mergedEntries}
-      providers={mergedProviders}
-      accountKey={user?.accountKey}
-      activeContext={searchContext}
-      onNavigate={(route, external) => {
-        if (external) {
-          window.open(route, "_blank", "noopener,noreferrer");
-        } else {
-          if (activePath === undefined) {
-            setInternalPath(route);
-          }
-          onNavigate?.(route);
-        }
-      }}
-    >
-      <AppShellFrame
-        appName={appName}
-        appLogo={appLogo}
-        sectionTitle={sectionTitle}
-        navigation={navigation}
-        currentPath={currentPath}
-        onSelectNav={handleSelectNav}
-        serviceSwitcherUrl={serviceSwitcherUrl}
-        currentServiceUrl={currentServiceUrl}
-        serviceStatus={serviceStatus}
-        headerActions={headerActions}
-        userName={user?.name ?? "Профиль"}
-        roleLabel={user?.roleLabel ?? "Учётная запись"}
-        onLogout={onLogout}
-      >
-        {children}
-      </AppShellFrame>
-    </GlobalSearchProvider>
+    <TooltipProvider>
+      <OrbitNavigationContext.Provider value={onNavigate ? (to) => onNavigate(to) : null}>
+        <GlobalSearchProvider
+          entries={mergedEntries}
+          providers={mergedProviders}
+          accountKey={user?.accountKey}
+          activeContext={searchContext}
+          onNavigate={(route, external) => {
+            if (external) {
+              window.open(route, "_blank", "noopener,noreferrer");
+            } else {
+              if (activePath === undefined) {
+                setInternalPath(route);
+              }
+              onNavigate?.(route);
+            }
+          }}
+        >
+          <AppShellFrame
+            appName={appName}
+            appLogo={appLogo}
+            sectionTitle={sectionTitle}
+            navigation={navigation}
+            currentPath={currentPath}
+            onSelectNav={handleSelectNav}
+            serviceSwitcherUrl={serviceSwitcherUrl}
+            currentServiceUrl={currentServiceUrl}
+            serviceStatus={serviceStatus}
+            headerActions={headerActions}
+            userName={user?.name ?? "Профиль"}
+            roleLabel={user?.roleLabel ?? "Учётная запись"}
+            onLogout={onLogout}
+          >
+            {children}
+          </AppShellFrame>
+        </GlobalSearchProvider>
+      </OrbitNavigationContext.Provider>
+    </TooltipProvider>
   );
 }

@@ -2,6 +2,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { CSSProperties, ReactNode, RefObject, useEffect, useState } from "react";
 import { cn } from "../lib/cn";
+import { useScrollLock } from "../lib/scrollLock";
 
 export function useIsMobileViewport(): boolean {
   const [isMobile, setIsMobile] = useState(() =>
@@ -63,6 +64,7 @@ export function Modal({
   initialFocusRef,
   className,
 }: ModalProps) {
+  useScrollLock(open);
   return (
     <DialogPrimitive.Root
       open={open}
@@ -158,6 +160,7 @@ export function BottomSheet({
   initialFocusRef,
   className,
 }: BottomSheetProps) {
+  useScrollLock(open);
   return (
     <DialogPrimitive.Root
       open={open}

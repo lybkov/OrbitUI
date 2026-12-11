@@ -274,3 +274,9 @@ export {
   type ThemeSyncStatus,
 } from "./theme/ThemeProvider";
 export { cn } from "./lib/cn";
+export {
+  acquireScrollLock,
+  getScrollLockCount,
+  releaseScrollLock,
+  useScrollLock,
+} from "./lib/scrollLock";

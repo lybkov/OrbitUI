@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.1] - 2026-12-11
+
+### Fixed
+- Устранено сжатие и сдвиг фонового интерфейса при открытии всплывающих окон (`Modal`, `BottomSheet`, `ConfirmDialog`, `GlobalSearch`, `DropdownMenu`, `ServiceSwitcher`).
+- Добавлен единый менеджер блокировки прокрутки с подсчётом ссылок (`src/lib/scrollLock.ts`: `acquireScrollLock`, `releaseScrollLock`, `useScrollLock`) для корректной поддержки вложенных окон и сохранения `window.scrollY`.
+- В `src/styles/globals.css` добавлен `scrollbar-gutter: stable` на `html`, `overflow-x: clip` вместо `overflow-x: hidden`, и нейтрализовано добавление `margin-right`/`padding-right`/`overflow: hidden` на `body[data-scroll-locked]` со стороны `react-remove-scroll-bar`.
+- `DropdownMenu` переведён в немодальный режим (`modal={false}`) по умолчанию.
+- В `SegmentedControl` добавлен `max-w-full overflow-x-auto` для предотвращения горизонтального переполнения на мобильных экранах.
+
 ## [0.1.0] - 2026-12-11 (M1 + M1.1 + M1.2 + M1.3)
 
 ### Fixed (M1.3)

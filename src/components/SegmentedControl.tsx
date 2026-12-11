@@ -30,7 +30,7 @@ export function SegmentedControl<T extends string = string>({
       role="group"
       aria-label={ariaLabel}
       className={cn(
-        "inline-flex items-center gap-[3px] rounded-full bg-[var(--input)] p-[3px] min-h-[44px] md:min-h-[var(--button-h)]",
+        "inline-flex items-center gap-[3px] rounded-full bg-[var(--input)] p-[3px] min-h-[44px] md:min-h-[var(--button-h)] max-w-full overflow-x-auto orb-scrollbar",
         fullWidth && "w-full",
         className,
       )}
@@ -45,7 +45,7 @@ export function SegmentedControl<T extends string = string>({
             disabled={opt.disabled}
             onClick={() => onChange(opt.id)}
             className={cn(
-              "inline-flex items-center justify-center gap-1.5 rounded-full px-3 min-h-[44px] md:min-h-[calc(var(--button-h)-6px)] text-[13px] leading-[18px] font-medium transition-[background-color,color] duration-[120ms] ease-[var(--ease)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
+              "inline-flex items-center justify-center gap-1.5 rounded-full px-3 min-h-[44px] md:min-h-[calc(var(--button-h)-6px)] text-[13px] leading-[18px] font-medium whitespace-nowrap shrink-0 transition-[background-color,color] duration-[120ms] ease-[var(--ease)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
               fullWidth && "flex-1",
               selected
                 ? "bg-[var(--accent-soft)] text-[var(--accent-ink)]"
