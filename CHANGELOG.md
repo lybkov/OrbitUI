@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.1] - 2026-12-11 (M1.1)
+
+### Fixed & Changed
+- **Изоляция CSS (`prefix(orb)`)**: все Tailwind-утилиты внутри `@lybkov/orbitui/styles.css` изолированы префиксом `orb:`, что устраняет конфликты с Tailwind CSS потребителя и необходимость `@source` в проектах-потребителях.
+- **Кнопка `danger` / `destructive`**: переведена на семантический токен `--button-danger-text` (`var(--on-accent)`) вместо захардкоженных классов.
+- **`AppShell` & `Bento`**: исправлены ID пунктов смены темы (`theme:light` / `theme:dark` / `theme:system`) в `GlobalSearch`, добавлен `TooltipProvider` в `AppShell` для автономного использования и контекст SPA-навигации `OrbitNavigationContext` для внутренних `href` в Bento-карточках.
+- **`Button`**: `<InlineLoader />` при `loading` скрыт от screen readers (`aria-hidden="true"`), чтобы сохранять доступное имя кнопки.
+- **`PageToolbar`**: `measureGroupNode` сохраняется в DOM и в ветке `pairPrimaryWithStart`, устраняя осцилляцию и overflow на узких вьюпортах (`430px`).
+
 ## [0.1.1] - 2026-12-11
 
 ### Fixed
