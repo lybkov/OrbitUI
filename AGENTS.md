@@ -13,3 +13,14 @@
 - Back-навигация и стандартные заголовки принадлежат библиотеке. Дополнительные группы/разделы регистрируются публичным SettingsRegistry; специфичные группы не входят в универсальный стандарт.
 - Для инфраструктурных ресурсов обязателен InfrastructureCard. Запрещены локальные аналоги, копирование компонентов и CSS-переопределения. Приложения передают данные и обработчики; библиотека определяет представление.
 - CPU units всегда задаются явно (ratio либо percent); bytes/seconds/ISO передаются без эвристик единиц. Неизвестные данные не превращать в нули; историю не генерировать.
+
+## Collections and diagnostics standard
+
+Required standards: SettingsPage for settings (including Diagnostics), GlobalSearch for application-wide search,
+ServiceStatus for system state, ResourceCollection/ResourceCard/ResourceListItem for resources,
+ViewModeSwitcher for grid/list selection, ResourceSummary for quick filters, OperationProgress for operations,
+VersionComparison for versions, Wizard/WizardStep/OptionCard for multistep actions, Checkbox for boolean settings,
+and ActionMenu for context actions. InfrastructureCard and bar Sparkline remain supported for monitoring.
+No duplicate local search, persistent noncritical global banners, invented metrics, dead actions or application-local visual substitutes.
+Specialized selectors may search their options. Object errors stay in objects, validation errors near fields;
+critical access failures block protected operations. Use centralized technical formatting.

@@ -1,3 +1,8 @@
+import { useState } from "react";
+import { Popover } from "./Popover";
+import { BottomSheet, useIsMobileViewport } from "./Modal";
+import { Button } from "./Button";
+import { DiagnosticRecord, StatusIndicator } from "./DiagnosticsPage";
 import { cn } from "../lib/cn";
 
 export type ServiceState =
@@ -15,6 +20,9 @@ export interface ServiceStatusProps {
   serviceName?: string;
   detail?: string;
   pendingCount?: number;
+  problems?: readonly DiagnosticRecord[];
+  onDiagnostics?: () => void;
+  labels?: { title: string; diagnostics: string; normal: string; problems: string };
 }
 
 const STATE_META: Record<
@@ -97,11 +105,12 @@ const STATE_META: Record<
   },
 };
 
-export function ServiceStatus({
+function ServiceStatusValue({
   state,
   detail,
+  displayLabel,
   pendingCount = 0,
-}: ServiceStatusProps) {
+}: ServiceStatusProps & { displayLabel?: string }) {
   const meta = STATE_META[state] ?? STATE_META.unknown;
   const accessibleText = detail ? `${meta.label}. ${detail}` : meta.label;
 
@@ -138,7 +147,7 @@ export function ServiceStatus({
           meta.colorClass,
         )}
       >
-        {meta.shortLabel}
+        {displayLabel || meta.shortLabel}
       </span>
       {pendingCount > 0 && (
         <span
@@ -148,4 +157,34 @@ export function ServiceStatus({
       )}
     </div>
   );
+}
+
+
+export function SystemStatusPopover({ items, title = "Состояние системы", diagnosticsLabel = "Открыть диагностику", onDiagnostics }: {
+  items: readonly DiagnosticRecord[]; title?: string; diagnosticsLabel?: string; onDiagnostics?: () => void;
+}) {
+  return <section aria-label={title} className="orb:space-y-3"><h2 className="orb:font-semibold">{title}</h2>
+    {items.map(item => <div key={item.id} className="orb:flex orb:items-start orb:justify-between orb:gap-2">
+      <div className="orb:min-w-0"><p className="orb:text-sm orb:font-medium">{item.name}</p><p className="orb:text-xs orb:text-[var(--secondary)]">{item.message}</p></div>
+      <StatusIndicator status={item.status} label={item.status === "healthy" ? "✓" : item.status === "unknown" ? "—" : "!"} />
+    </div>)}{onDiagnostics && <Button variant="secondary" onClick={onDiagnostics}>{diagnosticsLabel}</Button>}
+  </section>;
+}
+export function ServiceStatus(props: ServiceStatusProps) {
+  const [open, setOpen] = useState(false);
+  const mobile = useIsMobileViewport();
+  if (!props.problems) return <ServiceStatusValue {...props} />;
+  const items = [...new Map(props.problems.map(item => [item.id, item])).values()];
+  const active = items.filter(item => item.status !== "healthy");
+  const state: ServiceState = active.some(item => item.status === "error") ? "error"
+    : active.some(item => item.status === "warning") ? "degraded"
+    : active.length ? "unknown" : items.length ? "healthy" : "unknown";
+  const labels = props.labels ?? { title: "Состояние системы", diagnostics: "Открыть диагностику", normal: "Всё работает", problems: "Проблем" };
+  const trigger = <button type="button" aria-label={`${labels.title}: ${active.length}`} aria-expanded={open}
+    className="orb:cursor-pointer orb:rounded-full orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)]" onClick={mobile ? () => setOpen(true) : undefined}>
+    <ServiceStatusValue state={state} displayLabel={active.length ? `${labels.problems}: ${active.length}` : labels.normal} />
+  </button>;
+  const content = <SystemStatusPopover items={items} title={labels.title} diagnosticsLabel={labels.diagnostics} onDiagnostics={props.onDiagnostics ? () => { setOpen(false); props.onDiagnostics?.(); } : undefined} />;
+  return mobile ? <>{trigger}<BottomSheet open={open} onOpenChange={setOpen} title={labels.title}>{content}</BottomSheet></>
+    : <Popover open={open} onOpenChange={setOpen} trigger={trigger}>{content}</Popover>;
 }

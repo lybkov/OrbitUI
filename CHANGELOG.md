@@ -1,3 +1,7 @@
+# 0.11.0
+
+Universal resource collections and operation/version slots, system status popover, diagnostics page and persistent-step wizard. Existing InfrastructureCard and ServiceStatus APIs remain supported.
+
 ## 0.10.0 — 2026-12-12
 
 - InfrastructureCard with explicit resource states, typed metrics/actions, stable layout and genuine optional CPU history.

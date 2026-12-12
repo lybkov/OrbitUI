@@ -22,7 +22,7 @@ import {
 } from "./GlobalSearch";
 import { BottomSheet } from "./Modal";
 import { ProfileMenu, getUserInitials } from "./ProfileMenu";
-import { ServiceState, ServiceStatus } from "./ServiceStatus";
+import { ServiceState, ServiceStatus, ServiceStatusProps } from "./ServiceStatus";
 import { DEFAULT_SERVICE_MENU_API_URL, ServiceSwitcher } from "./ServiceSwitcher";
 import { Tooltip, TooltipProvider } from "./Tooltip";
 
@@ -45,7 +45,7 @@ export interface AppShellUser {
   accountKey?: string | null;
 }
 
-export interface AppShellServiceStatus {
+export interface AppShellServiceStatus extends ServiceStatusProps {
   state: ServiceState;
   serviceName?: string;
   detail?: string;
@@ -100,6 +100,7 @@ function HeaderRightActions({
 
       {serviceStatus && (
         <ServiceStatus
+          {...serviceStatus}
           state={serviceStatus.state}
           serviceName={serviceStatus.serviceName ?? appName}
           detail={serviceStatus.detail}

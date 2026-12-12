@@ -3,11 +3,12 @@ import { createRoot } from "react-dom/client";
 import "../src/styles/globals.css";
 import App from "./App";
 import InfrastructureDemo from "./InfrastructureDemo";
+import CollectionsDemo from "./CollectionsDemo";
 import SettingsDemo from "./SettingsDemo";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {new URLSearchParams(location.search).has("infrastructureDemo") ? (
+    {new URLSearchParams(location.search).has("collectionsDemo") ? <CollectionsDemo /> : new URLSearchParams(location.search).has("infrastructureDemo") ? (
       <InfrastructureDemo />
     ) : new URLSearchParams(location.search).has("settingsDemo") ? (
       <SettingsDemo />

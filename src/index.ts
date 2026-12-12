@@ -330,3 +330,9 @@ export * from "./components/SettingsPage";
 
 export * from "./components/InfrastructureCard";
 export * from "./lib/metrics";
+
+export * from "./components/ResourceCollection";
+
+export * from "./components/DiagnosticsPage";
+
+export * from "./components/Wizard";

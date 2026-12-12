@@ -24,6 +24,14 @@ export interface ResourceCardProps {
   metrics?: ResourceMetric[];
   tags?: ReactNode;
   actions?: ReactNode;
+  description?: ReactNode;
+  status?: ReactNode;
+  metadata?: ReactNode;
+  operation?: ReactNode;
+  versions?: ReactNode;
+  warnings?: ReactNode;
+  children?: ReactNode;
+  presentation?: "card" | "list";
   className?: string;
 }
 
@@ -37,12 +45,12 @@ export function ResourceCard({
   metrics,
   tags,
   actions,
-  className,
+  className, description, status, metadata, operation, versions, warnings, children, presentation = "card",
 }: ResourceCardProps) {
   const tone = state === "error" ? "danger" : state === "degraded" ? "warning" : "accent";
 
   return (
-    <Card className={cn("orb:flex orb:flex-col orb:justify-between orb:gap-4", className)}>
+    <Card className={cn("orb:flex orb:flex-col orb:gap-3 orb:min-w-0", presentation === "list" && "orb:md:grid orb:md:grid-cols-2 orb:md:items-center", className)}>
       <div className="orb:flex orb:items-start orb:justify-between orb:gap-3">
         <div className="orb:flex orb:items-center orb:gap-3 orb:min-w-0">
           <IconTile icon={icon} size="md" tone={tone} />
@@ -71,11 +79,17 @@ export function ResourceCard({
         </div>
 
         <div className="orb:flex orb:items-center orb:gap-2 orb:shrink-0">
-          <ServiceStatus state={state} serviceName={stateLabel} />
+          {status ?? <ServiceStatus state={state} serviceName={stateLabel} />}
           {actions}
         </div>
       </div>
 
+      {description && <div className="orb:text-xs orb:text-[var(--secondary)] orb:break-words">{description}</div>}
+      {metadata && <div className="orb:flex orb:flex-wrap orb:gap-2 orb:text-xs">{metadata}</div>}
+      {operation}
+      {versions}
+      {warnings}
+      {children}
       {metrics && metrics.length > 0 && (
         <div className="orb:space-y-2.5">
           {metrics.map((m) => (
