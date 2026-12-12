@@ -10,3 +10,18 @@ M1.4
 coverage
 test-results
 playwright-report
+
+# Local reports, archives and private integration/runtime materials
+REPORT*.md
+/reports/
+/.runtime/
+/.local-docs/
+/.reference/
+*.zip
+*.tar
+*.tar.gz
+*.pem
+*.key
+.env
+.env.*
+!.env.example
