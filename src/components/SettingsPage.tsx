@@ -1,0 +1,592 @@
+import { ReactNode, useState } from "react";
+import {
+  Activity,
+  ArrowLeft,
+  Bell,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Lock,
+  Palette,
+  Settings,
+  ShieldCheck,
+  type LucideIcon,
+} from "lucide-react";
+import { SettingsCard, SettingRow } from "./SettingsGroup";
+import { PageContainer } from "./PageContainer";
+import { PageHeading } from "./PageHeading";
+import { IconTile, type IconTileTone } from "./IconTile";
+import { Input } from "./Input";
+import { Button } from "./Button";
+import { Alert } from "./Alert";
+import { EmptyState } from "./States";
+import { PageSkeleton } from "./PageSkeleton";
+import { ThemeSelector } from "./ThemeSelector";
+import { AccentColorPicker } from "./AccentColorPicker";
+import { SegmentedControl } from "./SegmentedControl";
+import { Switch } from "./Switch";
+import { useTheme, type Density } from "../theme/ThemeProvider";
+import type { SearchEntry } from "./GlobalSearch";
+
+export const SETTINGS_GROUPS = [
+  { id: "application", title: "Приложение" },
+  { id: "integrations", title: "Интеграции" },
+  { id: "deployment", title: "Развёртывание" },
+  { id: "maintenance", title: "Обслуживание" },
+] as const;
+export type SettingsGroupId = (typeof SETTINGS_GROUPS)[number]["id"];
+export interface SettingsCapabilities {
+  authenticated?: boolean;
+  auth?: boolean;
+  notifications?: boolean;
+}
+export interface SettingsSectionDefinition {
+  id: string;
+  title: string;
+  description: string;
+  group: SettingsGroupId;
+  icon: LucideIcon;
+  tone: IconTileTone;
+  order: number;
+}
+const STANDARD = [
+  {
+    id: "appearance",
+    title: "Оформление",
+    description: "Тема, цвет, плотность и эффекты",
+    group: "application",
+    icon: Palette,
+    tone: "accent",
+    order: 10,
+  },
+  {
+    id: "general",
+    title: "Основные",
+    description: "Часовой пояс и общие параметры",
+    group: "application",
+    icon: Settings,
+    tone: "neutral",
+    order: 20,
+  },
+  {
+    id: "security",
+    title: "Безопасность и сессии",
+    description: "Текущая сессия и управление доступом",
+    group: "application",
+    icon: Lock,
+    tone: "warning",
+    order: 30,
+  },
+  {
+    id: "auth",
+    title: "Авторизация",
+    description: "Подключение и диагностика Auth",
+    group: "integrations",
+    icon: ShieldCheck,
+    tone: "success",
+    order: 10,
+  },
+  {
+    id: "notifications",
+    title: "Уведомления",
+    description: "Подключение и проверка уведомлений",
+    group: "integrations",
+    icon: Bell,
+    tone: "warning",
+    order: 20,
+  },
+  {
+    id: "system",
+    title: "Состояние системы",
+    description: "Версии и состояние компонентов",
+    group: "maintenance",
+    icon: Activity,
+    tone: "success",
+    order: 100,
+  },
+] satisfies SettingsSectionDefinition[];
+export const STANDARD_SETTINGS_SECTIONS: readonly Readonly<SettingsSectionDefinition>[] =
+  Object.freeze(STANDARD.map((s) => Object.freeze(s)));
+export class SettingsRegistry {
+  readonly sections: readonly Readonly<SettingsSectionDefinition>[];
+  constructor(
+    capabilities: SettingsCapabilities = {},
+    additional: SettingsSectionDefinition[] = [],
+  ) {
+    const reserved = new Set(STANDARD.map((s) => s.id));
+    const ids = new Set<string>();
+    for (const section of additional) {
+      if (
+        !/^[a-z][a-z0-9-]*$/.test(section.id) ||
+        reserved.has(section.id) ||
+        ids.has(section.id)
+      )
+        throw new Error(
+          "Duplicate or reserved settings section: " + section.id,
+        );
+      if (!SETTINGS_GROUPS.some((g) => g.id === section.group))
+        throw new Error("Unknown settings group");
+      ids.add(section.id);
+    }
+    this.sections = Object.freeze(
+      [
+        ...STANDARD.filter(
+          (s) => s.id !== "security" || capabilities.authenticated,
+        )
+          .filter((s) => s.id !== "auth" || capabilities.auth)
+          .filter(
+            (s) => s.id !== "notifications" || capabilities.notifications,
+          ),
+        ...additional,
+      ]
+        .sort(
+          (a, b) =>
+            SETTINGS_GROUPS.findIndex((g) => g.id === a.group) -
+              SETTINGS_GROUPS.findIndex((g) => g.id === b.group) ||
+            a.order - b.order ||
+            a.id.localeCompare(b.id),
+        )
+        .map((s) => Object.freeze({ ...s })),
+    );
+  }
+  get(id: string) {
+    return this.sections.find((s) => s.id === id);
+  }
+  searchEntries(
+    href: (id: string) => string,
+    onNavigate: (id: string) => void,
+  ): SearchEntry[] {
+    return this.sections.map((s) => ({
+      id: "settings:" + s.id,
+      title: s.title,
+      subtitle: s.description,
+      kind: "setting",
+      keywords: ["Настройки", s.title, s.description],
+      icon: <s.icon />,
+      route: href(s.id),
+      onSelect: () => onNavigate(s.id),
+    }));
+  }
+}
+export function SettingsSectionLink({
+  section,
+  href,
+  onNavigate,
+}: {
+  section: Readonly<SettingsSectionDefinition>;
+  href: string;
+  onNavigate?: () => void;
+}) {
+  return (
+    <a
+      href={href}
+      onClick={(e) => {
+        if (
+          onNavigate &&
+          e.button === 0 &&
+          !e.metaKey &&
+          !e.ctrlKey &&
+          !e.shiftKey &&
+          !e.altKey
+        ) {
+          e.preventDefault();
+          onNavigate();
+        }
+      }}
+      className="orb:flex orb:items-center orb:gap-3 orb:min-h-[64px] orb:px-4 orb:py-3 orb:text-[var(--text)] orb:no-underline orb:hover:bg-[var(--input)] orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent-ink)]"
+    >
+      <IconTile icon={section.icon} tone={section.tone} />
+      <span className="orb:flex-1 orb:min-w-0">
+        <span className="orb:block orb:text-[14px] orb:font-medium">
+          {section.title}
+        </span>
+        <span className="orb:block orb:text-[12px] orb:text-[var(--muted)] orb:break-words">
+          {section.description}
+        </span>
+      </span>
+      <ChevronRight
+        className="orb:w-4 orb:h-4 orb:shrink-0 orb:text-[var(--muted)]"
+        aria-hidden="true"
+      />
+    </a>
+  );
+}
+export function SettingsCategory({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="orb:space-y-2">
+      <h2 className="orb:px-4 orb:text-[13px] orb:font-medium orb:text-[var(--muted)]">
+        {title}
+      </h2>
+      <div className="orb-card orb:!p-0 orb:overflow-hidden orb:divide-y orb:divide-[var(--divider)]">
+        {children}
+      </div>
+    </section>
+  );
+}
+export function SettingsNavigation({
+  registry,
+  href,
+  onNavigate,
+}: {
+  registry: SettingsRegistry;
+  href: (id: string) => string;
+  onNavigate: (id: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const filtered = registry.sections.filter((s) =>
+    (s.title + " " + s.description)
+      .toLocaleLowerCase()
+      .includes(query.trim().toLocaleLowerCase()),
+  );
+  return (
+    <PageContainer contentWidth="reading">
+      <Input
+        id="orbit-settings-search"
+        label="Поиск настроек"
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      <nav
+        aria-label="Разделы настроек"
+        className="orb:space-y-[var(--section-gap)]"
+      >
+        {SETTINGS_GROUPS.map((g) => {
+          const sections = filtered.filter((s) => s.group === g.id);
+          return sections.length > 0 ? (
+            <SettingsCategory key={g.id} title={g.title}>
+              {sections.map((s) => (
+                <SettingsSectionLink
+                  key={s.id}
+                  section={s}
+                  href={href(s.id)}
+                  onNavigate={() => onNavigate(s.id)}
+                />
+              ))}
+            </SettingsCategory>
+          ) : null;
+        })}
+      </nav>
+      {!filtered.length && (
+        <EmptyState
+          title="Разделы не найдены"
+          description="Попробуйте другой запрос."
+        />
+      )}
+    </PageContainer>
+  );
+}
+export function SettingsSectionPage({
+  section,
+  onBack,
+  children,
+  loading,
+  error,
+  dirty,
+}: {
+  section: Readonly<SettingsSectionDefinition>;
+  onBack: () => void;
+  children: ReactNode;
+  loading?: boolean;
+  error?: string;
+  dirty?: boolean;
+}) {
+  return (
+    <PageContainer contentWidth="reading">
+      <Button variant="ghost" onClick={onBack}>
+        <ArrowLeft aria-hidden="true" />
+        Все настройки
+      </Button>
+      <PageHeading title={section.title} description={section.description} />
+      {dirty && (
+        <Alert title="Есть несохранённые изменения">
+          Сохраните параметры перед выходом из раздела. Черновик сохраняется при
+          переходах внутри приложения.
+        </Alert>
+      )}
+      {error && (
+        <Alert title="Не удалось выполнить действие" tone="danger">
+          {error}
+        </Alert>
+      )}
+      {loading ? <PageSkeleton variant="form" /> : children}
+    </PageContainer>
+  );
+}
+export function SettingsPage({
+  registry,
+  activeId,
+  onNavigate,
+  href,
+  renderSection,
+  dirty = false,
+  loading = false,
+  error,
+}: {
+  registry: SettingsRegistry;
+  activeId?: string | null;
+  onNavigate: (id: string | null) => void;
+  href: (id: string) => string;
+  renderSection: (section: Readonly<SettingsSectionDefinition>) => ReactNode;
+  dirty?: boolean;
+  loading?: boolean;
+  error?: string;
+}) {
+  const section = activeId ? registry.get(activeId) : undefined;
+  if (activeId && !section)
+    return (
+      <PageContainer>
+        <Button onClick={() => onNavigate(null)}>Все настройки</Button>
+        <EmptyState
+          title="Раздел настроек не найден"
+          description="Вернитесь к списку доступных настроек."
+        />
+      </PageContainer>
+    );
+  return section ? (
+    <SettingsSectionPage
+      section={section}
+      onBack={() => onNavigate(null)}
+      dirty={dirty}
+      loading={loading}
+      error={error}
+    >
+      {renderSection(section)}
+    </SettingsSectionPage>
+  ) : (
+    <PageContainer>
+      <PageHeading title="Настройки" />
+      <SettingsNavigation
+        registry={registry}
+        href={href}
+        onNavigate={onNavigate}
+      />
+    </PageContainer>
+  );
+}
+export interface AppearancePreferences {
+  theme: "light" | "dark" | "system";
+  accentColor: string | null;
+  density: Density;
+  glassEffects: boolean;
+  animations: boolean;
+}
+export function AppearanceSettings({
+  onChange,
+}: {
+  onChange?: (value: AppearancePreferences) => void;
+}) {
+  const t = useTheme();
+  const changed = (patch: Partial<AppearancePreferences>) =>
+    onChange?.({
+      theme: t.theme,
+      accentColor: t.accentColor,
+      density: t.density,
+      glassEffects: t.glassEffects,
+      animations: t.animations,
+      ...patch,
+    });
+  return (
+    <SettingsCard title="Оформление">
+      <SettingRow title="Тема">
+        <ThemeSelector onSelect={(theme) => changed({ theme })} />
+      </SettingRow>
+      <SettingRow title="Акцентный цвет">
+        <AccentColorPicker
+          onSelect={(accentColor) => changed({ accentColor })}
+        />
+      </SettingRow>
+      <SettingRow
+        title="Плотность интерфейса"
+        control={
+          <SegmentedControl
+            aria-label="Плотность интерфейса"
+            value={t.density}
+            options={[
+              { id: "compact", label: "Компактная" },
+              { id: "normal", label: "Обычная" },
+              { id: "wide", label: "Широкая" },
+            ]}
+            onChange={(v) => {
+              t.setDensity(v as Density);
+              changed({ density: v as Density });
+            }}
+          />
+        }
+      />
+      <SettingRow
+        title="Эффект матового стекла"
+        control={
+          <Switch
+            label="Эффект матового стекла"
+            checked={t.glassEffects}
+            onCheckedChange={(v) => {
+              t.setGlassEffects(v);
+              changed({ glassEffects: v });
+            }}
+          />
+        }
+      />
+      <SettingRow
+        title="Плавные переходы"
+        control={
+          <Switch
+            label="Плавные переходы"
+            checked={t.animations}
+            onCheckedChange={(v) => {
+              t.setAnimations(v);
+              changed({ animations: v });
+            }}
+          />
+        }
+      />
+    </SettingsCard>
+  );
+}
+export function GeneralSettings({
+  timezone,
+  onTimezoneChange,
+  children,
+}: {
+  timezone: string;
+  onTimezoneChange: (value: string) => void;
+  children?: ReactNode;
+}) {
+  return (
+    <SettingsCard title="Основные">
+      <SettingRow title="Часовой пояс">
+        <Input
+          id="settings-timezone"
+          label="Часовой пояс"
+          value={timezone}
+          onChange={(e) => onTimezoneChange(e.target.value)}
+        />
+      </SettingRow>
+      {children}
+    </SettingsCard>
+  );
+}
+export function IntegrationSettingsCard({
+  title,
+  status,
+  children,
+  actions,
+  error,
+}: {
+  title: string;
+  status?: string;
+  children?: ReactNode;
+  actions?: ReactNode;
+  error?: string;
+}) {
+  return (
+    <SettingsCard title={title} description={status} end={actions}>
+      {error && (
+        <Alert title="Ошибка интеграции" tone="danger">
+          {error}
+        </Alert>
+      )}
+      {children}
+    </SettingsCard>
+  );
+}
+export function AuthSettings(
+  props: Omit<Parameters<typeof IntegrationSettingsCard>[0], "title">,
+) {
+  return <IntegrationSettingsCard title="Авторизация" {...props} />;
+}
+export function NotificationSettings(
+  props: Omit<Parameters<typeof IntegrationSettingsCard>[0], "title">,
+) {
+  return <IntegrationSettingsCard title="Уведомления" {...props} />;
+}
+export function SessionSettings({
+  subject,
+  expiresAt,
+  onLogout,
+  children,
+}: {
+  subject: string;
+  expiresAt?: string;
+  onLogout?: () => void;
+  children?: ReactNode;
+}) {
+  return (
+    <SettingsCard title="Безопасность и сессии">
+      <SettingRow title="Текущая сессия" subtitle={subject} />
+      {expiresAt && <SettingRow title="Действует до" subtitle={expiresAt} />}
+      <SettingRow
+        title="Выход"
+        control={
+          onLogout && (
+            <Button variant="secondary" onClick={onLogout}>
+              Выйти из аккаунта
+            </Button>
+          )
+        }
+      />
+      {children}
+    </SettingsCard>
+  );
+}
+export function SystemStatusSettings({
+  versions,
+  statuses,
+}: {
+  versions: { label: string; value: string }[];
+  statuses: { label: string; value: string }[];
+}) {
+  return (
+    <SettingsCard title="Состояние системы">
+      {[...versions, ...statuses].map((row) => (
+        <SettingRow key={row.label} title={row.label} subtitle={row.value} />
+      ))}
+    </SettingsCard>
+  );
+}
+export function SecretInput({
+  label,
+  value,
+  onChange,
+  configured = false,
+  disabled = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  configured?: boolean;
+  disabled?: boolean;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <Input
+      label={label}
+      aria-label={label}
+      type={visible ? "text" : "password"}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      disabled={disabled}
+      autoComplete="new-password"
+      hint={
+        configured
+          ? "Секрет сохранён. Оставьте поле пустым, чтобы сохранить его."
+          : "Секрет не настроен"
+      }
+      suffix={
+        <Button
+          variant="ghost"
+          aria-label={visible ? "Скрыть секрет" : "Показать секрет"}
+          onClick={() => setVisible(!visible)}
+        >
+          {visible ? <EyeOff /> : <Eye />}
+        </Button>
+      }
+    />
+  );
+}

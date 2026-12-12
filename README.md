@@ -65,3 +65,7 @@ export default function App() {
 - [ORBITUI.md](./ORBITUI.md) — краткий самодостаточный справочник для разработчиков и AI-агентов (API, правила, каталог компонентов).
 - [CHANGELOG.md](./CHANGELOG.md) — история изменений.
 - [REPORT.md](./REPORT.md) — отчёт по этапу M1.
+
+## Central settings (0.9.0)
+
+Use SettingsRegistry and SettingsPage for grouped settings navigation with deep links and GlobalSearch. Standard sections and capability rules are defined by the library; use AppearanceSettings, GeneralSettings, SessionSettings, AuthSettings, NotificationSettings and SystemStatusSettings for supported content. See ORBITUI.md for the complete public contract.

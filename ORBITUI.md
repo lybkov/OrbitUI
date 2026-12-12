@@ -254,3 +254,42 @@ OrbitUI разделяет три поверхностных слоя:
   ]}
 />
 ```
+
+
+## Централизованный стандарт настроек (0.9.0)
+
+Настройки реализуются только публичными компонентами OrbitUI. Запрещены локальные аналоги стандартных разделов, копирование компонентов, CSS-переопределения и сторонние UI-библиотеки. Приложение поставляет данные/API/обработчики, библиотека — оформление, тексты, иконки, порядок и универсальное поведение.
+
+`SettingsRegistry(capabilities, additional)` включает неизменяемые стандартные определения. Группы: application («Приложение»), integrations («Интеграции»), deployment («Развёртывание»), maintenance («Обслуживание»). Пустые группы скрыты. Стандартные разделы нельзя переименовать, заменить или переставить приложением.
+
+| ID | Название | Иконка | Tone | Группа/порядок | Условие |
+|---|---|---|---|---|---|
+| appearance | Оформление | Palette | accent | application/10 | Всегда |
+| general | Основные | Settings | neutral | application/20 | Всегда |
+| security | Безопасность и сессии | Lock | warning | application/30 | authenticated |
+| auth | Авторизация | ShieldCheck | success | integrations/10 | auth |
+| notifications | Уведомления | Bell | warning | integrations/20 | notifications |
+| system | Состояние системы | Activity | success | maintenance/100 | Всегда |
+
+Тоны используют существующие IconTile и semantic tokens. Не входят в стандарт: сервисы, учёт времени, импорт/экспорт, резервное копирование. Дополнительные разделы регистрируются уникальным lowercase ID, description, group, Lucide icon, tone, order. Не регистрируйте будущие функции и не показывайте неподдерживаемые действия.
+
+```tsx
+const registry = new SettingsRegistry({ authenticated: true, auth: true }, [
+  { id: "repository", title: "Репозитории", description: "Подключение источника кода",
+    group: "integrations", order: 30, icon: FolderGit2, tone: "accent" }
+]);
+<SettingsPage registry={registry} activeId={sectionFromRouter}
+  href={id => `/settings/${id}`} onNavigate={navigateSettings}
+  renderSection={section => renderSupportedContent(section.id)} />
+// Передайте результат registry.searchEntries(href, navigateSettings) в AppShell.searchEntries.
+```
+
+SettingsPage использует SettingsNavigation → SettingsCategory → SettingsSectionLink и SettingsSectionPage. Пункт — настоящая ссылка; доступны новая вкладка, модификаторы и прямой URL. Router принадлежит приложению: он синхронизирует activeId с pushState/popstate, поддерживает reload и восстанавливает прокрутку. «Все настройки» всегда ведёт в корень настроек, дополнительное боковое меню не создаётся. При смене раздела оболочка AppShell остаётся смонтированной. Не меняйте ключ оболочки из-за polling/focus/SSE.
+
+В корне — локальный поиск по названиям/описаниям; глобальный поиск использует тот же реестр, capability-фильтрацию и прямые ссылки. Разделы не скрываются в dropdown. Одноколоночные группы адаптируются к ширине экрана, текст переносится, строки имеют touch target не менее 44px. Компоненты используют текущую светлую/тёмную/системную тему и подходят для PWA без отдельных стилей.
+
+Содержимое: AppearanceSettings переиспользует ThemeSelector/AccentColorPicker/SegmentedControl/Switch, включая плотность, матовое стекло и анимации. Опциональный onChange получает полный AppearancePreferences для сохранения сервером. GeneralSettings содержит timezone и children дополнительных параметров. SessionSettings получает subject, expiresAt, optional onLogout и children только поддерживаемого управления сессиями. AuthSettings/NotificationSettings используют IntegrationSettingsCard: status/error/actions/children для issuer/connection, token, test и diagnostics; действий без предоставленных обработчиков нет. SystemStatusSettings получает versions/statuses, показывает только реальные значения, версия Auth SDK добавляется лишь при фактическом использовании SDK. SecretInput никогда не принимает существующее значение секрета от сервера: configured=true означает только его наличие, пустая строка сохраняет существующий секрет по контракту API приложения.
+
+Состояния: section loading → PageSkeleton, error → Alert, dirty → уведомление. Приложение хранит черновики отдельно от фоновых данных, не перезаписывает dirty forms при focus/polling, блокирует потерю черновика при полном закрытии вкладки, показывает результат сохранения/ошибку и предоставляет повтор. Не сбрасывайте форму при сетевой ошибке или 401 reauthentication; секреты не сохраняются в localStorage/sessionStorage/URL. При logout/revocation очищаются секреты/черновики. Долгие операции не блокируют навигацию shell. Повторная авторизация остаётся ответственностью API приложения, настройки библиотеки не создают собственный login.
+
+Пример полной интеграции без API приложения: showcase/SettingsDemo.tsx. Публичные типы и компоненты экспортированы из корня пакета; прежние SettingsGroup/SettingsCard/SettingRow/ThemeSelector/AccentColorPicker сохраняются.

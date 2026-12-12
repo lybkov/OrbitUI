@@ -1,0 +1,138 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { Server } from "lucide-react";
+import {
+  SettingsRegistry,
+  SettingsPage,
+  AppearanceSettings,
+  SessionSettings,
+  SecretInput,
+  OrbitProvider,
+} from "../src";
+describe("Central settings standard", () => {
+  it("always registers standard sections and conditions auth/notifications without application styling", () => {
+    expect(new SettingsRegistry().sections.map((s) => s.id)).toEqual([
+      "appearance",
+      "general",
+      "system",
+    ]);
+    expect(
+      new SettingsRegistry({
+        authenticated: true,
+        auth: true,
+        notifications: true,
+      }).sections.map((s) => s.id),
+    ).toEqual([
+      "appearance",
+      "general",
+      "security",
+      "auth",
+      "notifications",
+      "system",
+    ]);
+    expect(
+      () =>
+        new SettingsRegistry({}, [
+          {
+            id: "appearance",
+            title: "Override",
+            description: "",
+            icon: Server,
+            tone: "accent",
+            group: "application",
+            order: 1,
+          },
+        ]),
+    ).toThrow();
+  });
+  it("groups, filters, preserves deep href and navigates to a section", () => {
+    const navigate = vi.fn();
+    const registry = new SettingsRegistry({ auth: true });
+    render(
+      <SettingsPage
+        registry={registry}
+        href={(id) => "/settings/" + id}
+        onNavigate={navigate}
+        renderSection={() => null}
+      />,
+    );
+    expect(screen.getByRole("link", { name: /Авторизация/ })).toHaveAttribute(
+      "href",
+      "/settings/auth",
+    );
+    fireEvent.change(screen.getByLabelText("Поиск настроек"), {
+      target: { value: "диагностика" },
+    });
+    expect(
+      screen.queryByRole("link", { name: /Оформление/ }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /Авторизация/ }));
+    expect(navigate).toHaveBeenCalledWith("auth");
+    expect(
+      registry
+        .searchEntries((id) => "/settings/" + id, navigate)
+        .every((e) => e.kind === "setting"),
+    ).toBe(true);
+  });
+  it("renders deep section, back, dirty state and useful unknown route", () => {
+    const navigate = vi.fn();
+    const registry = new SettingsRegistry();
+    const view = render(
+      <SettingsPage
+        registry={registry}
+        activeId="general"
+        dirty
+        onNavigate={navigate}
+        href={(id) => id}
+        renderSection={() => "Content"}
+      />,
+    );
+    expect(screen.getByText("Есть несохранённые изменения")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Все настройки" }));
+    expect(navigate).toHaveBeenCalledWith(null);
+    view.rerender(
+      <SettingsPage
+        registry={registry}
+        activeId="missing"
+        onNavigate={navigate}
+        href={(id) => id}
+        renderSection={() => null}
+      />,
+    );
+    expect(screen.getByText("Раздел настроек не найден")).toBeVisible();
+  });
+  it("uses existing appearance controls and emits a complete preference payload", () => {
+    const change = vi.fn();
+    render(
+      <OrbitProvider>
+        <AppearanceSettings onChange={change} />
+      </OrbitProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Тёмная" }));
+    expect(change).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        theme: "dark",
+        density: expect.any(String),
+        animations: expect.any(Boolean),
+      }),
+    );
+    fireEvent.click(screen.getByRole("switch", { name: "Плавные переходы" }));
+    expect(change).toHaveBeenCalled();
+  });
+  it("never returns existing secrets and only renders supported session actions", () => {
+    const change = vi.fn();
+    render(
+      <>
+        <SecretInput label="API key" configured value="" onChange={change} />
+        <SessionSettings subject="owner" />
+      </>,
+    );
+    expect(screen.getByLabelText("API key")).toHaveAttribute(
+      "type",
+      "password",
+    );
+    expect(
+      screen.queryByRole("button", { name: "Выйти из аккаунта" }),
+    ).not.toBeInTheDocument();
+  });
+});

@@ -1,6 +1,14 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import { CSSProperties, ReactNode, RefObject, useCallback, useEffect, useRef, useState } from "react";
+import {
+  CSSProperties,
+  ReactNode,
+  RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "../lib/cn";
 import { OverlayLayerContext, useOverlayLayer } from "../lib/overlayLayer";
 import { useScrollLock } from "../lib/scrollLock";
@@ -13,7 +21,11 @@ export function useIsMobileViewport(): boolean {
   );
 
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    )
+      return;
     const mq = window.matchMedia("(max-width: 767px)");
     const onChange = () => setIsMobile(mq.matches);
     onChange();
@@ -108,6 +120,22 @@ export function Modal({
               initialFocusRef.current.focus();
             }
           }}
+          onKeyDownCapture={(e) => {
+            // React portal event order can differ from Radix's document layer order.
+            // Only the focused dialog handles Escape; nested popups retain priority.
+            const target = e.target as HTMLElement;
+            if (
+              e.key !== "Escape" ||
+              target.closest(".orb-popover, [role='listbox'], [role='menu']") ||
+              target.closest("[data-modal], [data-bottom-sheet]") !==
+                e.currentTarget
+            )
+              return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (!preventClose && childCountRef.current === 0)
+              onOpenChange(false);
+          }}
           onEscapeKeyDown={(e) => {
             if (preventClose) {
               e.preventDefault();
@@ -153,7 +181,11 @@ export function Modal({
                     disabled={preventClose}
                     className="orb:w-11 orb:h-11 orb:md:w-8 orb:md:h-8 orb:-mr-1.5 orb:-mt-1.5 orb:md:m-0 orb:rounded-full orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer orb:shrink-0 orb:disabled:opacity-50 orb:disabled:cursor-not-allowed"
                   >
-                    <X className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
+                    <X
+                      className="orb:w-4 orb:h-4"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                   </DialogPrimitive.Close>
                 </div>
               )}
@@ -249,6 +281,24 @@ export function BottomSheet({
                 initialFocusRef.current.focus();
               }
             }}
+            onKeyDownCapture={(e) => {
+              // React portal event order can differ from Radix's document layer order.
+              // Only the focused dialog handles Escape; nested popups retain priority.
+              const target = e.target as HTMLElement;
+              if (
+                e.key !== "Escape" ||
+                target.closest(
+                  ".orb-popover, [role='listbox'], [role='menu']",
+                ) ||
+                target.closest("[data-modal], [data-bottom-sheet]") !==
+                  e.currentTarget
+              )
+                return;
+              e.preventDefault();
+              e.stopPropagation();
+              if (!preventClose && childCountRef.current === 0)
+                onOpenChange(false);
+            }}
             onEscapeKeyDown={(e) => {
               if (preventClose) {
                 e.preventDefault();
@@ -276,7 +326,10 @@ export function BottomSheet({
                 registerChildLayer,
               }}
             >
-              <div className="orb:mx-auto orb:mb-2 orb:h-1 orb:w-10 orb:rounded-full orb:bg-[var(--border)] orb:shrink-0" aria-hidden="true" />
+              <div
+                className="orb:mx-auto orb:mb-2 orb:h-1 orb:w-10 orb:rounded-full orb:bg-[var(--border)] orb:shrink-0"
+                aria-hidden="true"
+              />
               <div className="orb:flex orb:items-start orb:justify-between orb:gap-3 orb:pb-3 orb:border-b orb:border-[var(--divider)] orb:shrink-0">
                 <div className="orb:min-w-0 orb:flex-1">
                   <DialogPrimitive.Title className="orb:text-[18px] orb:leading-[24px] orb:font-semibold orb:text-[var(--text)] orb:break-words">
@@ -293,7 +346,11 @@ export function BottomSheet({
                   disabled={preventClose}
                   className="orb:w-[44px] orb:h-[44px] orb:md:w-8 orb:md:h-8 orb:-mr-1.5 orb:-mt-1.5 orb:md:m-0 orb:rounded-full orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer orb:shrink-0 orb:disabled:opacity-50"
                 >
-                  <X className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <X
+                    className="orb:w-4 orb:h-4"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                 </DialogPrimitive.Close>
               </div>
               <div className="orb:py-3 orb:overflow-y-auto orb-scrollbar orb:flex-1 orb:min-h-0 orb:min-w-0">

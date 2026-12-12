@@ -1,3 +1,12 @@
+## 0.9.0 — 2026-12-12
+
+- Central settings registry, Apple-style grouped navigation, direct section links and GlobalSearch entries.
+- Standard appearance/general/session/Auth/notifications/system sections with capability-based visibility.
+- Shared AppearanceSettings, IntegrationSettingsCard, SecretInput and section loading/error/dirty states.
+- AccentColorPicker gains optional onSelect callback; existing API remains compatible.
+- Fix nested dialog Escape routing in Chromium while preserving popup priority.
+- Responsive settings showcase and regression coverage. No application-specific APIs or dependencies.
+
 # Changelog
 
 ## [0.8.0] - 2026-12-11 (M1.7)

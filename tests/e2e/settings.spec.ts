@@ -1,0 +1,37 @@
+import { test, expect } from "@playwright/test";
+test("settings list, direct section, appearance and global search", async ({
+  page,
+}) => {
+  await page.goto("/?settingsDemo=1");
+  await expect(
+    page.getByRole("navigation", { name: "Разделы настроек" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: /Оформление/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Оформление", exact: true, level: 1 }),
+  ).toBeVisible();
+  for (const name of ["Тёмная", "Светлая", "Системная"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBeTruthy();
+  }
+  await page.screenshot({
+    path: `test-results/settings-${test.info().project.name}.png`,
+    fullPage: true,
+  });
+  await page
+    .getByRole("button", { name: "Все настройки", exact: true })
+    .click();
+  await page.getByLabel("Поиск настроек").fill("Безопасность");
+  await expect(page.getByRole("link", { name: /Безопасность/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Оформление/ })).toHaveCount(0);
+  await page.goto("/?settingsDemo=1&section=general");
+  await expect(page.getByLabel("Часовой пояс", { exact: true })).toHaveValue(
+    "UTC",
+  );
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(page.getByRole("dialog")).toBeVisible();
+});

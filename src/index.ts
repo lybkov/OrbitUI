@@ -325,3 +325,5 @@ export {
   releaseScrollLock,
   useScrollLock,
 } from "./lib/scrollLock";
+
+export * from "./components/SettingsPage";

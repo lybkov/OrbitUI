@@ -19,10 +19,22 @@ import { Switch } from "./Switch";
 
 export interface AccentColorPickerProps {
   disabled?: boolean;
+  onSelect?: (color: string | null) => void;
 }
 
-export function AccentColorPicker({ disabled = false }: AccentColorPickerProps) {
-  const { accentColor, setAccentColor, syncStatus } = useTheme();
+export function AccentColorPicker({
+  disabled = false,
+  onSelect,
+}: AccentColorPickerProps) {
+  const {
+    accentColor,
+    setAccentColor: applyAccentColor,
+    syncStatus,
+  } = useTheme();
+  const setAccentColor = (color: string | null) => {
+    applyAccentColor(color);
+    onSelect?.(color);
+  };
   const isDefault = accentColor === null;
   const effectiveHex = accentColor ?? DEFAULT_ACCENT_COLOR;
 
@@ -70,7 +82,9 @@ export function AccentColorPicker({ disabled = false }: AccentColorPickerProps) 
 
         <div className="orb:flex orb:items-center orb:gap-2">
           <span className="orb:text-[12px] orb:font-mono tabular-nums orb:text-[var(--muted)]">
-            {isDefault ? `По умолчанию (${DEFAULT_ACCENT_COLOR})` : effectiveHex}
+            {isDefault
+              ? `По умолчанию (${DEFAULT_ACCENT_COLOR})`
+              : effectiveHex}
           </span>
           {!isDefault && (
             <Button
@@ -109,7 +123,13 @@ export function AccentColorPicker({ disabled = false }: AccentColorPickerProps) 
             aria-hidden="true"
           />
           <span>По умолчанию</span>
-          {isDefault && <Check className="orb:w-3.5 orb:h-3.5" strokeWidth={2.25} aria-hidden="true" />}
+          {isDefault && (
+            <Check
+              className="orb:w-3.5 orb:h-3.5"
+              strokeWidth={2.25}
+              aria-hidden="true"
+            />
+          )}
         </button>
 
         {ACCENT_PRESETS.map((preset) => {
@@ -171,7 +191,9 @@ export function AccentColorPicker({ disabled = false }: AccentColorPickerProps) 
               </span>
               <span
                 className="orb:w-6 orb:h-6 orb:rounded-full orb:border orb:border-[var(--border)]"
-                style={{ backgroundColor: normalizeHexColor(draftHex) ?? effectiveHex }}
+                style={{
+                  backgroundColor: normalizeHexColor(draftHex) ?? effectiveHex,
+                }}
                 aria-hidden="true"
               />
             </div>
@@ -239,10 +261,16 @@ export function AccentColorPicker({ disabled = false }: AccentColorPickerProps) 
 
         <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-2">
           <Badge tone="accent">Активный</Badge>
-          <Button variant="quick" className="orb:min-h-[34px] orb:px-3 orb:text-[13px]">
+          <Button
+            variant="quick"
+            className="orb:min-h-[34px] orb:px-3 orb:text-[13px]"
+          >
             Быстрое
           </Button>
-          <Button variant="primary" className="orb:min-h-[34px] orb:px-3 orb:text-[13px]">
+          <Button
+            variant="primary"
+            className="orb:min-h-[34px] orb:px-3 orb:text-[13px]"
+          >
             Основное
           </Button>
         </div>
