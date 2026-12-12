@@ -1,3 +1,7 @@
+# 0.11.2
+
+Run visual CI on the macOS platform matching committed baselines, install both tested browser engines, and publish GitHub Releases only after the verification job succeeds. Runtime component API is unchanged.
+
 # 0.11.1
 
 Register Diagnostics as a reserved standard SettingsRegistry section (capabilities.diagnostics), preserving older host capabilities.
