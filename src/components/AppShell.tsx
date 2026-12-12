@@ -64,6 +64,7 @@ export interface AppShellProps {
   searchEntries?: SearchEntry[];
   searchContext?: string;
   serviceSwitcherUrl?: string;
+  showServiceSwitcher?: boolean;
   currentServiceUrl?: string;
   serviceStatus?: AppShellServiceStatus;
   headerActions?: ReactNode;
@@ -500,6 +501,7 @@ function AppShellFrame({
   currentPath,
   onSelectNav,
   serviceSwitcherUrl,
+  showServiceSwitcher,
   currentServiceUrl,
   serviceStatus,
   headerActions,
@@ -515,6 +517,7 @@ function AppShellFrame({
   currentPath: string;
   onSelectNav: (item: AppNavItem) => void;
   serviceSwitcherUrl: string;
+  showServiceSwitcher: boolean;
   currentServiceUrl?: string;
   serviceStatus?: AppShellServiceStatus;
   headerActions?: ReactNode;
@@ -546,10 +549,10 @@ function AppShellFrame({
             >
               {brandNode}
             </button>
-            <ServiceSwitcher
+            {showServiceSwitcher && <ServiceSwitcher
               apiUrl={serviceSwitcherUrl}
               currentServiceUrl={currentServiceUrl}
-            />
+            />}
           </div>
           <span className="orb:h-7 orb:w-px orb:bg-[var(--divider)] orb:shrink-0" aria-hidden="true" />
           <h1
@@ -580,10 +583,10 @@ function AppShellFrame({
             >
               {brandNode}
             </button>
-            <ServiceSwitcher
+            {showServiceSwitcher && <ServiceSwitcher
               apiUrl={serviceSwitcherUrl}
               currentServiceUrl={currentServiceUrl}
-            />
+            />}
           </div>
           {sectionTitle && (
             <span
@@ -649,6 +652,7 @@ export function AppShell({
   searchEntries = [],
   searchContext,
   serviceSwitcherUrl = DEFAULT_SERVICE_MENU_API_URL,
+  showServiceSwitcher = true,
   currentServiceUrl,
   serviceStatus,
   headerActions,
@@ -764,6 +768,7 @@ export function AppShell({
             currentPath={currentPath}
             onSelectNav={handleSelectNav}
             serviceSwitcherUrl={serviceSwitcherUrl}
+            showServiceSwitcher={showServiceSwitcher}
             currentServiceUrl={currentServiceUrl}
             serviceStatus={serviceStatus}
             headerActions={headerActions}

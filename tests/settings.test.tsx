@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Server } from "lucide-react";
 import {
+  AppShell,
   SettingsRegistry,
   SettingsPage,
   AppearanceSettings,
@@ -135,4 +136,9 @@ describe("Central settings standard", () => {
       screen.queryByRole("button", { name: "Выйти из аккаунта" }),
     ).not.toBeInTheDocument();
   });
+});
+
+it("hides an unconfigured service menu through public AppShell capability",()=>{
+ render(<OrbitProvider><AppShell showServiceSwitcher={false}>Content</AppShell></OrbitProvider>);
+ expect(screen.queryByRole("button",{name:"Сервисы"})).not.toBeInTheDocument();
 });

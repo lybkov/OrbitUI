@@ -293,3 +293,5 @@ SettingsPage использует SettingsNavigation → SettingsCategory → Se
 Состояния: section loading → PageSkeleton, error → Alert, dirty → уведомление. Приложение хранит черновики отдельно от фоновых данных, не перезаписывает dirty forms при focus/polling, блокирует потерю черновика при полном закрытии вкладки, показывает результат сохранения/ошибку и предоставляет повтор. Не сбрасывайте форму при сетевой ошибке или 401 reauthentication; секреты не сохраняются в localStorage/sessionStorage/URL. При logout/revocation очищаются секреты/черновики. Долгие операции не блокируют навигацию shell. Повторная авторизация остаётся ответственностью API приложения, настройки библиотеки не создают собственный login.
 
 Пример полной интеграции без API приложения: showcase/SettingsDemo.tsx. Публичные типы и компоненты экспортированы из корня пакета; прежние SettingsGroup/SettingsCard/SettingRow/ThemeSelector/AccentColorPicker сохраняются.
+
+AppShell с 0.9.1 принимает showServiceSwitcher=false, если сервисное меню в приложении не подключено. По умолчанию true для обратной совместимости. Не подменяйте недоступный API заглушкой и не скрывайте кнопку локальным CSS.

@@ -1,3 +1,7 @@
+## 0.9.1 — 2026-12-12
+
+- AppShell: optional showServiceSwitcher=false hides unavailable service integration without local CSS; default remains compatible.
+
 ## 0.9.0 — 2026-12-12
 
 - Central settings registry, Apple-style grouped navigation, direct section links and GlobalSearch entries.
