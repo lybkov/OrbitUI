@@ -1,3 +1,7 @@
+## 0.9.2 — 2026-12-12
+
+- Remove duplicated visible labels from universal appearance and general settings while retaining accessible names.
+
 ## 0.9.1 — 2026-12-12
 
 - AppShell: optional showServiceSwitcher=false hides unavailable service integration without local CSS; default remains compatible.

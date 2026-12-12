@@ -397,11 +397,11 @@ export function AppearanceSettings({
       <SettingRow title="Тема">
         <ThemeSelector onSelect={(theme) => changed({ theme })} />
       </SettingRow>
-      <SettingRow title="Акцентный цвет">
+      <div className="orb:px-4 orb:md:px-6 orb:py-4">
         <AccentColorPicker
           onSelect={(accentColor) => changed({ accentColor })}
         />
-      </SettingRow>
+      </div>
       <SettingRow
         title="Плотность интерфейса"
         control={
@@ -424,7 +424,7 @@ export function AppearanceSettings({
         title="Эффект матового стекла"
         control={
           <Switch
-            label="Эффект матового стекла"
+            aria-label="Эффект матового стекла"
             checked={t.glassEffects}
             onCheckedChange={(v) => {
               t.setGlassEffects(v);
@@ -437,7 +437,7 @@ export function AppearanceSettings({
         title="Плавные переходы"
         control={
           <Switch
-            label="Плавные переходы"
+            aria-label="Плавные переходы"
             checked={t.animations}
             onCheckedChange={(v) => {
               t.setAnimations(v);
@@ -463,7 +463,7 @@ export function GeneralSettings({
       <SettingRow title="Часовой пояс">
         <Input
           id="settings-timezone"
-          label="Часовой пояс"
+          aria-label="Часовой пояс"
           value={timezone}
           onChange={(e) => onTimezoneChange(e.target.value)}
         />
