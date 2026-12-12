@@ -1,3 +1,7 @@
+# 0.11.1
+
+Register Diagnostics as a reserved standard SettingsRegistry section (capabilities.diagnostics), preserving older host capabilities.
+
 # 0.11.0
 
 Universal resource collections and operation/version slots, system status popover, diagnostics page and persistent-step wizard. Existing InfrastructureCard and ServiceStatus APIs remain supported.

@@ -350,3 +350,5 @@ string (sync/async); final confirmation awaits onComplete. Errors stay in the wi
 and dirty cancellation asks before discarding. WizardStep and OptionCard are independently reusable public components.
 No networking, deployment, authorization or other application-specific business logic belongs in these components.
 All components inherit OrbitProvider themes, density, accent, glass and motion preferences and use public library primitives.
+
+SettingsRegistry includes the reserved standard diagnostics section when capabilities.diagnostics=true. New applications with diagnostics must enable it; the opt-in preserves compatibility with older hosts without a diagnostics source. Do not register an application-local duplicate.

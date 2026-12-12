@@ -39,6 +39,7 @@ export interface SettingsCapabilities {
   authenticated?: boolean;
   auth?: boolean;
   notifications?: boolean;
+  diagnostics?: boolean;
 }
 export interface SettingsSectionDefinition {
   id: string;
@@ -50,6 +51,7 @@ export interface SettingsSectionDefinition {
   order: number;
 }
 const STANDARD = [
+  { id: "diagnostics", title: "Диагностика", description: "Проверки компонентов и история состояния", group: "maintenance", icon: Activity, tone: "neutral", order: 90 },
   {
     id: "appearance",
     title: "Оформление",
@@ -170,7 +172,7 @@ export class SettingsRegistry {
     }
     this.sections = Object.freeze(
       [
-        ...STANDARD.filter(
+        ...STANDARD.filter(s => s.id !== "diagnostics" || capabilities.diagnostics).filter(
           (s) => s.id !== "security" || capabilities.authenticated,
         )
           .filter((s) => s.id !== "auth" || capabilities.auth)

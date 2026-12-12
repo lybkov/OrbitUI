@@ -11,6 +11,11 @@ import {
   OrbitProvider,
 } from "../src";
 describe("Central settings standard", () => {
+  it("registers the reserved diagnostics section through capabilities", () => {
+    const registry = new SettingsRegistry({diagnostics:true});
+    expect(registry.get("diagnostics")?.group).toBe("maintenance");
+    expect(registry.searchEntries(id=>id,()=>{}).some(entry=>entry.title === "Диагностика")).toBe(true);
+  });
   it("always registers standard sections and conditions auth/notifications without application styling", () => {
     expect(new SettingsRegistry().sections.map((s) => s.id)).toEqual([
       "appearance",
