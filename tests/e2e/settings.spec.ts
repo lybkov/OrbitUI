@@ -17,17 +17,17 @@ test("settings list, direct section, appearance and global search", async ({
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBeTruthy();
+    if(name !== "Системная") await expect(page).toHaveScreenshot(`settings-${name === "Тёмная" ? "dark" : "light"}.png`, {fullPage:true,animations:"disabled"});
   }
   await page.screenshot({
     path: `test-results/settings-${test.info().project.name}.png`,
     fullPage: true,
   });
   await page
-    .getByRole("button", { name: "Все настройки", exact: true })
+    .getByRole("button", { name: "Назад к настройкам", exact: true })
     .click();
-  await page.getByLabel("Поиск настроек").fill("Безопасность");
-  await expect(page.getByRole("link", { name: /Безопасность/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Оформление/ })).toHaveCount(0);
+  await expect(page.getByLabel('Поиск настроек')).toHaveCount(0);
+  await expect(page.getByRole('link',{name:/Безопасность/})).toBeVisible();
   await page.goto("/?settingsDemo=1&section=general");
   await expect(page.getByLabel("Часовой пояс", { exact: true })).toHaveValue(
     "UTC",

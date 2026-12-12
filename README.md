@@ -69,3 +69,7 @@ export default function App() {
 ## Central settings (0.9.0)
 
 Use SettingsRegistry and SettingsPage for grouped settings navigation with deep links and GlobalSearch. Standard sections and capability rules are defined by the library; use AppearanceSettings, GeneralSettings, SessionSettings, AuthSettings, NotificationSettings and SystemStatusSettings for supported content. See ORBITUI.md for the complete public contract.
+
+## Infrastructure resources (0.10.0)
+
+Use the public `InfrastructureCard` for infrastructure resources and `SettingsPage` for settings. Apps supply data and handlers; OrbitUI owns presentation. Settings search uses GlobalSearch only. Custom settings groups use the third `SettingsRegistry` constructor argument. `InfrastructureCard` accepts explicit CPU units, byte resource usage, real history with null gaps, states, warnings and actions. `Sparkline` adds bar/domain/responsive support; `formatBytes`, `formatPercent`, `formatUptime` and `formatDateTime` share explicit input contracts. See [the complete API and examples](ORBITUI.md#infrastructure-and-settings-standard-0100).

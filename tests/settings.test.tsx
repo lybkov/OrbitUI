@@ -61,12 +61,8 @@ describe("Central settings standard", () => {
       "href",
       "/settings/auth",
     );
-    fireEvent.change(screen.getByLabelText("Поиск настроек"), {
-      target: { value: "диагностика" },
-    });
-    expect(
-      screen.queryByRole("link", { name: /Оформление/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Поиск настроек")).not.toBeInTheDocument();
+    expect(screen.getByRole("link",{name:/Оформление/})).toBeVisible();
     fireEvent.click(screen.getByRole("link", { name: /Авторизация/ }));
     expect(navigate).toHaveBeenCalledWith("auth");
     expect(
@@ -89,7 +85,7 @@ describe("Central settings standard", () => {
       />,
     );
     expect(screen.getByText("Есть несохранённые изменения")).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Все настройки" }));
+    fireEvent.click(screen.getByRole("button", { name: "Назад к настройкам" }));
     expect(navigate).toHaveBeenCalledWith(null);
     view.rerender(
       <SettingsPage

@@ -1,3 +1,11 @@
+## 0.10.0 — 2026-12-12
+
+- InfrastructureCard with explicit resource states, typed metrics/actions, stable layout and genuine optional CPU history.
+- Bar Sparkline with fixed domains, null gaps, responsive rendering and stable SVG updates.
+- Central bytes/percent/uptime/date formatting.
+- Settings: remove local search and duplicate headers, compact back arrow, app-registered custom groups and GlobalSearch parameter indexing.
+- Visual reference screenshots and state/theme/geometry regressions.
+
 ## 0.9.2 — 2026-12-12
 
 - Remove duplicated visible labels from universal appearance and general settings while retaining accessible names.

@@ -1,3 +1,4 @@
+import { SettingsSectionTitleContext } from "../lib/settingsSection";
 import { ReactNode, useState } from "react";
 import {
   Activity,
@@ -31,10 +32,9 @@ import type { SearchEntry } from "./GlobalSearch";
 export const SETTINGS_GROUPS = [
   { id: "application", title: "Приложение" },
   { id: "integrations", title: "Интеграции" },
-  { id: "deployment", title: "Развёртывание" },
   { id: "maintenance", title: "Обслуживание" },
 ] as const;
-export type SettingsGroupId = (typeof SETTINGS_GROUPS)[number]["id"];
+export type SettingsGroupId = string;
 export interface SettingsCapabilities {
   authenticated?: boolean;
   auth?: boolean;
@@ -107,12 +107,52 @@ const STANDARD = [
 ] satisfies SettingsSectionDefinition[];
 export const STANDARD_SETTINGS_SECTIONS: readonly Readonly<SettingsSectionDefinition>[] =
   Object.freeze(STANDARD.map((s) => Object.freeze(s)));
+export interface SettingsParameter {
+  id: string;
+  sectionId: string;
+  title: string;
+  description?: string;
+  keywords?: string[];
+}
+export const STANDARD_SETTINGS_PARAMETERS: readonly SettingsParameter[] = [
+  {
+    id: "theme",
+    sectionId: "appearance",
+    title: "Тема",
+    keywords: ["Светлая", "Тёмная", "Системная"],
+  },
+  { id: "accent", sectionId: "appearance", title: "Акцентный цвет" },
+  { id: "density", sectionId: "appearance", title: "Плотность интерфейса" },
+  { id: "glass", sectionId: "appearance", title: "Эффект матового стекла" },
+  { id: "animations", sectionId: "appearance", title: "Плавные переходы" },
+  { id: "timezone", sectionId: "general", title: "Часовой пояс" },
+  { id: "session", sectionId: "security", title: "Текущая сессия" },
+  { id: "issuer", sectionId: "auth", title: "Issuer Auth" },
+  {
+    id: "notification-token",
+    sectionId: "notifications",
+    title: "Токен уведомлений",
+  },
+  { id: "versions", sectionId: "system", title: "Версии компонентов" },
+];
 export class SettingsRegistry {
+  readonly groups: readonly { id: string; title: string }[];
   readonly sections: readonly Readonly<SettingsSectionDefinition>[];
   constructor(
     capabilities: SettingsCapabilities = {},
     additional: SettingsSectionDefinition[] = [],
+    groups: { id: string; title: string }[] = [],
   ) {
+    const groupIds = new Set(SETTINGS_GROUPS.map((g) => String(g.id)));
+    for (const group of groups) {
+      if (groupIds.has(group.id)) throw new Error("Duplicate settings group");
+      groupIds.add(group.id);
+    }
+    this.groups = Object.freeze(
+      [...SETTINGS_GROUPS.slice(0, 2), ...groups, SETTINGS_GROUPS[2]].map((g) =>
+        Object.freeze({ ...g }),
+      ),
+    );
     const reserved = new Set(STANDARD.map((s) => s.id));
     const ids = new Set<string>();
     for (const section of additional) {
@@ -124,7 +164,7 @@ export class SettingsRegistry {
         throw new Error(
           "Duplicate or reserved settings section: " + section.id,
         );
-      if (!SETTINGS_GROUPS.some((g) => g.id === section.group))
+      if (!this.groups.some((g) => g.id === section.group))
         throw new Error("Unknown settings group");
       ids.add(section.id);
     }
@@ -141,8 +181,8 @@ export class SettingsRegistry {
       ]
         .sort(
           (a, b) =>
-            SETTINGS_GROUPS.findIndex((g) => g.id === a.group) -
-              SETTINGS_GROUPS.findIndex((g) => g.id === b.group) ||
+            this.groups.findIndex((g) => g.id === a.group) -
+              this.groups.findIndex((g) => g.id === b.group) ||
             a.order - b.order ||
             a.id.localeCompare(b.id),
         )
@@ -155,17 +195,35 @@ export class SettingsRegistry {
   searchEntries(
     href: (id: string) => string,
     onNavigate: (id: string) => void,
+    additionalParameters: readonly SettingsParameter[] = [],
   ): SearchEntry[] {
-    return this.sections.map((s) => ({
-      id: "settings:" + s.id,
-      title: s.title,
-      subtitle: s.description,
-      kind: "setting",
-      keywords: ["Настройки", s.title, s.description],
-      icon: <s.icon />,
-      route: href(s.id),
-      onSelect: () => onNavigate(s.id),
-    }));
+    return [
+      ...this.sections.map((s): SearchEntry => ({
+        id: "settings:" + s.id,
+        title: s.title,
+        subtitle: s.description,
+        kind: "setting",
+        keywords: ["Настройки", s.title, s.description],
+        icon: <s.icon />,
+        route: href(s.id),
+        onSelect: () => onNavigate(s.id),
+      })),
+      ...[...STANDARD_SETTINGS_PARAMETERS, ...additionalParameters]
+        .filter((p) => this.get(p.sectionId))
+        .map((p): SearchEntry => {
+          const section = this.get(p.sectionId)!;
+          return {
+            id: "settings-parameter:" + p.sectionId + ":" + p.id,
+            title: p.title,
+            subtitle: p.description || section.title,
+            kind: "setting",
+            keywords: [section.title, ...(p.keywords || [])],
+            icon: <section.icon />,
+            route: href(p.sectionId),
+            onSelect: () => onNavigate(p.sectionId),
+          };
+        }),
+    ];
   }
 }
 export function SettingsSectionLink({
@@ -238,27 +296,14 @@ export function SettingsNavigation({
   href: (id: string) => string;
   onNavigate: (id: string) => void;
 }) {
-  const [query, setQuery] = useState("");
-  const filtered = registry.sections.filter((s) =>
-    (s.title + " " + s.description)
-      .toLocaleLowerCase()
-      .includes(query.trim().toLocaleLowerCase()),
-  );
   return (
     <PageContainer contentWidth="reading">
-      <Input
-        id="orbit-settings-search"
-        label="Поиск настроек"
-        type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
       <nav
         aria-label="Разделы настроек"
         className="orb:space-y-[var(--section-gap)]"
       >
-        {SETTINGS_GROUPS.map((g) => {
-          const sections = filtered.filter((s) => s.group === g.id);
+        {registry.groups.map((g) => {
+          const sections = registry.sections.filter((s) => s.group === g.id);
           return sections.length > 0 ? (
             <SettingsCategory key={g.id} title={g.title}>
               {sections.map((s) => (
@@ -273,12 +318,6 @@ export function SettingsNavigation({
           ) : null;
         })}
       </nav>
-      {!filtered.length && (
-        <EmptyState
-          title="Разделы не найдены"
-          description="Попробуйте другой запрос."
-        />
-      )}
     </PageContainer>
   );
 }
@@ -299,11 +338,17 @@ export function SettingsSectionPage({
 }) {
   return (
     <PageContainer contentWidth="reading">
-      <Button variant="ghost" onClick={onBack}>
-        <ArrowLeft aria-hidden="true" />
-        Все настройки
-      </Button>
-      <PageHeading title={section.title} description={section.description} />
+      <header className="orb:flex orb:items-start orb:gap-2 orb:min-w-0">
+        <Button
+          variant="ghost"
+          onClick={onBack}
+          aria-label="Назад к настройкам"
+          title="Назад к настройкам"
+        >
+          <ArrowLeft aria-hidden="true" />
+        </Button>
+        <PageHeading title={section.title} description={section.description} />
+      </header>
       {dirty && (
         <Alert title="Есть несохранённые изменения">
           Сохраните параметры перед выходом из раздела. Черновик сохраняется при
@@ -315,7 +360,13 @@ export function SettingsSectionPage({
           {error}
         </Alert>
       )}
-      {loading ? <PageSkeleton variant="form" /> : children}
+      {loading ? (
+        <PageSkeleton variant="form" />
+      ) : (
+        <SettingsSectionTitleContext.Provider value={section.title}>
+          {children}
+        </SettingsSectionTitleContext.Provider>
+      )}
     </PageContainer>
   );
 }
@@ -342,7 +393,13 @@ export function SettingsPage({
   if (activeId && !section)
     return (
       <PageContainer>
-        <Button onClick={() => onNavigate(null)}>Все настройки</Button>
+        <Button
+          variant="ghost"
+          aria-label="Назад к настройкам"
+          onClick={() => onNavigate(null)}
+        >
+          <ArrowLeft aria-hidden="true" />
+        </Button>
         <EmptyState
           title="Раздел настроек не найден"
           description="Вернитесь к списку доступных настроек."

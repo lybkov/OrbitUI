@@ -1,5 +1,6 @@
+import { SettingsSectionTitleContext } from "../lib/settingsSection";
 import { LucideIcon } from "lucide-react";
-import { ReactNode } from "react";
+import { ReactNode, useContext } from "react";
 import { cn } from "../lib/cn";
 import { CardHeader } from "./CardHeader";
 import { IconTile, IconTileTone } from "./IconTile";
@@ -23,16 +24,28 @@ export function SettingsGroup({
   children,
   className,
 }: SettingsGroupProps) {
+  const sectionTitle = useContext(SettingsSectionTitleContext);
   return (
-    <section className={cn("orb-card orb:!p-0 orb:!rounded-[16px] orb:overflow-hidden", className)}>
-      <div className="orb:px-4 orb:md:px-6 orb:py-4 orb:border-b orb:border-[var(--divider)]">
-        <CardHeader
-          title={title}
-          description={description}
-          icon={icon ? <IconTile icon={icon} size="lg" tone={iconTone} /> : undefined}
-          end={end}
-        />
-      </div>
+    <section
+      className={cn(
+        "orb-card orb:!p-0 orb:!rounded-[16px] orb:overflow-hidden",
+        className,
+      )}
+    >
+      {sectionTitle !== title && (
+        <div className="orb:px-4 orb:md:px-6 orb:py-4 orb:border-b orb:border-[var(--divider)]">
+          <CardHeader
+            title={title}
+            description={description}
+            icon={
+              icon ? (
+                <IconTile icon={icon} size="lg" tone={iconTone} />
+              ) : undefined
+            }
+            end={end}
+          />
+        </div>
+      )}
       <div className="orb:divide-y orb:divide-[var(--divider)]">{children}</div>
     </section>
   );
@@ -69,9 +82,13 @@ export function SettingRow({
       <div className="orb:flex orb:items-start orb:sm:items-center orb:gap-3 orb:min-w-0 orb:flex-1">
         {icon && <IconTile icon={icon} size="md" tone={iconTone} />}
         <div className="orb:min-w-0 orb:flex-1">
-          <div className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--text)]">{title}</div>
+          <div className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--text)]">
+            {title}
+          </div>
           {subtitle && (
-            <div className="orb:mt-0.5 orb:text-[12px] orb:leading-[18px] orb:text-[var(--muted)]">{subtitle}</div>
+            <div className="orb:mt-0.5 orb:text-[12px] orb:leading-[18px] orb:text-[var(--muted)]">
+              {subtitle}
+            </div>
           )}
           {children}
         </div>
