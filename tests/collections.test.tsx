@@ -4,6 +4,11 @@ import { OrbitProvider, ResourceCard, ResourceCollection, ViewModeSwitcher, Vers
   OperationProgress, DiagnosticsPage, ServiceStatus, Wizard, OptionCard } from "../src";
 
 describe("resource and diagnostic contracts", () => {
+  it("does not call an empty diagnostic source healthy", () => {
+    render(<OrbitProvider><ServiceStatus state="unknown" problems={[]} /></OrbitProvider>);
+    expect(screen.getByText("Нет данных")).toBeInTheDocument();
+    expect(screen.queryByText("Всё работает")).toBeNull();
+  });
   it("keeps unknown versions and progress unknown", () => {
     render(<OrbitProvider><VersionComparison /><OperationProgress title="Operation" status="running" /></OrbitProvider>);
     expect(screen.getByText("Неизвестна")).toBeInTheDocument();

@@ -22,7 +22,7 @@ export interface ServiceStatusProps {
   pendingCount?: number;
   problems?: readonly DiagnosticRecord[];
   onDiagnostics?: () => void;
-  labels?: { title: string; diagnostics: string; normal: string; problems: string };
+  labels?: { title: string; diagnostics: string; normal: string; problems: string; unknown?: string };
 }
 
 const STATE_META: Record<
@@ -182,7 +182,7 @@ export function ServiceStatus(props: ServiceStatusProps) {
   const labels = props.labels ?? { title: "Состояние системы", diagnostics: "Открыть диагностику", normal: "Всё работает", problems: "Проблем" };
   const trigger = <button type="button" aria-label={`${labels.title}: ${active.length}`} aria-expanded={open}
     className="orb:cursor-pointer orb:rounded-full orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)]" onClick={mobile ? () => setOpen(true) : undefined}>
-    <ServiceStatusValue state={state} displayLabel={active.length ? `${labels.problems}: ${active.length}` : labels.normal} />
+    <ServiceStatusValue state={state} displayLabel={!items.length ? labels.unknown ?? "Нет данных" : active.length ? `${labels.problems}: ${active.length}` : labels.normal} />
   </button>;
   const content = <SystemStatusPopover items={items} title={labels.title} diagnosticsLabel={labels.diagnostics} onDiagnostics={props.onDiagnostics ? () => { setOpen(false); props.onDiagnostics?.(); } : undefined} />;
   return mobile ? <>{trigger}<BottomSheet open={open} onOpenChange={setOpen} title={labels.title}>{content}</BottomSheet></>

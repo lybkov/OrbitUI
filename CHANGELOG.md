@@ -1,3 +1,7 @@
+# 0.11.3
+
+Keep strict separate hosted macOS visual references, retain CI evidence, and show unknown for an empty diagnostic source. Public component APIs remain compatible.
+
 # 0.11.2
 
 Run visual CI on the macOS platform matching committed baselines, install both tested browser engines, and publish GitHub Releases only after the verification job succeeds. Runtime component API is unchanged.
