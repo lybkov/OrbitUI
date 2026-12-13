@@ -39,6 +39,6 @@ test("DIA retains selection, filter, history scroll and mobile sheet during back
  if(mobile){await expect(panel).toBeVisible();await page.keyboard.press("Escape")}
  await expect(workspace.getByRole("button",{name:/Component 2/})).toHaveAttribute("aria-pressed","true");await expect(workspace.getByRole("button",{name:/1.*Предупреждения/})).toHaveAttribute("aria-pressed","true");
  await page.getByRole("button",{name:/Состояние системы:/}).click();await page.getByRole("button",{name:"Component 1",exact:true}).click();
- if(mobile){await expect(page.getByRole("dialog",{name:"Component 1",exact:true})).toBeVisible();await page.keyboard.press("Escape")}
+ if(mobile){await expect(page.getByRole("dialog",{name:"Диагностика",exact:true})).toBeVisible();await page.keyboard.press("Escape")}
  await expect(workspace.getByRole("button",{name:/Component 1/})).toHaveAttribute("aria-pressed","true");
 });

@@ -55,7 +55,7 @@ export function DiagnosticDetails({ item, labels = diagnosticLabels, locale = "r
   const date = (value?: string | null) => value ? formatDateTime(value, locale) : "—";
   const Icon = item.icon;
   return <section aria-label={item.name} className="orb-card orb:min-w-0 orb:space-y-5">
-    <div className="orb:flex orb:items-start orb:justify-between orb:gap-3"><h2 className="orb:flex orb:items-center orb:gap-2 orb:text-lg orb:font-semibold">{Icon && <Icon size={20} aria-hidden="true" />}{item.name}</h2>
+    <div className="orb:flex orb:flex-wrap orb:items-start orb:justify-between orb:gap-3"><h2 className="orb:flex orb:items-center orb:gap-2 orb:text-lg orb:font-semibold">{Icon && <Icon size={20} aria-hidden="true" />}{item.name}</h2>
     {item.onCheck && <Button variant="secondary" loading={item.checking} disabled={item.checking} onClick={item.onCheck}>{labels.check}</Button>}</div>
     <StatusIndicator status={item.status} label={labels.states?.[item.status] ?? labels[item.status]} /><p className="orb:text-sm orb:text-[var(--secondary)]">{item.message}</p>
     <dl className="orb:grid orb:grid-cols-2 orb:lg:grid-cols-3 orb:gap-4 orb:text-xs">
@@ -119,7 +119,7 @@ export function DiagnosticsPage({ items, labels = diagnosticLabels, locale = "ru
       <div role="group" aria-label={labels.title} className="orb-card orb:min-w-0 orb:max-h-[65vh] orb:overflow-y-auto orb-scrollbar orb:space-y-1">{visible.length ? visible.map(item => <DiagnosticItem key={item.id} item={item} labels={labels} selected={selected?.id === item.id} onSelect={() => choose(item.id)} />) : <EmptyState title={labels.empty ?? "Нет компонентов"} description="" />}</div>
       {!mobile && (details || <EmptyState title={labels.empty ?? "Нет компонентов"} description="" />)}
     </div>}
-    {mobile && <BottomSheet open={sheetOpen && !!selected} onOpenChange={setSheetOpen} title={selected?.name ?? labels.title}>{details}</BottomSheet>}
+    {mobile && <BottomSheet open={sheetOpen && !!selected} onOpenChange={setSheetOpen} title={labels.title}>{details}</BottomSheet>}
     {children}
   </div>;
 }

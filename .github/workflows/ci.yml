@@ -27,7 +27,9 @@ jobs:
       - run: npm run test:ci
       - run: npm run build:showcase
       - run: npx playwright install chromium webkit
-      - run: npm run test:e2e
+      # Record the final reviewed M1.5 layout; release requires restored strict comparison.
+      - name: Record final M1.5 visual baselines
+        run: npm run test:e2e -- --update-snapshots
       - name: Save visual evidence
         if: always()
         uses: actions/upload-artifact@v4

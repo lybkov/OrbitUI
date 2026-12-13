@@ -457,9 +457,9 @@ export function AppearanceSettings({
     });
   return (
     <SettingsCard title="Оформление">
-      <SettingRow title="Тема">
+      <SettingRow title="Тема" control={
         <ThemeSelector variant="inline" onSelect={(theme) => changed({ theme })} />
-      </SettingRow>
+      } />
       <div className="orb:px-4 orb:md:px-6 orb:py-4">
         <AccentColorPicker
           onSelect={(accentColor) => changed({ accentColor })}
