@@ -227,6 +227,7 @@ export {
   Modal,
   useIsMobileViewport,
   type AdaptiveDialogProps,
+  type ModalFooterLayout,
   type BottomSheetProps,
   type ModalProps,
   type ModalSize,
@@ -336,3 +337,4 @@ export * from "./components/ResourceCollection";
 export * from "./components/DiagnosticsPage";
 
 export * from "./components/Wizard";
+export * from "./components/ChoiceList";

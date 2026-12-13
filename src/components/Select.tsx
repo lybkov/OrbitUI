@@ -1,6 +1,6 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown } from "lucide-react";
-import { Children, isValidElement, ReactNode, Ref, useId } from "react";
+import { Children, isValidElement, ReactNode, Ref, useId, useState } from "react";
 import { InlineLoader } from "./FluidLoader";
 import { cn } from "../lib/cn";
 import { useOverlayLayer } from "../lib/overlayLayer";
@@ -106,8 +106,13 @@ export function Select({
   const internalValue = toInternalValue(value);
   const internalDefaultValue = toInternalValue(defaultValue);
 
+  const [uncontrolledValue, setUncontrolledValue] = useState<string | undefined>(defaultValue);
+  const currentValue = value ?? uncontrolledValue;
+  const selectedOption = currentValue === undefined ? undefined : resolvedOptions.find((option) => option.value === currentValue);
+
   const handleValueChange = (nextInternal: string) => {
     const nextValue = fromInternalValue(nextInternal);
+    setUncontrolledValue(nextValue);
     onValueChange?.(nextValue);
     onChange?.({ target: { value: nextValue, name } });
   };
@@ -140,6 +145,7 @@ export function Select({
           className,
         )}
       >
+        {selectedOption?.icon && <span aria-hidden="true" data-select-value-icon className="orb:shrink-0 orb:inline-flex orb:items-center">{selectedOption.icon}</span>}
         <span className="orb:truncate orb:flex-1">
           <SelectPrimitive.Value placeholder={placeholder} />
         </span>
@@ -171,7 +177,7 @@ export function Select({
                   key={itemVal}
                   value={itemVal}
                   disabled={opt.disabled}
-                  className="orb:relative orb:flex orb:items-center orb:gap-2 orb:min-h-[36px] orb:pl-8 orb:pr-3 orb:py-1.5 orb:rounded-[10px] orb:text-[14px] orb:leading-[20px] orb:text-[var(--text)] orb:outline-none orb:cursor-pointer orb:select-none orb:transition-colors orb:data-[highlighted]:bg-[var(--input)] orb:data-[state=checked]:bg-[var(--accent-soft)] orb:data-[state=checked]:text-[var(--accent-ink)] orb:data-[state=checked]:font-medium orb:data-[disabled]:opacity-50 orb:data-[disabled]:cursor-not-allowed"
+                  className="orb:relative orb:flex orb:items-center orb:gap-2 orb:min-h-[44px] orb:md:min-h-[36px] orb:pl-8 orb:pr-3 orb:py-1.5 orb:rounded-[10px] orb:text-[14px] orb:leading-[20px] orb:text-[var(--text)] orb:outline-none orb:cursor-pointer orb:select-none orb:transition-colors orb:data-[highlighted]:bg-[var(--input)] orb:data-[state=checked]:bg-[var(--accent-soft)] orb:data-[state=checked]:text-[var(--accent-ink)] orb:data-[state=checked]:font-medium orb:data-[disabled]:opacity-50 orb:data-[disabled]:cursor-not-allowed"
                 >
                   <SelectPrimitive.ItemIndicator className="orb:absolute orb:left-2.5 orb:flex orb:items-center orb:justify-center orb:text-[var(--accent-ink)]">
                     <Check className="orb:w-4 orb:h-4" strokeWidth={2} aria-hidden="true" />

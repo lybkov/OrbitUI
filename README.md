@@ -107,7 +107,7 @@ DiagnosticSummary, DiagnosticItem, DiagnosticDetails, DiagnosticHistory and Stat
 Actions onCheckAll/onExport/onCopy and their effects belong to the host app; checking disables repeated actions.
 DiagnosticLabels and locale localize the interface. Hosts must redact secrets before passing diagnostics.
 
-Wizard accepts open/onOpenChange/title, steps {id,title,content,hidden,validate}, async onComplete, dirty and labels.
+Wizard renders through AdaptiveDialog (Modal/BottomSheet). It accepts open/onOpenChange/title, steps {id,title,content,hidden,validate,choice}, async onComplete, dirty and labels.
 Hidden steps are skipped; visible step content stays mounted on back/next. Validation returns boolean or an error
 string (sync/async); final confirmation awaits onComplete. Errors stay in the wizard, duplicate submission is blocked,
 and dirty cancellation asks before discarding. WizardStep and OptionCard are independently reusable public components.
@@ -206,3 +206,9 @@ Required acceptance: light/dark/system, accent, all densities, glass off, motion
 options, keyboard/focus, viewport collision, Modal/BottomSheet nesting and no background geometry changes;
 workspace filtering, deep selection, missing data, copy/export, check blocking and refresh stability.
 Use `?workspaceDemo=1` in the showcase for controlled examples; its data is synthetic, never production health.
+
+## M1.5.1 mandatory application shell and dialog standard
+- **ServiceSwitcher is mandatory** in every working application's AppShell, immediately after the logo; it cannot be disabled. Source: `GET https://my.lybkov.ru/api/v1/public/services/menu` (`name`, `url`, `icon`, `icon_svg`), rendered strictly in API order, current service highlighted when present, cached/refreshed by the library, button stays available when My is unreachable. Desktop: popover; mobile: BottomSheet. `AppShell showServiceSwitcher` is deprecated since 0.13.0 and **ignored** (remove the prop; removal in the next major). A service missing from the menu is fixed in My settings, never with a local catalog.
+- **Adaptive windows**: use `AdaptiveDialog` (Modal at ≥768 px, BottomSheet below; breakpoint = `useIsMobileViewport`, no User-Agent sniffing) for ordinary dialogs/forms and `Wizard` for multistep flows. Keep form state in the host (controlled fields): the presentation switches on resize/rotation and Wizard keeps its step. Structure: header / internally scrolling content / footer with actions; BottomSheet is bottom-anchored, honors safe-area and the visual viewport (keyboard), blocks background scroll/interaction and overlays the bottom navigation. `footerLayout="row"` puts compact mobile actions in one row.
+- **Scenario choice**: `ChoiceList`/`ChoiceItem` (`options: {id,title,description?,icon?,disabled?}[]`, `onSelect(id)`) — compact interactive rows with icon, title, description and chevron. Selecting opens the scenario immediately and never confirms or creates anything. In `Wizard` mark such a step `choice: true` (no primary button, no progress, not counted) and advance with `useWizardNavigation().next()`. `OptionCard` stays for compatibility but is not the scenario-choice standard. Progress `n/m` is shown only when more than one counted step exists.
+- **Select/MultiSelect**: the selected option's icon is shown in the closed Select in all variants (no reserved space without an icon); on mobile closed controls and options/rows are at least 44 px, desktop density is unchanged.

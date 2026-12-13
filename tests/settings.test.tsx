@@ -140,7 +140,7 @@ describe("Central settings standard", () => {
   });
 });
 
-it("hides an unconfigured service menu through public AppShell capability",()=>{
+it("keeps the mandatory service menu even with the deprecated showServiceSwitcher=false",()=>{
  render(<OrbitProvider><AppShell showServiceSwitcher={false}>Content</AppShell></OrbitProvider>);
- expect(screen.queryByRole("button",{name:"Сервисы"})).not.toBeInTheDocument();
+ expect(screen.getAllByRole("button",{name:"Сервисы"}).length).toBeGreaterThan(0);
 });

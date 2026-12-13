@@ -122,7 +122,7 @@ export function MultiSelect({
               filtered.map((opt, index) => (
                 <div
                   key={opt.value}
-                  className={cn("orb:px-2 orb:py-2 orb:rounded-[10px] orb:hover:bg-[var(--input)] orb:transition-colors", selectedSet.has(opt.value) && "orb:bg-[var(--accent-soft)]")}
+                  className={cn("orb:min-h-[44px] orb:md:min-h-0 orb:flex orb:flex-col orb:justify-center orb:px-2 orb:py-2 orb:rounded-[10px] orb:hover:bg-[var(--input)] orb:transition-colors", selectedSet.has(opt.value) && "orb:bg-[var(--accent-soft)]")}
                 >
                   {opt.group && opt.group !== filtered[index - 1]?.group && <p className="orb:text-xs orb:text-[var(--muted)]">{opt.group}</p>}
                   {opt.icon && <span aria-hidden="true">{opt.icon}</span>}

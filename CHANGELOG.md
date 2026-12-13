@@ -1,3 +1,12 @@
+# 0.13.0
+
+- **Standard change**: ServiceSwitcher is mandatory again in the working AppShell. `showServiceSwitcher` (added in 0.9.1, contradicting the M1.1 rule recorded under 0.1.x) is deprecated and ignored; remove it from applications. Earlier entries are historical and unchanged.
+- Select shows the selected option icon in closed compact/inline/field controls; option rows and MultiSelect rows are at least 44 px on mobile, desktop density unchanged.
+- `Wizard` now renders through `AdaptiveDialog` (Modal on desktop, BottomSheet on narrow screens). New `choice` steps, `useWizardNavigation()`; no `n/m` indicator for a single or choice step.
+- New `ChoiceList`/`ChoiceItem` for compact scenario selection; `OptionCard` retained for compatibility.
+- BottomSheet follows the visual viewport (software keyboard) and supports `footerLayout="row"`.
+- Documentation and AGENTS.md now state one consistent standard.
+
 # 0.12.0
 
 - Standardize Select with compact/inline/field modes, explicit width, grouped/icon/description options, loading and accessible errors, token-based overlay and keyboard/focus behavior. Preserve legacy form contracts.

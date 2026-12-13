@@ -36,6 +36,32 @@ export function useIsMobileViewport(): boolean {
   return isMobile;
 }
 
+/**
+ * Tracks the visual viewport so a bottom-anchored sheet stays above the
+ * software keyboard (iOS keeps the layout viewport behind the keyboard).
+ */
+function useVisualViewportInset(active: boolean): { bottom: number; height: number | null } {
+  const [state, setState] = useState<{ bottom: number; height: number | null }>({ bottom: 0, height: null });
+  useEffect(() => {
+    if (!active || typeof window === "undefined" || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    const update = () => {
+      const bottom = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      setState((prev) => (prev.bottom === bottom && prev.height === vv.height ? prev : { bottom, height: vv.height }));
+    };
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+    };
+  }, [active]);
+  return state;
+}
+
+export type ModalFooterLayout = "stack" | "row";
+
 export type ModalSize = "sm" | "form" | "md" | "lg" | "xl";
 
 const MODAL_WIDTHS: Record<ModalSize, string> = {
@@ -53,6 +79,8 @@ export interface ModalProps {
   description?: string;
   size?: ModalSize;
   footer?: ReactNode;
+  /** Mobile BottomSheet footer: stacked full-width buttons (default) or one compact row. Ignored by Modal. */
+  footerLayout?: ModalFooterLayout;
   children: ReactNode;
   preventClose?: boolean;
   hideHeader?: boolean;
@@ -69,6 +97,7 @@ export function Modal({
   description,
   size = "md",
   footer,
+  footerLayout: _footerLayout,
   children,
   preventClose = false,
   hideHeader = false,
@@ -214,6 +243,7 @@ export interface BottomSheetProps {
   title: string;
   description?: string;
   footer?: ReactNode;
+  footerLayout?: ModalFooterLayout;
   children: ReactNode;
   preventClose?: boolean;
   nested?: boolean;
@@ -228,6 +258,7 @@ export function BottomSheet({
   title,
   description,
   footer,
+  footerLayout = "stack",
   children,
   preventClose = false,
   nested = false,
@@ -236,6 +267,7 @@ export function BottomSheet({
   className,
 }: BottomSheetProps) {
   useScrollLock(open);
+  const viewport = useVisualViewportInset(open);
   const parentLayer = useOverlayLayer();
   const [portalEl, setPortalEl] = useState<HTMLDivElement | null>(null);
   const childCountRef = useRef(0);
@@ -268,13 +300,14 @@ export function BottomSheet({
           style={{ zIndex: scrimZ }}
         />
         <div
-          style={{ zIndex: dialogZ }}
-          className="orb:fixed orb:inset-x-0 orb:bottom-0 orb:flex orb:justify-center orb:pointer-events-none orb:px-0 orb:sm:px-3"
+          style={{ zIndex: dialogZ, bottom: viewport.bottom }}
+          className="orb:fixed orb:inset-x-0 orb:flex orb:justify-center orb:pointer-events-none orb:px-0 orb:sm:px-3"
         >
           <DialogPrimitive.Content
             role={role}
             data-bottom-sheet="true"
             data-layer-depth={depth}
+            style={viewport.height ? { maxHeight: `calc(${viewport.height}px - env(safe-area-inset-top, 0px) - 12px)` } : undefined}
             onOpenAutoFocus={(e) => {
               if (initialFocusRef?.current) {
                 e.preventDefault();
@@ -357,7 +390,15 @@ export function BottomSheet({
                 {children}
               </div>
               {footer && (
-                <div className="orb:pt-3 orb:border-t orb:border-[var(--divider)] orb:flex orb:flex-col-reverse orb:sm:flex-row orb:sm:flex-wrap orb:sm:items-center orb:sm:justify-end orb:gap-2 orb:shrink-0">
+                <div
+                  data-footer-layout={footerLayout}
+                  className={cn(
+                    "orb:pt-3 orb:border-t orb:border-[var(--divider)] orb:flex orb:sm:flex-row orb:sm:flex-wrap orb:sm:items-center orb:sm:justify-end orb:gap-2 orb:shrink-0",
+                    footerLayout === "row"
+                      ? "orb:flex-row orb:flex-wrap orb:[&>*]:flex-1 orb:[&>*]:min-w-[120px] orb:sm:[&>*]:flex-none"
+                      : "orb:flex-col-reverse",
+                  )}
+                >
                   {footer}
                 </div>
               )}
@@ -378,6 +419,27 @@ export function AdaptiveDialog({
   ...props
 }: AdaptiveDialogProps) {
   const isMobile = useIsMobileViewport();
+  const openerRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (props.open && !wasOpenRef.current) {
+      const active = typeof document !== "undefined" ? document.activeElement : null;
+      openerRef.current = active instanceof HTMLElement ? active : null;
+    } else if (!props.open && wasOpenRef.current) {
+      const opener = openerRef.current;
+      openerRef.current = null;
+      if (opener && opener.isConnected) {
+        requestAnimationFrame(() => {
+          if (document.activeElement === document.body || !document.activeElement) {
+            opener.focus();
+          }
+        });
+      }
+    }
+    wasOpenRef.current = props.open;
+  }, [props.open]);
+
   if (isMobile) {
     return <BottomSheet {...props} />;
   }
