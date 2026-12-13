@@ -13,6 +13,8 @@ permissions:
 jobs:
   verify:
     runs-on: macos-latest
+    env:
+      ORBITUI_VISUAL_ENV: github-macos
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,6 +28,14 @@ jobs:
       - run: npm run build:showcase
       - run: npx playwright install chromium webkit
       - run: npm run test:e2e
+      - name: Save visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-evidence
+          path: |
+            test-results/
+            tests/e2e/**/*-github.png
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
