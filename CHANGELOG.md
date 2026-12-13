@@ -1,3 +1,11 @@
+# 0.12.0
+
+- Standardize Select with compact/inline/field modes, explicit width, grouped/icon/description options, loading and accessible errors, token-based overlay and keyboard/focus behavior. Preserve legacy form contracts.
+- Unify MultiSelect and inline ThemeSelector/appearance density controls; retain preview API.
+- Rebuild DiagnosticsPage as desktop workspace/mobile BottomSheet with semantic filters, stable/deep selection, safe detail panel, bounded timeline and heading actions. Preserve standalone DiagnosticItem behavior.
+- Add per-section SettingsPage layout, PageHeading back action and informational/interactive ResourceSummary; address components through SystemStatusPopover.
+- Add component/browser regressions and standalone public API documentation.
+
 # 0.11.3
 
 Keep strict separate hosted macOS visual references, retain CI evidence, and show unknown for an empty diagnostic source. Public component APIs remain compatible.

@@ -1,8 +1,7 @@
 import { ReactNode } from "react";
 import { LayoutGrid, List } from "lucide-react";
 import { SegmentedControl } from "./SegmentedControl";
-import { Button } from "./Button";
-import { Badge, BadgeTone } from "./Badge";
+import { BadgeTone } from "./Badge";
 import { EmptyState, ErrorState } from "./States";
 import { PageSkeleton } from "./PageSkeleton";
 import { ResourceCard, ResourceCardProps } from "./ResourceCard";
@@ -38,9 +37,12 @@ export function ResourceCollection<T>({ items, itemKey, renderItem, view = "grid
 }
 export interface ResourceSummaryItem { id: string; label: string; value: number; tone?: BadgeTone; active?: boolean; onSelect?: () => void }
 export function ResourceSummary({ items, label = "Сводка" }: { items: readonly ResourceSummaryItem[]; label?: string }) {
-  return <div role="group" aria-label={label} className="orb:flex orb:flex-wrap orb:gap-2">{items.map(item =>
-    <Button key={item.id} variant={item.active ? "primary" : "secondary"} aria-pressed={item.active}
-      disabled={!item.onSelect} onClick={item.onSelect}>{item.label} <Badge tone={item.tone}>{item.value}</Badge></Button>)}</div>;
+  return <div role="group" aria-label={label} className="orb:grid orb:grid-cols-2 orb:md:grid-cols-4 orb:gap-3">{items.map(item => {
+    const content = <><span className="orb:text-2xl orb:font-semibold">{item.value}</span><span className="orb:text-xs">{item.label}</span></>;
+    const color = item.tone === "success" ? "orb:text-[var(--success)]" : item.tone === "warning" ? "orb:text-[var(--warning)]" : item.tone === "danger" ? "orb:text-[var(--danger)]" : "orb:text-[var(--secondary)]";
+    const cls = `orb:flex orb:flex-col orb:items-start orb:gap-1 orb:p-4 orb:rounded-[var(--r-lg)] orb:border orb:border-[var(--border)] ${color} ${item.active ? "orb:bg-[var(--accent-soft)]" : "orb:bg-[var(--raised)]"}`;
+    return item.onSelect ? <button type="button" key={item.id} aria-pressed={!!item.active} onClick={item.onSelect} className={`${cls} orb:cursor-pointer orb:hover:bg-[var(--input)] orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)]`}>{content}</button> : <div key={item.id} className={cls}>{content}</div>;
+  })}</div>;
 }
 export interface OperationProgressProps {
   title: string; stage?: string; percent?: number | null; duration?: string;

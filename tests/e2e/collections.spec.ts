@@ -23,7 +23,8 @@ test("resource layouts, status, wizard and diagnostics", async ({page})=>{
   await trigger.click();
   await page.getByRole('button',{name:'Открыть диагностику'}).click();
   await expect(page.getByRole('heading',{name:'Диагностика',exact:true})).toBeVisible();
-  await page.getByText('Технические подробности').first().click();
+  if ((await page.viewportSize())!.width < 768) await page.getByRole('button', {name:/Authorization/}).click();
+  await expect(page.getByRole('heading', {name:'Технические подробности'})).toBeVisible();
   await expect(page.getByText('validation_unavailable')).toBeVisible();
   await expect(page).toHaveScreenshot('diagnostics.png',{fullPage:true,animations:'disabled'});
 });

@@ -259,7 +259,7 @@ export {
   type ProgressValue,
 } from "./components/ProgressCell";
 export { SegmentedControl, type SegmentedControlProps, type SegmentedOption } from "./components/SegmentedControl";
-export { Select, type SelectOption, type SelectProps } from "./components/Select";
+export { Select, type SelectOption, type SelectProps, type SelectVariant } from "./components/Select";
 export { ServiceStatus, type ServiceState, type ServiceStatusProps } from "./components/ServiceStatus";
 export {
   DEFAULT_SERVICE_MENU_API_URL,

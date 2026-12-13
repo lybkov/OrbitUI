@@ -103,14 +103,15 @@ describe("Central settings standard", () => {
     );
     expect(screen.getByText("Раздел настроек не найден")).toBeVisible();
   });
-  it("uses existing appearance controls and emits a complete preference payload", () => {
+  it("uses existing appearance controls and emits a complete preference payload", async () => {
     const change = vi.fn();
     render(
       <OrbitProvider>
         <AppearanceSettings onChange={change} />
       </OrbitProvider>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Тёмная" }));
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Тема оформления" }), { key: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("option", { name: /Тёмная/ }));
     expect(change).toHaveBeenLastCalledWith(
       expect.objectContaining({
         theme: "dark",

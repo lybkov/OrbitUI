@@ -5,7 +5,7 @@
 ## 1. Установка и подключение
 
 ```bash
-npm install github:lybkov/OrbitUI#v0.11.3
+npm install github:lybkov/OrbitUI#v0.12.0
 ```
 
 Входная точка приложения:
@@ -288,7 +288,7 @@ SettingsPage использует SettingsNavigation → SettingsCategory → Se
 
 Отдельного поиска настроек нет. GlobalSearch индексирует разделы и стандартные параметры, capability-фильтрацию и прямые ссылки. Разделы не скрываются в dropdown. Одноколоночные группы адаптируются к ширине экрана, текст переносится, строки имеют touch target не менее 44px. Компоненты используют текущую светлую/тёмную/системную тему и подходят для PWA без отдельных стилей.
 
-Содержимое: AppearanceSettings переиспользует ThemeSelector/AccentColorPicker/SegmentedControl/Switch, включая плотность, матовое стекло и анимации. Опциональный onChange получает полный AppearancePreferences для сохранения сервером. GeneralSettings содержит timezone и children дополнительных параметров. SessionSettings получает subject, expiresAt, optional onLogout и children только поддерживаемого управления сессиями. AuthSettings/NotificationSettings используют IntegrationSettingsCard: status/error/actions/children для issuer/connection, token, test и diagnostics; действий без предоставленных обработчиков нет. SystemStatusSettings получает versions/statuses, показывает только реальные значения, версия Auth SDK добавляется лишь при фактическом использовании SDK. SecretInput никогда не принимает существующее значение секрета от сервера: configured=true означает только его наличие, пустая строка сохраняет существующий секрет по контракту API приложения.
+Содержимое: AppearanceSettings переиспользует ThemeSelector/AccentColorPicker/Select/Switch, включая плотность, матовое стекло и анимации. Опциональный onChange получает полный AppearancePreferences для сохранения сервером. GeneralSettings содержит timezone и children дополнительных параметров. SessionSettings получает subject, expiresAt, optional onLogout и children только поддерживаемого управления сессиями. AuthSettings/NotificationSettings используют IntegrationSettingsCard: status/error/actions/children для issuer/connection, token, test и diagnostics; действий без предоставленных обработчиков нет. SystemStatusSettings получает versions/statuses, показывает только реальные значения, версия Auth SDK добавляется лишь при фактическом использовании SDK. SecretInput никогда не принимает существующее значение секрета от сервера: configured=true означает только его наличие, пустая строка сохраняет существующий секрет по контракту API приложения.
 
 Состояния: section loading → PageSkeleton, error → Alert, dirty → уведомление. Приложение хранит черновики отдельно от фоновых данных, не перезаписывает dirty forms при focus/polling, блокирует потерю черновика при полном закрытии вкладки, показывает результат сохранения/ошибку и предоставляет повтор. Не сбрасывайте форму при сетевой ошибке или 401 reauthentication; секреты не сохраняются в localStorage/sessionStorage/URL. При logout/revocation очищаются секреты/черновики. Долгие операции не блокируют навигацию shell. Повторная авторизация остаётся ответственностью API приложения, настройки библиотеки не создают собственный login.
 
@@ -352,3 +352,96 @@ No networking, deployment, authorization or other application-specific business 
 All components inherit OrbitProvider themes, density, accent, glass and motion preferences and use public library primitives.
 
 SettingsRegistry includes the reserved standard diagnostics section when capabilities.diagnostics=true. New applications with diagnostics must enable it; the opt-in preserves compatibility with older hosts without a diagnostics source. Do not register an application-local duplicate.
+
+
+## Liquid Glass Select and Diagnostics Workspace (0.12)
+
+### Selection standard
+
+Use `Select variant="compact"` for filters/sorting, `variant="inline"` for settings rows, and
+`variant="field"` for forms/wizards. Field is the default and fills its container; compact/inline
+fit their content, constrained to available width. `width="content" | "full"` explicitly controls
+width without CSS overrides. All modes use the same token-based Liquid Glass overlay, soft neutral
+border, `chevron-down`, checked `check`, neutral hover and visible keyboard focus. Selection uses
+`--accent-soft`/`--accent-ink`; ordinary triggers have no persistent accent border. Mobile targets
+are at least 44 px; desktop heights inherit button/input density tokens. Long values truncate in the
+trigger and wrap in options. Menus use Radix collision detection, available viewport height and internal
+scrolling, portal into the current overlay layer, and inherit glass/motion/accessibility preferences.
+Do not replace them with native selects, application CSS or a different UI library.
+
+```tsx
+<Select variant="compact" aria-label="Filter" value={filter} onValueChange={setFilter}
+  options={[{ value: "all", label: "All" },
+    { value: "pending", label: "Pending", description: "Requires review", icon: <Clock />, group: "State" }]} />
+<SettingRow title="Density" control={<Select variant="inline" value={density}
+  onValueChange={setDensity} options={densityOptions} />} />
+<Select variant="field" label="Target" value={target} options={targets} onValueChange={setTarget} />
+```
+
+`SelectOption` retains value/label/disabled and adds optional description/icon/group. Contiguous options
+with the same group receive one accessible group label; hosts order their options. `loading` disables
+selection and uses InlineLoader; `error` supplies an accessible alert linked to the trigger. Keep an
+aria-label or visible label. Existing options, `<option>` children, empty string values, defaultValue,
+controlled value, onValueChange, legacy onChange({target:{value,name}}), required/name/ref remain supported.
+Arrow keys, typeahead, Enter/Space, Escape and focus return are Radix Select behavior. No business data
+or persistence is owned by Select.
+
+`MultiSelect` keeps its controlled value:string[]/onChange API, filtering and removable chips; it accepts
+variant (default field), loading, and expanded SelectOption metadata. It shares input/overlay tokens,
+accent selection, focus and mobile targets. Multiple selection and action menus retain distinct semantics.
+`ThemeSelector variant="inline"` uses Select; preview cards remain available through the compatible default
+`variant="preview"`. AppearanceSettings uses inline ThemeSelector and density Select. Applications must use
+these settings controls rather than application-local alternatives. Theme synchronization remains owned
+by ThemeProvider and the host adapter.
+
+### Diagnostics Workspace
+
+`DiagnosticsPage` owns one workspace, without a nested PageContainer: a PageHeading, four status counters,
+a compact component list and a details panel. Desktop columns use approximately 32/68 of available space,
+with a minimum usable list width. Below 768 px details open in the existing BottomSheet. It contains no
+subsystem names, network client or application routes. Hosts provide `DiagnosticRecord[]` and callbacks.
+
+```tsx
+<SettingsPage registry={registry} activeId={activeId} href={href} onNavigate={navigate}
+  sectionLayout={s => s.id === "diagnostics" ? {contentWidth:"full", heading:"content"} : {}}
+  renderSection={() => <DiagnosticsPage items={records} onBack={backToSettings}
+    selectedId={selectedId} onSelectionChange={setSelectedId}
+    checking={checking} onCheckAll={checkAll} onExport={exportJson} onCopy={copyRecord} />} />
+```
+
+SettingsPage `sectionLayout(section)` is a public per-section override for contentWidth full/reading and
+heading standard/content. SettingsSectionDefinition also accepts these fields for custom sections.
+Default settings keep reading width (880 px); do not change global page geometry to widen diagnostics.
+When content owns the heading it must supply PageHeading with back/action controls. PageHeading accepts
+onBack/backLabel and existing actions. PageContainer already supports full/reading; no global width change
+is needed. Export is an icon button with title and accessible label. Checks belong to host callbacks;
+checking disables duplicate global and individual check actions, while initial loading uses a skeleton
+only when no records exist. Background updates retain the mounted workspace.
+
+Selection supports controlled selectedId/onSelectionChange or internal selection with initialSelectedId.
+On first data choose the highest severity (error > warning > unknown > healthy), then first stable source
+order. Keep selection across updates; missing/filtered selections fall back to the most severe visible
+component. Changing an external selectedId to a component outside the active filter reveals it. Selecting
+a counter toggles its status filter; zero counters are interactive. Empty sources/filters show EmptyState.
+Mobile selection opens BottomSheet; background updates preserve it, the filter and scroll. Closing details
+does not clear selection. SystemStatusPopover/ServiceStatus onDiagnostics(componentId?) allows addressable
+navigation; a general diagnostics action passes no ID. Permission/state data remains the host's source.
+
+`DiagnosticItem` with onSelect is a compact button (icon/name/status/selected). Without onSelect its legacy
+standalone call renders DiagnosticDetails, preserving check/copy/data. `DiagnosticDetails` is a panel with
+name/icon/status/message, checked_at/last_success/response_ms/occurrences/first_occurrence/last_occurrence,
+optional code and safe scalar details, bounded scrollable history, onCheck and copy. Missing values are
+shown as em dashes, never invented zeros; empty technical/history blocks are omitted. DiagnosticHistory
+uses localized timestamps and semantic status dots. Hosts bound history and redact secrets before passing
+records or exporting JSON. Components never infer a recovery or suppress a problem.
+
+`DiagnosticSummary` supports filter/onSelect(status|null) and semantic tones; DiagnosticLabels supports
+optional states for singular status text, empty text, and existing localized labels plus locale.
+`ResourceSummary` is informational without per-item onSelect (ordinary text, not disabled buttons), and
+interactive with onSelect/active (aria-pressed buttons). No item is disabled because its value is zero.
+Both modes retain {id,label,value,tone,active,onSelect}. Existing callbacks and public exports remain supported.
+
+Required acceptance: light/dark/system, accent, all densities, glass off, motion off, long/disabled/error/loading
+options, keyboard/focus, viewport collision, Modal/BottomSheet nesting and no background geometry changes;
+workspace filtering, deep selection, missing data, copy/export, check blocking and refresh stability.
+Use `?workspaceDemo=1` in the showcase for controlled examples; its data is synthetic, never production health.

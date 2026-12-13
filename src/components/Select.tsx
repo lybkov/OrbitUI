@@ -1,18 +1,27 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown } from "lucide-react";
-import { Children, isValidElement, ReactNode, Ref } from "react";
+import { Children, isValidElement, ReactNode, Ref, useId } from "react";
+import { InlineLoader } from "./FluidLoader";
 import { cn } from "../lib/cn";
 import { useOverlayLayer } from "../lib/overlayLayer";
 
 const EMPTY_SENTINEL = "__orb_empty__";
 
+export type SelectVariant = "compact" | "inline" | "field";
+
 export interface SelectOption {
   value: string;
   label: string;
   disabled?: boolean;
+  description?: string;
+  icon?: ReactNode;
+  group?: string;
 }
 
 export interface SelectProps {
+  variant?: SelectVariant;
+  width?: "content" | "full";
+  loading?: boolean;
   id?: string;
   label?: string;
   error?: string;
@@ -63,6 +72,9 @@ function fromInternalValue(val: string): string {
 }
 
 export function Select({
+  variant = "field",
+  width,
+  loading = false,
   id,
   label,
   error,
@@ -80,8 +92,17 @@ export function Select({
   onChange,
   ref,
 }: SelectProps) {
+  const generatedId = useId();
+  const selectId = id ?? generatedId;
+  const errorId = selectId + "-error";
   const { zIndex, portalContainer } = useOverlayLayer();
   const resolvedOptions = options ?? extractOptionsFromChildren(children);
+  const groups = resolvedOptions.reduce<{ name?: string; options: SelectOption[] }[]>((result, option) => {
+    const previous = result[result.length - 1];
+    if (previous && previous.name === option.group) previous.options.push(option);
+    else result.push({ name: option.group, options: [option] });
+    return result;
+  }, []);
   const internalValue = toInternalValue(value);
   const internalDefaultValue = toInternalValue(defaultValue);
 
@@ -95,27 +116,34 @@ export function Select({
     <SelectPrimitive.Root
       value={internalValue}
       defaultValue={internalDefaultValue}
-      disabled={disabled}
+      disabled={disabled || loading}
       required={required}
       name={name}
       onValueChange={handleValueChange}
     >
       <SelectPrimitive.Trigger
         ref={ref}
-        id={id}
+        id={selectId}
         aria-label={ariaLabel}
+        data-select-variant={variant}
+        aria-busy={loading || undefined}
+        aria-describedby={error ? errorId : undefined}
         aria-invalid={Boolean(error) || undefined}
         className={cn(
-          "orb:w-full orb:min-h-[44px] orb:md:min-h-[var(--input-h)] orb:rounded-[12px] orb:border orb:bg-[var(--input)] orb:pl-3.5 orb:pr-3 orb:py-2 orb:text-[14px] orb:leading-[20px] orb:text-[var(--text)] orb:flex orb:items-center orb:justify-between orb:gap-2 orb:text-left orb:outline-none orb:transition-colors orb:duration-[120ms] orb:cursor-pointer orb:disabled:opacity-55 orb:disabled:cursor-not-allowed orb:data-[placeholder]:text-[var(--muted)]",
+          "orb:max-w-full orb:min-w-0 orb:min-h-[44px] orb:rounded-[12px] orb:border orb:bg-[var(--input)] orb:pl-3.5 orb:pr-3 orb:py-1 orb:text-[14px] orb:leading-[20px] orb:text-[var(--text)] orb:flex orb:items-center orb:justify-between orb:gap-2 orb:text-left orb:outline-none orb:transition-colors orb:duration-[120ms] orb:cursor-pointer orb:disabled:opacity-55 orb:disabled:cursor-not-allowed orb:data-[placeholder]:text-[var(--muted)]",
           error
             ? "orb:border-[var(--danger)]"
-            : "orb:border-[var(--border)] orb:focus:border-[var(--accent-ink)] orb:focus-visible:ring-2 orb:focus-visible:ring-[var(--accent)]/30",
+            : "orb:border-[var(--border)] orb:focus-visible:ring-2 orb:focus-visible:ring-[var(--accent)]/30",
+          (width ?? (variant === "field" ? "full" : "content")) === "full" ? "orb:w-full" : "orb:w-fit",
+          variant === "field" ? "orb:md:min-h-[var(--input-h)]" : "orb:md:min-h-[var(--button-h)]",
+          variant === "inline" && "orb:bg-transparent",
           className,
         )}
       >
         <span className="orb:truncate orb:flex-1">
           <SelectPrimitive.Value placeholder={placeholder} />
         </span>
+        {loading && <InlineLoader size={16} />}
         <SelectPrimitive.Icon asChild>
           <ChevronDown
             className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0"
@@ -131,25 +159,29 @@ export function Select({
           sideOffset={6}
           collisionPadding={12}
           style={{ zIndex }}
-          className="orb-popover orb:min-w-[var(--radix-select-trigger-width)] orb:max-w-[min(420px,calc(100vw-24px))] orb:max-h-[300px] orb:rounded-[14px] orb:p-[6px] orb:outline-none orb:overflow-hidden"
+          className="orb-popover orb-select-menu orb:min-w-[var(--radix-select-trigger-width)] orb:max-w-[min(420px,calc(100vw-24px))] orb:max-h-[min(360px,var(--radix-select-content-available-height))] orb:rounded-[14px] orb:p-[6px] orb:outline-none orb:overflow-hidden"
         >
-          <SelectPrimitive.Viewport className="orb:p-0.5 orb:max-h-[280px] orb:overflow-y-auto orb-scrollbar">
-            {resolvedOptions.map((opt) => {
+          <SelectPrimitive.Viewport className="orb:p-0.5 orb:max-h-[min(340px,var(--radix-select-content-available-height))] orb:overflow-y-auto orb-scrollbar">
+            {groups.map((group, groupIndex) => <SelectPrimitive.Group key={groupIndex}>
+              {group.name && <SelectPrimitive.Label className="orb:px-3 orb:py-2 orb:text-xs orb:text-[var(--muted)]">{group.name}</SelectPrimitive.Label>}
+              {group.options.map((opt) => {
               const itemVal = opt.value === "" ? EMPTY_SENTINEL : opt.value;
               return (
                 <SelectPrimitive.Item
                   key={itemVal}
                   value={itemVal}
                   disabled={opt.disabled}
-                  className="orb:relative orb:flex orb:items-center orb:gap-2 orb:min-h-[36px] orb:pl-8 orb:pr-3 orb:py-1.5 orb:rounded-[10px] orb:text-[14px] orb:leading-[20px] orb:text-[var(--text)] orb:outline-none orb:cursor-pointer orb:select-none orb:transition-colors orb:data-[highlighted]:bg-[var(--input)] orb:data-[state=checked]:text-[var(--accent-ink)] orb:data-[state=checked]:font-medium orb:data-[disabled]:opacity-50 orb:data-[disabled]:cursor-not-allowed"
+                  className="orb:relative orb:flex orb:items-center orb:gap-2 orb:min-h-[36px] orb:pl-8 orb:pr-3 orb:py-1.5 orb:rounded-[10px] orb:text-[14px] orb:leading-[20px] orb:text-[var(--text)] orb:outline-none orb:cursor-pointer orb:select-none orb:transition-colors orb:data-[highlighted]:bg-[var(--input)] orb:data-[state=checked]:bg-[var(--accent-soft)] orb:data-[state=checked]:text-[var(--accent-ink)] orb:data-[state=checked]:font-medium orb:data-[disabled]:opacity-50 orb:data-[disabled]:cursor-not-allowed"
                 >
                   <SelectPrimitive.ItemIndicator className="orb:absolute orb:left-2.5 orb:flex orb:items-center orb:justify-center orb:text-[var(--accent-ink)]">
                     <Check className="orb:w-4 orb:h-4" strokeWidth={2} aria-hidden="true" />
                   </SelectPrimitive.ItemIndicator>
-                  <SelectPrimitive.ItemText>{opt.label}</SelectPrimitive.ItemText>
+                  {opt.icon && <span aria-hidden="true" className="orb:shrink-0">{opt.icon}</span>}
+                  <span className="orb:min-w-0 orb:break-words"><SelectPrimitive.ItemText>{opt.label}</SelectPrimitive.ItemText>
+                  {opt.description && <span className="orb:block orb:text-xs orb:text-[var(--secondary)]">{opt.description}</span>}</span>
                 </SelectPrimitive.Item>
               );
-            })}
+            })}</SelectPrimitive.Group>)}
           </SelectPrimitive.Viewport>
         </SelectPrimitive.Content>
       </SelectPrimitive.Portal>
@@ -161,13 +193,13 @@ export function Select({
   return (
     <div className="orb:flex orb:flex-col orb:gap-1.5">
       {label && (
-        <label htmlFor={id} className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--text)]">
+        <label htmlFor={selectId} className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--text)]">
           {label}
         </label>
       )}
       {selectEl}
       {error && (
-        <p role="alert" className="orb:text-[12px] orb:leading-[18px] orb:text-[var(--danger)]">
+        <p id={errorId} role="alert" className="orb:text-[12px] orb:leading-[18px] orb:text-[var(--danger)]">
           {error}
         </p>
       )}

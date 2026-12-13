@@ -24,7 +24,7 @@ import { EmptyState } from "./States";
 import { PageSkeleton } from "./PageSkeleton";
 import { ThemeSelector } from "./ThemeSelector";
 import { AccentColorPicker } from "./AccentColorPicker";
-import { SegmentedControl } from "./SegmentedControl";
+import { Select } from "./Select";
 import { Switch } from "./Switch";
 import { useTheme, type Density } from "../theme/ThemeProvider";
 import type { SearchEntry } from "./GlobalSearch";
@@ -49,6 +49,8 @@ export interface SettingsSectionDefinition {
   icon: LucideIcon;
   tone: IconTileTone;
   order: number;
+  contentWidth?: "full" | "reading";
+  heading?: "standard" | "content";
 }
 const STANDARD = [
   { id: "diagnostics", title: "Диагностика", description: "Проверки компонентов и история состояния", group: "maintenance", icon: Activity, tone: "neutral", order: 90 },
@@ -339,8 +341,8 @@ export function SettingsSectionPage({
   dirty?: boolean;
 }) {
   return (
-    <PageContainer contentWidth="reading">
-      <header className="orb:flex orb:items-start orb:gap-2 orb:min-w-0">
+    <PageContainer contentWidth={section.contentWidth ?? "reading"}>
+      {section.heading !== "content" && <header className="orb:flex orb:items-start orb:gap-2 orb:min-w-0">
         <Button
           variant="ghost"
           onClick={onBack}
@@ -350,7 +352,7 @@ export function SettingsSectionPage({
           <ArrowLeft aria-hidden="true" />
         </Button>
         <PageHeading title={section.title} description={section.description} />
-      </header>
+      </header>}
       {dirty && (
         <Alert title="Есть несохранённые изменения">
           Сохраните параметры перед выходом из раздела. Черновик сохраняется при
@@ -381,7 +383,9 @@ export function SettingsPage({
   dirty = false,
   loading = false,
   error,
+  sectionLayout,
 }: {
+  sectionLayout?: (section: Readonly<SettingsSectionDefinition>) => { contentWidth?: "full" | "reading"; heading?: "standard" | "content" };
   registry: SettingsRegistry;
   activeId?: string | null;
   onNavigate: (id: string | null) => void;
@@ -410,7 +414,7 @@ export function SettingsPage({
     );
   return section ? (
     <SettingsSectionPage
-      section={section}
+      section={{ ...section, ...sectionLayout?.(section) }}
       onBack={() => onNavigate(null)}
       dirty={dirty}
       loading={loading}
@@ -454,7 +458,7 @@ export function AppearanceSettings({
   return (
     <SettingsCard title="Оформление">
       <SettingRow title="Тема">
-        <ThemeSelector onSelect={(theme) => changed({ theme })} />
+        <ThemeSelector variant="inline" onSelect={(theme) => changed({ theme })} />
       </SettingRow>
       <div className="orb:px-4 orb:md:px-6 orb:py-4">
         <AccentColorPicker
@@ -464,15 +468,16 @@ export function AppearanceSettings({
       <SettingRow
         title="Плотность интерфейса"
         control={
-          <SegmentedControl
+          <Select
+            variant="inline"
             aria-label="Плотность интерфейса"
             value={t.density}
             options={[
-              { id: "compact", label: "Компактная" },
-              { id: "normal", label: "Обычная" },
-              { id: "wide", label: "Широкая" },
+              { value: "compact", label: "Компактная" },
+              { value: "normal", label: "Обычная" },
+              { value: "wide", label: "Широкая" },
             ]}
-            onChange={(v) => {
+            onValueChange={(v) => {
               t.setDensity(v as Density);
               changed({ density: v as Density });
             }}

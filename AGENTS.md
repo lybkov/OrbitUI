@@ -24,3 +24,9 @@ and ActionMenu for context actions. InfrastructureCard and bar Sparkline remain 
 No duplicate local search, persistent noncritical global banners, invented metrics, dead actions or application-local visual substitutes.
 Specialized selectors may search their options. Object errors stay in objects, validation errors near fields;
 critical access failures block protected operations. Use centralized technical formatting.
+
+## M1.5 selection and diagnostics standard
+- Liquid Glass Select is mandatory: compact for filters/sorting, inline for settings rows, field for forms/wizards. Use tokens, public width API and the existing Radix/overlay layer. MultiSelect shares the visual standard; ActionMenu retains action semantics. No app-local CSS or native-select substitutes.
+- DiagnosticsPage is the desktop two-column Diagnostics Workspace and mobile BottomSheet. Use interactive DiagnosticSummary, compact DiagnosticItem, independent DiagnosticDetails and bounded DiagnosticHistory. Preserve selection/filter/scroll/sheet on background updates; no fictitious missing values.
+- Full-width settings use public SettingsPage sectionLayout; other sections remain reading width. Global actions belong to PageHeading. ResourceSummary without onSelect is informational, never disabled-looking.
+- All changed public contracts remain compatible; docs and SEL/DIA browser regressions are required.

@@ -3,6 +3,7 @@ import { cn } from "../lib/cn";
 import { InlineLoader } from "./FluidLoader";
 import { DEFAULT_ACCENT_COLOR, deriveAccentTokens } from "../theme/accent";
 import { ThemeMode, useTheme } from "../theme/ThemeProvider";
+import { Select, type SelectVariant } from "./Select";
 import { Button } from "./Button";
 
 interface ThemeOptionMeta {
@@ -131,11 +132,12 @@ function ThemePreviewThumbnail({
 }
 
 export interface ThemeSelectorProps {
+  variant?: SelectVariant | "preview";
   onSelect?: (mode: ThemeMode) => void;
   disabled?: boolean;
 }
 
-export function ThemeSelector({ onSelect, disabled = false }: ThemeSelectorProps) {
+export function ThemeSelector({ onSelect, disabled = false, variant = "preview" }: ThemeSelectorProps) {
   const { theme, resolvedTheme, accentColor, setThemeMode, syncStatus } = useTheme();
   const effectiveAccent = accentColor ?? DEFAULT_ACCENT_COLOR;
 
@@ -145,6 +147,7 @@ export function ThemeSelector({ onSelect, disabled = false }: ThemeSelectorProps
     onSelect?.(next);
   }
 
+  if (variant !== "preview") return <Select variant={variant} aria-label="Тема оформления" value={theme} disabled={disabled} loading={syncStatus.pending} onValueChange={v => handleChoose(v as ThemeMode)} options={THEME_OPTIONS.map(opt => ({ value: opt.id, label: opt.label, icon: <opt.icon size={16} />, description: opt.id === "system" ? "Настройки устройства" : opt.id === "dark" ? "Тёмный интерфейс" : "Светлый интерфейс" }))} error={syncStatus.phase === "error" ? syncStatus.error ?? "Не удалось сохранить" : undefined} />;
   return (
     <div className="orb:space-y-3">
       <div

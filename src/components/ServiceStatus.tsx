@@ -21,7 +21,7 @@ export interface ServiceStatusProps {
   detail?: string;
   pendingCount?: number;
   problems?: readonly DiagnosticRecord[];
-  onDiagnostics?: () => void;
+  onDiagnostics?: (componentId?: string) => void;
   labels?: { title: string; diagnostics: string; normal: string; problems: string; unknown?: string };
 }
 
@@ -161,13 +161,13 @@ function ServiceStatusValue({
 
 
 export function SystemStatusPopover({ items, title = "Состояние системы", diagnosticsLabel = "Открыть диагностику", onDiagnostics }: {
-  items: readonly DiagnosticRecord[]; title?: string; diagnosticsLabel?: string; onDiagnostics?: () => void;
+  items: readonly DiagnosticRecord[]; title?: string; diagnosticsLabel?: string; onDiagnostics?: (componentId?: string) => void;
 }) {
   return <section aria-label={title} className="orb:space-y-3"><h2 className="orb:font-semibold">{title}</h2>
     {items.map(item => <div key={item.id} className="orb:flex orb:items-start orb:justify-between orb:gap-2">
-      <div className="orb:min-w-0"><p className="orb:text-sm orb:font-medium">{item.name}</p><p className="orb:text-xs orb:text-[var(--secondary)]">{item.message}</p></div>
+      <div className="orb:min-w-0"><button type="button" className="orb:text-sm orb:font-medium orb:text-left orb:cursor-pointer orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)]" onClick={() => onDiagnostics?.(item.id)}>{item.name}</button><p className="orb:text-xs orb:text-[var(--secondary)]">{item.message}</p></div>
       <StatusIndicator status={item.status} label={item.status === "healthy" ? "✓" : item.status === "unknown" ? "—" : "!"} />
-    </div>)}{onDiagnostics && <Button variant="secondary" onClick={onDiagnostics}>{diagnosticsLabel}</Button>}
+    </div>)}{onDiagnostics && <Button variant="secondary" onClick={() => onDiagnostics()}>{diagnosticsLabel}</Button>}
   </section>;
 }
 export function ServiceStatus(props: ServiceStatusProps) {
@@ -184,7 +184,7 @@ export function ServiceStatus(props: ServiceStatusProps) {
     className="orb:cursor-pointer orb:rounded-full orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)]" onClick={mobile ? () => setOpen(true) : undefined}>
     <ServiceStatusValue state={state} displayLabel={!items.length ? labels.unknown ?? "Нет данных" : active.length ? `${labels.problems}: ${active.length}` : labels.normal} />
   </button>;
-  const content = <SystemStatusPopover items={items} title={labels.title} diagnosticsLabel={labels.diagnostics} onDiagnostics={props.onDiagnostics ? () => { setOpen(false); props.onDiagnostics?.(); } : undefined} />;
+  const content = <SystemStatusPopover items={items} title={labels.title} diagnosticsLabel={labels.diagnostics} onDiagnostics={props.onDiagnostics ? (id) => { setOpen(false); props.onDiagnostics?.(id); } : undefined} />;
   return mobile ? <>{trigger}<BottomSheet open={open} onOpenChange={setOpen} title={labels.title}>{content}</BottomSheet></>
     : <Popover open={open} onOpenChange={setOpen} trigger={trigger}>{content}</Popover>;
 }

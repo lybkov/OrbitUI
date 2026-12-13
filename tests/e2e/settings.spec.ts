@@ -11,7 +11,8 @@ test("settings list, direct section, appearance and global search", async ({
     page.getByRole("heading", { name: "Оформление", exact: true, level: 1 }),
   ).toBeVisible();
   for (const name of ["Тёмная", "Светлая", "Системная"]) {
-    await page.getByRole("button", { name, exact: true }).click();
+    await page.getByRole("combobox", { name: "Тема оформления" }).click();
+    await page.getByRole("option", { name: new RegExp(name) }).click();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
