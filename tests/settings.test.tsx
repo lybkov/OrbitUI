@@ -110,8 +110,7 @@ describe("Central settings standard", () => {
         <AppearanceSettings onChange={change} />
       </OrbitProvider>,
     );
-    fireEvent.keyDown(screen.getByRole("combobox", { name: "Тема оформления" }), { key: "ArrowDown" });
-    fireEvent.click(await screen.findByRole("option", { name: /Тёмная/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Тёмная" }));
     expect(change).toHaveBeenLastCalledWith(
       expect.objectContaining({
         theme: "dark",
@@ -119,6 +118,8 @@ describe("Central settings standard", () => {
         animations: expect.any(Boolean),
       }),
     );
+    fireEvent.click(screen.getByRole("button", { name: "Компактная" }));
+    expect(change).toHaveBeenLastCalledWith(expect.objectContaining({ density: "compact" }));
     fireEvent.click(screen.getByRole("switch", { name: "Плавные переходы" }));
     expect(change).toHaveBeenCalled();
   });

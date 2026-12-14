@@ -1,3 +1,9 @@
+# 0.14.0
+
+- **Standard change**: `AppearanceSettings` is now a complete standardized section: `SettingsCard` header with palette `IconTile` and description, `ThemeSelector` visual preview cards (`Светлая`, `Тёмная`, `Системная` with live active theme indicator), `AccentColorPicker` with live component preview, `SegmentedControl` for interface density (`Компактная`, `Обычная`, `Широкая`), and `SettingRow` controls with icons and descriptions for glass effects and animations.
+- `ThemeSelector` and `AppearanceSettings` accept an optional `syncNote?: string | false` prop (`AppearanceSettings` defaults `syncNote` to `false`, so account sync copy is shown only when supported and passed by the host application).
+- Updated `ORBITUI.md` with the `AppearanceSettings` contract and integration rules.
+
 # 0.13.0
 
 - **Standard change**: ServiceSwitcher is mandatory again in the working AppShell. `showServiceSwitcher` (added in 0.9.1, contradicting the M1.1 rule recorded under 0.1.x) is deprecated and ignored; remove it from applications. Earlier entries are historical and unchanged.

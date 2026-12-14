@@ -135,9 +135,10 @@ export interface ThemeSelectorProps {
   variant?: SelectVariant | "preview";
   onSelect?: (mode: ThemeMode) => void;
   disabled?: boolean;
+  syncNote?: string | false;
 }
 
-export function ThemeSelector({ onSelect, disabled = false, variant = "preview" }: ThemeSelectorProps) {
+export function ThemeSelector({ onSelect, disabled = false, variant = "preview", syncNote }: ThemeSelectorProps) {
   const { theme, resolvedTheme, accentColor, setThemeMode, syncStatus } = useTheme();
   const effectiveAccent = accentColor ?? DEFAULT_ACCENT_COLOR;
 
@@ -202,9 +203,11 @@ export function ThemeSelector({ onSelect, disabled = false, variant = "preview" 
       >
         <span>
           {theme === "system"
-            ? `Сейчас: ${resolvedTheme === "dark" ? "тёмная" : "светлая"} · `
+            ? `Сейчас: ${resolvedTheme === "dark" ? "тёмная" : "светлая"}${syncNote === false ? "" : " · "}`
             : ""}
-          Оформление сохраняется в аккаунте и синхронизируется между устройствами
+          {syncNote === false
+            ? null
+            : (syncNote ?? "Оформление сохраняется в аккаунте и синхронизируется между устройствами")}
         </span>
         {syncStatus.pending && (
           <span className="orb:inline-flex orb:items-center orb:gap-1.5 orb:text-[var(--accent-ink)]">

@@ -452,3 +452,29 @@ Use `?workspaceDemo=1` in the showcase for controlled examples; its data is synt
 - **Adaptive windows**: use `AdaptiveDialog` (Modal at ≥768 px, BottomSheet below; breakpoint = `useIsMobileViewport`, no User-Agent sniffing) for ordinary dialogs/forms and `Wizard` for multistep flows. Keep form state in the host (controlled fields): the presentation switches on resize/rotation and Wizard keeps its step. Structure: header / internally scrolling content / footer with actions; BottomSheet is bottom-anchored, honors safe-area and the visual viewport (keyboard), blocks background scroll/interaction and overlays the bottom navigation. `footerLayout="row"` puts compact mobile actions in one row.
 - **Scenario choice**: `ChoiceList`/`ChoiceItem` (`options: {id,title,description?,icon?,disabled?}[]`, `onSelect(id)`) — compact interactive rows with icon, title, description and chevron. Selecting opens the scenario immediately and never confirms or creates anything. In `Wizard` mark such a step `choice: true` (no primary button, no progress, not counted) and advance with `useWizardNavigation().next()`. `OptionCard` stays for compatibility but is not the scenario-choice standard. Progress `n/m` is shown only when more than one counted step exists.
 - **Select/MultiSelect**: the selected option's icon is shown in the closed Select in all variants (no reserved space without an icon); on mobile closed controls and options/rows are at least 44 px, desktop density is unchanged.
+
+## Standard AppearanceSettings (0.14.0+)
+
+> Все приложения на OrbitUI должны использовать библиотечный AppearanceSettings для стандартного раздела оформления. Самостоятельная реализация этого раздела в приложениях не допускается.
+
+- **Назначение**: готовый универсальный раздел настроек оформления для всех приложений на OrbitUI без локальной сборки примитивов и CSS-переопределений.
+- **Структура (фиксированный порядок)**:
+  1. Заголовок «Оформление» (`Palette` `IconTile`, описание «Тема, акцентный цвет, плотность и визуальные эффекты», разделитель).
+  2. Выбор темы — 3 визуальные карточки (`ThemeSelector` `variant="preview"`: `Светлая`, `Тёмная`, `Системная`) с миниатюрами, индикатором выбора, клавиатурной доступностью и фактической активной темой в системном режиме.
+  3. Выбор акцентного цвета и 4. Предпросмотр (`AccentColorPicker`: HEX, «Сбросить», «По умолчанию», «Свой цвет», предпросмотр на реальных компонентах).
+  5. Плотность интерфейса (`SegmentedControl`: `Компактная`, `Обычная`, `Широкая`).
+  6. Эффект матового стекла (`SettingRow` + `Switch`).
+  7. Плавные переходы (`SettingRow` + `Switch`).
+- **Контракт (`AppearanceSettingsProps`)**:
+  - `onChange?: (value: AppearancePreferences) => void`
+  - `value?: Partial<AppearancePreferences>`
+  - `disabled?: boolean`
+  - `syncNote?: string | false` (по умолчанию `false` — текст о синхронизации с аккаунтом отображается только при явной передаче приложением).
+- **Интеграция**:
+  ```tsx
+  <OrbitProvider>
+    <AppearanceSettings onChange={(prefs) => void saveAppearance(prefs)} />
+  </OrbitProvider>
+  ```
+- **Адаптивность и темизация**: единые дизайн-токены OrbitUI, поддержка светлой/тёмной/системной тем, произвольного акцентного цвета, `prefers-reduced-motion`, мобильных экранов без замены карточек темы и `SegmentedControl` на выпадающие списки.
+- **Совместимость**: прежний проп `onChange` полностью сохранён; для standalone-использования `ThemeSelector` сохраняет все варианты (`preview`, `compact`, `inline`, `field`).

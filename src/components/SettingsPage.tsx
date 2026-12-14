@@ -11,6 +11,9 @@ import {
   Palette,
   Settings,
   ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  Wind,
   type LucideIcon,
 } from "lucide-react";
 import { SettingsCard, SettingRow } from "./SettingsGroup";
@@ -24,7 +27,7 @@ import { EmptyState } from "./States";
 import { PageSkeleton } from "./PageSkeleton";
 import { ThemeSelector } from "./ThemeSelector";
 import { AccentColorPicker } from "./AccentColorPicker";
-import { Select } from "./Select";
+import { SegmentedControl } from "./SegmentedControl";
 import { Switch } from "./Switch";
 import { useTheme, type Density } from "../theme/ThemeProvider";
 import type { SearchEntry } from "./GlobalSearch";
@@ -440,56 +443,83 @@ export interface AppearancePreferences {
   glassEffects: boolean;
   animations: boolean;
 }
+export interface AppearanceSettingsProps {
+  onChange?: (value: AppearancePreferences) => void;
+  value?: Partial<AppearancePreferences>;
+  disabled?: boolean;
+  syncNote?: string | false;
+}
+
 export function AppearanceSettings({
   onChange,
-}: {
-  onChange?: (value: AppearancePreferences) => void;
-}) {
+  value,
+  disabled = false,
+  syncNote = false,
+}: AppearanceSettingsProps) {
   const t = useTheme();
+  const effectiveDensity = value?.density ?? t.density;
+  const effectiveGlass = value?.glassEffects ?? t.glassEffects;
+  const effectiveAnimations = value?.animations ?? t.animations;
   const changed = (patch: Partial<AppearancePreferences>) =>
     onChange?.({
-      theme: t.theme,
-      accentColor: t.accentColor,
-      density: t.density,
-      glassEffects: t.glassEffects,
-      animations: t.animations,
+      theme: value?.theme ?? t.theme,
+      accentColor: value?.accentColor !== undefined ? value.accentColor : t.accentColor,
+      density: effectiveDensity,
+      glassEffects: effectiveGlass,
+      animations: effectiveAnimations,
       ...patch,
     });
   return (
-    <SettingsCard title="Оформление">
-      <SettingRow title="Тема" control={
-        <ThemeSelector variant="inline" onSelect={(theme) => changed({ theme })} />
-      } />
+    <SettingsCard
+      title="Оформление"
+      description="Тема, акцентный цвет, плотность и визуальные эффекты"
+      icon={Palette}
+      iconTone="accent"
+    >
+      <div className="orb:px-4 orb:md:px-6 orb:py-4">
+        <ThemeSelector
+          variant="preview"
+          disabled={disabled}
+          syncNote={syncNote}
+          onSelect={(theme) => changed({ theme })}
+        />
+      </div>
       <div className="orb:px-4 orb:md:px-6 orb:py-4">
         <AccentColorPicker
+          disabled={disabled}
           onSelect={(accentColor) => changed({ accentColor })}
         />
       </div>
       <SettingRow
+        icon={SlidersHorizontal}
         title="Плотность интерфейса"
+        subtitle="Размер отступов и элементов управления на этом устройстве"
         control={
-          <Select
-            variant="inline"
+          <SegmentedControl
             aria-label="Плотность интерфейса"
-            value={t.density}
-            options={[
-              { value: "compact", label: "Компактная" },
-              { value: "normal", label: "Обычная" },
-              { value: "wide", label: "Широкая" },
-            ]}
-            onValueChange={(v) => {
+            value={effectiveDensity}
+            onChange={(v) => {
+              if (disabled) return;
               t.setDensity(v as Density);
               changed({ density: v as Density });
             }}
+            options={[
+              { id: "compact", label: "Компактная", disabled },
+              { id: "normal", label: "Обычная", disabled },
+              { id: "wide", label: "Широкая", disabled },
+            ]}
           />
         }
       />
       <SettingRow
+        icon={Sparkles}
         title="Эффект матового стекла"
+        subtitle="Полупрозрачность панелей навигации и модальных окон"
         control={
           <Switch
             aria-label="Эффект матового стекла"
-            checked={t.glassEffects}
+            checked={effectiveGlass}
+            disabled={disabled}
             onCheckedChange={(v) => {
               t.setGlassEffects(v);
               changed({ glassEffects: v });
@@ -498,11 +528,14 @@ export function AppearanceSettings({
         }
       />
       <SettingRow
+        icon={Wind}
         title="Плавные переходы"
+        subtitle="Анимации элементов интерфейса"
         control={
           <Switch
             aria-label="Плавные переходы"
-            checked={t.animations}
+            checked={effectiveAnimations}
+            disabled={disabled}
             onCheckedChange={(v) => {
               t.setAnimations(v);
               changed({ animations: v });
