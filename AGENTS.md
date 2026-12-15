@@ -36,3 +36,12 @@ critical access failures block protected operations. Use centralized technical f
 - **Adaptive windows**: use `AdaptiveDialog` (Modal at ≥768 px, BottomSheet below; breakpoint = `useIsMobileViewport`, no User-Agent sniffing) for ordinary dialogs/forms and `Wizard` for multistep flows. Keep form state in the host (controlled fields): the presentation switches on resize/rotation and Wizard keeps its step. Structure: header / internally scrolling content / footer with actions; BottomSheet is bottom-anchored, honors safe-area and the visual viewport (keyboard), blocks background scroll/interaction and overlays the bottom navigation. `footerLayout="row"` puts compact mobile actions in one row.
 - **Scenario choice**: `ChoiceList`/`ChoiceItem` (`options: {id,title,description?,icon?,disabled?}[]`, `onSelect(id)`) — compact interactive rows with icon, title, description and chevron. Selecting opens the scenario immediately and never confirms or creates anything. In `Wizard` mark such a step `choice: true` (no primary button, no progress, not counted) and advance with `useWizardNavigation().next()`. `OptionCard` stays for compatibility but is not the scenario-choice standard. Progress `n/m` is shown only when more than one counted step exists.
 - **Select/MultiSelect**: the selected option's icon is shown in the closed Select in all variants (no reserved space without an icon); on mobile closed controls and options/rows are at least 44 px, desktop density is unchanged.
+
+## Архитектурные правила стандартизации
+- OrbitUI — единственный источник стандартного дизайна.
+- Готовые составные компоненты имеют приоритет над самостоятельной сборкой интерфейса из примитивов.
+- Обновление версии библиотеки должно сопровождаться проверкой актуальности используемых компонентов.
+- Стандартные страницы и разделы запрещено дублировать внутри приложений.
+- Недостающие универсальные возможности реализуются в OrbitUI.
+- Бизнес-логика остаётся в приложении.
+- Устаревшие реализации должны удаляться после миграции.
