@@ -8,6 +8,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Search,
+  Settings,
   Sun,
 } from "lucide-react";
 import { ReactNode, useMemo, useState } from "react";
@@ -74,7 +75,64 @@ export interface AppShellProps {
   headerActions?: ReactNode;
   user?: AppShellUser;
   onLogout?: () => void;
+  settingsPath?: string;
+  settingsAccess?: boolean;
+  settingsLabel?: string;
+  settingsBadge?: number;
+  settingsKeywords?: string[];
   children: ReactNode;
+}
+
+export interface NormalizedAppNavigation {
+  mainItems: AppNavItem[];
+  customBottomItems: AppNavItem[];
+  settingsItem: AppNavItem | null;
+  allItems: AppNavItem[];
+}
+
+export function normalizeAppNavigation({
+  navigation = [],
+  settingsPath,
+  settingsAccess = true,
+  settingsLabel,
+  settingsBadge,
+  settingsKeywords,
+}: {
+  navigation?: AppNavItem[];
+  settingsPath?: string;
+  settingsAccess?: boolean;
+  settingsLabel?: string;
+  settingsBadge?: number;
+  settingsKeywords?: string[];
+}): NormalizedAppNavigation {
+  const legacySettings = navigation.find((item) => item.id === "settings");
+  const functionalItems = navigation.filter((item) => item.id !== "settings");
+  const mainItems = functionalItems.filter((item) => item.pinned !== "bottom");
+  const customBottomItems = functionalItems.filter((item) => item.pinned === "bottom");
+
+  let settingsItem: AppNavItem | null = null;
+  if (settingsAccess !== false && (settingsPath || legacySettings)) {
+    settingsItem = {
+      id: "settings",
+      label: settingsLabel ?? legacySettings?.label ?? "Настройки",
+      mobileLabel: legacySettings?.mobileLabel,
+      to: settingsPath ?? legacySettings?.to ?? "/settings",
+      href: settingsPath ? undefined : legacySettings?.href,
+      icon: Settings,
+      badge: settingsBadge ?? legacySettings?.badge,
+      keywords: settingsKeywords ?? legacySettings?.keywords ?? ["настройки", "settings"],
+      onClick: legacySettings?.onClick,
+      pinned: "bottom",
+    };
+  }
+
+  const allItems = [
+    ...mainItems,
+    ...customBottomItems,
+    ...(settingsItem ? [settingsItem] : []),
+  ];
+
+  return { mainItems, customBottomItems, settingsItem, allItems };
 }
 
 function isNavItemActive(item: AppNavItem, currentPath: string): boolean {
@@ -135,14 +193,14 @@ function HeaderRightActions({
 }
 
 function OrbitSidebar({
-  navigation,
+  nav,
   currentPath,
   onSelect,
   userName,
   roleLabel,
   onLogout,
 }: {
-  navigation: AppNavItem[];
+  nav: NormalizedAppNavigation;
   currentPath: string;
   onSelect: (item: AppNavItem) => void;
   userName: string;
@@ -150,8 +208,7 @@ function OrbitSidebar({
   onLogout?: () => void;
 }) {
   const { sidebarCollapsed, setSidebarCollapsed } = useTheme();
-  const mainItems = navigation.filter((i) => i.pinned !== "bottom");
-  const bottomItems = navigation.filter((i) => i.pinned === "bottom");
+  const { mainItems, customBottomItems, settingsItem } = nav;
 
   const renderItem = (item: AppNavItem) => {
     const Icon = item.icon;
@@ -263,7 +320,8 @@ function OrbitSidebar({
           sidebarCollapsed ? "orb:px-2" : "orb:px-3",
         )}
       >
-        {bottomItems.map(renderItem)}
+        {customBottomItems.map(renderItem)}
+        {settingsItem && renderItem(settingsItem)}
 
         <ProfileMenu
           userName={userName}
@@ -305,7 +363,7 @@ function OrbitSidebar({
 }
 
 function OrbitMobileNav({
-  navigation,
+  nav,
   currentPath,
   onSelect,
   userName,
@@ -313,7 +371,7 @@ function OrbitMobileNav({
   onLogout,
   hidden,
 }: {
-  navigation: AppNavItem[];
+  nav: NormalizedAppNavigation;
   currentPath: string;
   onSelect: (item: AppNavItem) => void;
   userName: string;
@@ -328,9 +386,12 @@ function OrbitMobileNav({
 
   if (hidden) return null;
 
-  const dockItems = navigation.filter((i) => i.pinned !== "bottom").slice(0, 4);
-  const dockIds = new Set(dockItems.map((i) => i.id));
-  const overflowItems = navigation.filter((i) => !dockIds.has(i.id));
+  const dockItems = nav.mainItems.slice(0, 4);
+  const overflowItems = [
+    ...nav.mainItems.slice(4),
+    ...nav.customBottomItems,
+    ...(nav.settingsItem ? [nav.settingsItem] : []),
+  ];
   const overflowBadge = overflowItems.reduce((sum, item) => sum + (item.badge ?? 0), 0);
   const isMoreActive = overflowItems.some((item) => isNavItemActive(item, currentPath));
 
@@ -408,15 +469,22 @@ function OrbitMobileNav({
                 {overflowItems.map((item) => {
                   const Icon = item.icon;
                   const badgeCount = item.badge ?? 0;
+                  const active = isNavItemActive(item, currentPath);
                   return (
                     <button
                       key={item.id}
                       type="button"
+                      aria-current={active ? "page" : undefined}
                       onClick={() => {
                         setMoreOpen(false);
                         onSelect(item);
                       }}
-                      className="orb:w-full orb:min-h-[48px] orb:px-3 orb:rounded-[12px] orb:flex orb:items-center orb:gap-3 orb:text-[14px] orb:font-medium orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-colors orb:cursor-pointer"
+                      className={cn(
+                        "orb:w-full orb:min-h-[48px] orb:px-3 orb:rounded-[12px] orb:flex orb:items-center orb:gap-3 orb:text-[14px] orb:font-medium orb:transition-colors orb:cursor-pointer",
+                        active
+                          ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+                          : "orb:text-[var(--text)] orb:hover:bg-[var(--input)]",
+                      )}
                     >
                       <Icon className="orb:w-5 orb:h-5 orb:text-[var(--secondary)]" strokeWidth={1.75} aria-hidden="true" />
                       <span className="orb:flex-1 orb:text-left">{item.label}</span>
@@ -502,7 +570,7 @@ function AppShellFrame({
   appName,
   appLogo,
   sectionTitle,
-  navigation,
+  nav,
   currentPath,
   onSelectNav,
   serviceSwitcherUrl,
@@ -517,7 +585,7 @@ function AppShellFrame({
   appName: string;
   appLogo?: ReactNode;
   sectionTitle: string;
-  navigation: AppNavItem[];
+  nav: NormalizedAppNavigation;
   currentPath: string;
   onSelectNav: (item: AppNavItem) => void;
   serviceSwitcherUrl: string;
@@ -531,7 +599,7 @@ function AppShellFrame({
 }) {
   const { sidebarCollapsed } = useTheme();
   const { isMobileOverlayOpen } = useGlobalSearch();
-  const homeItem = navigation[0];
+  const homeItem = nav.mainItems[0] ?? nav.allItems[0];
 
   const brandNode = appLogo ?? (
     <>
@@ -609,7 +677,7 @@ function AppShellFrame({
       </header>
 
       <OrbitSidebar
-        navigation={navigation}
+        nav={nav}
         currentPath={currentPath}
         onSelect={onSelectNav}
         userName={userName}
@@ -631,7 +699,7 @@ function AppShellFrame({
       </div>
 
       <OrbitMobileNav
-        navigation={navigation}
+        nav={nav}
         currentPath={currentPath}
         onSelect={onSelectNav}
         userName={userName}
@@ -660,15 +728,32 @@ export function AppShell({
   headerActions,
   user,
   onLogout,
+  settingsPath,
+  settingsAccess = true,
+  settingsLabel,
+  settingsBadge,
+  settingsKeywords,
   children,
 }: AppShellProps) {
   const { setThemeMode } = useTheme();
+  const nav = useMemo(
+    () =>
+      normalizeAppNavigation({
+        navigation,
+        settingsPath,
+        settingsAccess,
+        settingsLabel,
+        settingsBadge,
+        settingsKeywords,
+      }),
+    [navigation, settingsPath, settingsAccess, settingsLabel, settingsBadge, settingsKeywords],
+  );
   const [internalPath, setInternalPath] = useState<string>(
-    () => navigation[0]?.to ?? navigation[0]?.id ?? "/",
+    () => nav.allItems[0]?.to ?? nav.allItems[0]?.id ?? "/",
   );
 
   const currentPath = activePath ?? internalPath;
-  const activeNav = navigation.find((item) => isNavItemActive(item, currentPath));
+  const activeNav = nav.allItems.find((item) => isNavItemActive(item, currentPath));
   const sectionTitle = pageTitle ?? activeNav?.label ?? "Главная";
 
   const handleSelectNav = (item: AppNavItem) => {
@@ -695,7 +780,7 @@ export function AppShell({
   }, [searchProvider, searchProviders]);
 
   const mergedEntries = useMemo<SearchEntry[]>(() => {
-    const pageEntries: SearchEntry[] = navigation.map((item) => {
+    const pageEntries: SearchEntry[] = nav.allItems.map((item) => {
       const Icon = item.icon;
       const target = item.to ?? item.id;
       return {
@@ -741,7 +826,7 @@ export function AppShell({
     ];
 
     return [...pageEntries, ...searchEntries, ...appearanceEntries];
-  }, [navigation, searchEntries, setThemeMode]);
+  }, [nav.allItems, searchEntries, setThemeMode]);
 
   return (
     <TooltipProvider>
@@ -766,7 +851,7 @@ export function AppShell({
             appName={appName}
             appLogo={appLogo}
             sectionTitle={sectionTitle}
-            navigation={navigation}
+            nav={nav}
             currentPath={currentPath}
             onSelectNav={handleSelectNav}
             serviceSwitcherUrl={serviceSwitcherUrl}

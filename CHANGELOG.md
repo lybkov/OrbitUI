@@ -1,3 +1,10 @@
+# 0.15.0
+
+- **Standard change**: `AppShell` now owns sidebar and mobile navigation structure via `normalizeAppNavigation`. Added declarative `settingsPath` (plus `settingsAccess`, `settingsLabel`, `settingsBadge`, `settingsKeywords`).
+- Standard "Настройки" item is automatically placed in the fixed bottom sidebar block directly above the user profile and collapse button, excluded from main scrollable `<nav>` and mobile primary dock (moved into the mobile "Ещё" `BottomSheet`).
+- Backward compatibility: legacy `id: "settings"` entries in `navigation` are automatically normalized without duplicates.
+- Updated `AGENTS.md`, `ORBITUI.md`, showcase demos, and added unit tests in `tests/appShellSidebar.test.tsx`.
+
 # 0.14.0
 
 - **Standard change**: `AppearanceSettings` is now a complete standardized section: `SettingsCard` header with palette `IconTile` and description, `ThemeSelector` visual preview cards (`Светлая`, `Тёмная`, `Системная` with live active theme indicator), `AccentColorPicker` with live component preview, `SegmentedControl` for interface density (`Компактная`, `Обычная`, `Широкая`), and `SettingRow` controls with icons and descriptions for glass effects and animations.

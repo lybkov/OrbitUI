@@ -13,10 +13,12 @@ export {
 export { OrbitProvider, type OrbitProviderProps } from "./components/OrbitProvider";
 export {
   AppShell,
+  normalizeAppNavigation,
   type AppNavItem,
   type AppShellProps,
   type AppShellServiceStatus,
   type AppShellUser,
+  type NormalizedAppNavigation,
 } from "./components/AppShell";
 export { AuthScreen, type AuthScreenProps, type AuthScreenStatus } from "./components/AuthScreen";
 export {
