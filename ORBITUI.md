@@ -20,11 +20,13 @@ const navigation = [{ id: "home", label: "Главная", to: "/", icon: Home }
 export default function App() {
   return (
     <OrbitProvider>
-      <AppShell appName="Application" pageTitle="Главная" navigation={navigation} settingsPath="/settings">
-        <BentoGrid>
-          <MetricCard span={3} title="Показатель" value={128} />
-        </BentoGrid>
-      </AppShell>
+      <AppBootstrap ready={isReady} error={initError} onRetry={retryInit}>
+        <AppShell appName="Application" pageTitle="Главная" navigation={navigation} settingsPath="/settings">
+          <BentoGrid>
+            <MetricCard span={3} title="Показатель" value={128} />
+          </BentoGrid>
+        </AppShell>
+      </AppBootstrap>
     </OrbitProvider>
   );
 }

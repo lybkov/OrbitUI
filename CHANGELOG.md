@@ -1,3 +1,11 @@
+# 0.16.0
+
+- **Standard change (Resource Layout & Loading Standard):**
+  - Added `AppBootstrap` (`ready`, `error`, `onRetry`) for unified initial application loading (renders only centered Fluid Shape `AppLoader` without `AppShell`, logo, or visible text until ready; renders `ErrorState` on initialization failure).
+  - Updated `ResourceCollection` grid (`orb:items-stretch`, `orb:h-full` item wrappers) and `ResourceCard` (`orb:h-full` in card mode, `footer` slot pinned with `orb:mt-auto`) for uniform card heights and aligned bottom actions.
+  - Updated `OperationProgress`: deduplicates matching status/stage/duration text and adds `reserveProgress` to prevent height jumps.
+  - Updated `AGENTS.md`, `ORBITUI.md`, `showcase/CollectionsDemo.tsx`, and added `tests/resourceLayoutLoading.test.tsx`.
+
 # 0.15.0
 
 - **Standard change**: `AppShell` now owns sidebar and mobile navigation structure via `normalizeAppNavigation`. Added declarative `settingsPath` (plus `settingsAccess`, `settingsLabel`, `settingsBadge`, `settingsKeywords`).

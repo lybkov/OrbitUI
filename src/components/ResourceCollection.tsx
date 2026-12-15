@@ -30,9 +30,9 @@ export function ResourceCollection<T>({ items, itemKey, renderItem, view = "grid
   if (error && !items.length) return <ErrorState message={error} onRetry={onRetry} />;
   if (!items.length) return <EmptyState description="" title={filtered ? noResultsTitle : emptyTitle} />;
   return <div aria-busy={loading} className={view === "grid"
-    ? "orb:grid orb:grid-cols-1 orb:md:grid-cols-2 orb:xl:grid-cols-3 orb:gap-4"
+    ? "orb:grid orb:grid-cols-1 orb:md:grid-cols-2 orb:xl:grid-cols-3 orb:gap-4 orb:items-stretch"
     : "orb:flex orb:flex-col orb:gap-2"}>
-    {items.map(item => <div className="orb:min-w-0" key={itemKey(item)}>{renderItem(item, view)}</div>)}
+    {items.map(item => <div className={view === "grid" ? "orb:min-w-0 orb:flex orb:flex-col orb:h-full" : "orb:min-w-0"} key={itemKey(item)}>{renderItem(item, view)}</div>)}
   </div>;
 }
 export interface ResourceSummaryItem { id: string; label: string; value: number; tone?: BadgeTone; active?: boolean; onSelect?: () => void }
@@ -47,15 +47,26 @@ export function ResourceSummary({ items, label = "Сводка" }: { items: read
 export interface OperationProgressProps {
   title: string; stage?: string; percent?: number | null; duration?: string;
   status: "waiting" | "running" | "completed" | "error" | "cancelled";
+  reserveProgress?: boolean;
   detail?: ReactNode; labels?: Partial<Record<OperationProgressProps["status"], string>>;
 }
-export function OperationProgress({ title, stage, percent, duration, status, detail, labels }: OperationProgressProps) {
+export function OperationProgress({ title, stage, percent, duration, status, reserveProgress, detail, labels }: OperationProgressProps) {
   const names = { waiting: "Ожидание", running: "Выполняется", completed: "Завершено", error: "Ошибка", cancelled: "Отменено", ...labels };
   const known = typeof percent === "number" && Number.isFinite(percent);
+  const statusText = names[status];
+  const cleanStage = stage && stage !== statusText ? stage : undefined;
+  const cleanDuration = duration && duration !== statusText
+    ? duration.replace(new RegExp(`^${statusText}\\s*·\\s*`), "")
+    : undefined;
+  const showProgress = status === "running" || known;
   return <section aria-label={title} className="orb:space-y-2">
-    <div className="orb:flex orb:flex-wrap orb:justify-between orb:gap-2 orb:text-sm"><span>{title}</span><span>{names[status]}{duration ? ` · ${duration}` : ""}</span></div>
-    {stage && <p className="orb:text-xs orb:text-[var(--secondary)]">{stage}</p>}
-    {(status === "running" || known) && <ProgressBar label={title} percent={known ? percent! : null} indeterminate={!known && status === "running"} tone={status === "error" ? "danger" : "accent"} />}
+    <div className="orb:flex orb:flex-wrap orb:justify-between orb:gap-2 orb:text-sm"><span>{title}</span><span>{statusText}{cleanDuration ? ` · ${cleanDuration}` : ""}</span></div>
+    {cleanStage && <p className="orb:text-xs orb:text-[var(--secondary)] orb:truncate">{cleanStage}</p>}
+    {(showProgress || reserveProgress) && (
+      <div className="orb:min-h-[6px] orb:flex orb:items-center">
+        {showProgress && <ProgressBar label={title} percent={known ? percent! : null} indeterminate={!known && status === "running"} tone={status === "error" ? "danger" : "accent"} />}
+      </div>
+    )}
     {known && <p className="orb:text-xs">{Math.round(Math.max(0, Math.min(100, percent!)))}%</p>}
     {detail}
   </section>;

@@ -70,10 +70,12 @@ export { EntityCard, type EntityCardProps, type EntityMetaItem } from "./compone
 export { FileManager, type FileEntry, type FileManagerProps } from "./components/FileManager";
 export { FileUpload, type FileUploadProps } from "./components/FileUpload";
 export {
+  AppBootstrap,
   AppLoader,
   FluidLoader,
   InlineLoader,
   PageLoader,
+  type AppBootstrapProps,
   type AppLoaderProps,
   type FluidLoaderProps,
   type FluidLoaderSize,

@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { ErrorState } from "./States";
 
 export type FluidLoaderSize = 16 | 24 | 32 | 44 | 64;
 
@@ -129,4 +130,33 @@ export function AppLoader({
       )}
     </div>
   );
+}
+
+export interface AppBootstrapProps {
+  ready: boolean;
+  error?: string | null;
+  onRetry?: () => void;
+  retryLabel?: string;
+  children: ReactNode;
+}
+
+export function AppBootstrap({
+  ready,
+  error,
+  onRetry,
+  children,
+}: AppBootstrapProps) {
+  if (!ready && error) {
+    return (
+      <div className="orb-canvas orb:fixed orb:inset-0 orb:z-[var(--z-dialog)] orb:min-h-[100dvh] orb:flex orb:items-center orb:justify-center orb:px-4">
+        <div className="orb:w-full orb:max-w-[420px]">
+          <ErrorState message={error} onRetry={onRetry} />
+        </div>
+      </div>
+    );
+  }
+  if (!ready) {
+    return <AppLoader />;
+  }
+  return <>{children}</>;
 }
