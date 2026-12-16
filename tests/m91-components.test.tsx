@@ -161,20 +161,35 @@ describe("M9.1 PasswordInput, SearchInput, Breadcrumbs, CodeBlock, KeyValueList"
 
     expect(screen.getByText("client.json")).toBeInTheDocument();
     expect(screen.queryByText('"my"')).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Копировать" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Показать" }));
     expect(screen.getByText('"my"')).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Копировать" })).toBeInTheDocument();
   });
 
-  it("supports KeyValueList groups, empty fallback, badges, and secret reveal", () => {
+  it("supports KeyValueList groups, empty fallback, badges, secret priority over badge, and clipboard error handling", async () => {
+    const onCopyError = vi.fn();
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
+    });
+
     render(
       <KeyValueList
+        onCopyError={onCopyError}
         groups={[
           {
             title: "Интеграция",
             items: [
-              { label: "Название", value: "My" },
-              { label: "Client Secret", value: "sec_12345", secret: true, copyValue: "sec_12345" },
+              { label: "Название", value: "My", copyValue: "My" },
+              {
+                label: "Client Secret",
+                value: "sec_12345",
+                secret: true,
+                copyValue: "sec_12345",
+                badge: { label: "Секретный бейдж", tone: "warning" },
+              },
               { label: "Статус", badge: { label: "Активно", tone: "success" } },
               { label: "Описание", value: null },
             ],
@@ -187,8 +202,14 @@ describe("M9.1 PasswordInput, SearchInput, Breadcrumbs, CodeBlock, KeyValueList"
     expect(screen.getByText("Активно")).toBeInTheDocument();
     expect(screen.getByText("—")).toBeInTheDocument();
     expect(screen.queryByText("sec_12345")).not.toBeInTheDocument();
+    expect(screen.queryByText("Секретный бейдж")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Копировать Client Secret" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Копировать Название" }));
+    await waitFor(() => expect(onCopyError).toHaveBeenCalledTimes(1));
 
     fireEvent.click(screen.getByRole("button", { name: "Показать Client Secret" }));
-    expect(screen.getByText("sec_12345")).toBeInTheDocument();
+    expect(screen.getByText("Секретный бейдж")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Копировать Client Secret" })).toBeInTheDocument();
   });
 });

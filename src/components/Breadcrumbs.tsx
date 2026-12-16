@@ -1,5 +1,5 @@
 import { ChevronRight, MoreHorizontal, type LucideIcon } from "lucide-react";
-import { isValidElement, useState, type ReactNode } from "react";
+import { isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 export interface BreadcrumbItem {
@@ -34,17 +34,44 @@ export function Breadcrumbs({
   className,
 }: BreadcrumbsProps) {
   const [expanded, setExpanded] = useState(false);
+  const [widthCollapsedCount, setWidthCollapsedCount] = useState(0);
+  const listRef = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    setWidthCollapsedCount(0);
+  }, [items.length, expanded]);
+
+  useLayoutEffect(() => {
+    if (expanded || items.length <= 2) return;
+    const el = listRef.current;
+    if (!el) return;
+
+    const checkOverflow = () => {
+      if (el.scrollWidth > el.clientWidth + 1 && widthCollapsedCount < items.length - 2) {
+        setWidthCollapsedCount((prev) => Math.min(items.length - 2, prev + 1));
+      }
+    };
+
+    checkOverflow();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(checkOverflow);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [expanded, items.length, widthCollapsedCount]);
 
   if (items.length === 0) return null;
 
-  const shouldCollapse = !expanded && maxItems >= 2 && items.length > maxItems;
+  const countLimitCollapsed =
+    !expanded && maxItems >= 2 && items.length > maxItems ? items.length - maxItems : 0;
+  const hiddenCount = expanded ? 0 : Math.max(countLimitCollapsed, widthCollapsedCount);
+
   const visibleItems: Array<{ kind: "item"; item: BreadcrumbItem; isLast: boolean } | { kind: "ellipsis" }> = [];
 
-  if (shouldCollapse && items[0]) {
+  if (hiddenCount > 0 && items[0]) {
     visibleItems.push({ kind: "item", item: items[0], isLast: false });
     visibleItems.push({ kind: "ellipsis" });
-    const tailCount = Math.max(1, maxItems - 1);
-    const tail = items.slice(items.length - tailCount);
+    const tailStart = Math.min(items.length - 1, 1 + hiddenCount);
+    const tail = items.slice(tailStart);
     tail.forEach((item, idx) => {
       visibleItems.push({ kind: "item", item, isLast: idx === tail.length - 1 });
     });
@@ -55,12 +82,15 @@ export function Breadcrumbs({
   }
 
   return (
-    <nav aria-label={ariaLabel} className={cn("orb:text-xs orb:text-[var(--secondary)]", className)}>
-      <ol className="orb:flex orb:flex-wrap orb:items-center orb:gap-1.5 orb:list-none orb:m-0 orb:p-0">
+    <nav aria-label={ariaLabel} className={cn("orb:text-xs orb:text-[var(--secondary)] orb:min-w-0", className)}>
+      <ol
+        ref={listRef}
+        className="orb:flex orb:flex-nowrap orb:items-center orb:gap-1.5 orb:list-none orb:m-0 orb:p-0 orb:overflow-hidden"
+      >
         {visibleItems.map((entry, idx) => (
           <li
             key={entry.kind === "ellipsis" ? "ellipsis" : entry.item.id ?? `${entry.item.label}-${idx}`}
-            className="orb:inline-flex orb:items-center orb:gap-1.5 orb:min-w-0"
+            className="orb:inline-flex orb:items-center orb:gap-1.5 orb:min-w-0 orb:shrink-0"
           >
             {idx > 0 && (
               <ChevronRight className="orb:w-3.5 orb:h-3.5 orb:text-[var(--muted)] orb:shrink-0" aria-hidden="true" />

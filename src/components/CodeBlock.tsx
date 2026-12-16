@@ -25,6 +25,7 @@ export interface CodeBlockProps {
   maxCollapsedLines?: number;
   masked?: boolean;
   defaultRevealed?: boolean;
+  onCopyError?: (error: Error) => void;
   className?: string;
 }
 
@@ -100,25 +101,36 @@ export function CodeBlock({
   maxCollapsedLines = 10,
   masked = false,
   defaultRevealed = false,
+  onCopyError,
   className,
 }: CodeBlockProps) {
   const raw = code ?? value ?? "";
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const [revealed, setRevealed] = useState(defaultRevealed);
   const [collapsed, setCollapsed] = useState(collapsible);
 
-  const displayText = masked && !revealed ? "••••••••••••••••" : raw;
+  const isSecretHidden = masked && !revealed;
+  const canCopy = copyable && !isSecretHidden;
+  const displayText = isSecretHidden ? "••••••••••••••••" : raw;
   const lines = singleLine ? [displayText.replace(/\r?\n/g, " ")] : displayText.split(/\r?\n/);
   const canCollapse = collapsible && !singleLine && lines.length > maxCollapsedLines;
   const visibleLines = canCollapse && collapsed ? lines.slice(0, maxCollapsedLines) : lines;
 
   const handleCopy = async () => {
+    if (isSecretHidden) return;
+    setCopyError(false);
     try {
-      await navigator.clipboard?.writeText(raw);
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard API unavailable");
+      }
+      await navigator.clipboard.writeText(raw);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Ignore clipboard failures in restricted contexts
+    } catch (err) {
+      setCopyError(true);
+      onCopyError?.(err instanceof Error ? err : new Error("Failed to copy"));
+      window.setTimeout(() => setCopyError(false), 2200);
     }
   };
 
@@ -131,7 +143,7 @@ export function CodeBlock({
         )}
       >
         <code className={cn("orb:min-w-0 orb:flex-1", wrap ? "orb:break-all" : "orb:truncate")}>
-          {masked && !revealed ? "••••••••••••••••" : highlightLine(lines[0] ?? "", language)}
+          {isSecretHidden ? "••••••••••••••••" : highlightLine(lines[0] ?? "", language)}
         </code>
         <div className="orb:flex orb:items-center orb:gap-1 orb:shrink-0">
           {masked && (
@@ -144,15 +156,18 @@ export function CodeBlock({
               {revealed ? <EyeOff className="orb:w-3.5 orb:h-3.5" aria-hidden="true" /> : <Eye className="orb:w-3.5 orb:h-3.5" aria-hidden="true" />}
             </button>
           )}
-          {copyable && (
+          {canCopy && (
             <button
               type="button"
-              aria-label={copied ? "Скопировано" : "Копировать"}
+              aria-label={copyError ? "Ошибка копирования" : copied ? "Скопировано" : "Копировать"}
               onClick={() => void handleCopy()}
-              className="orb:inline-flex orb:items-center orb:gap-1 orb:px-2 orb:h-7 orb:rounded-[8px] orb:text-xs orb:text-[var(--secondary)] hover:orb:text-[var(--text)] hover:orb:bg-[var(--surface)] orb:cursor-pointer"
+              className={cn(
+                "orb:inline-flex orb:items-center orb:gap-1 orb:px-2 orb:h-7 orb:rounded-[8px] orb:text-xs hover:orb:bg-[var(--surface)] orb:cursor-pointer",
+                copyError ? "orb:text-[var(--danger)]" : "orb:text-[var(--secondary)] hover:orb:text-[var(--text)]",
+              )}
             >
               {copied ? <Check className="orb:w-3.5 orb:h-3.5 orb:text-[var(--success)]" aria-hidden="true" /> : <Copy className="orb:w-3.5 orb:h-3.5" aria-hidden="true" />}
-              <span>{copied ? "Скопировано" : "Копировать"}</span>
+              <span>{copyError ? "Ошибка" : copied ? "Скопировано" : "Копировать"}</span>
             </button>
           )}
         </div>
@@ -184,14 +199,17 @@ export function CodeBlock({
               <span>{revealed ? "Скрыть" : "Показать"}</span>
             </button>
           )}
-          {copyable && (
+          {canCopy && (
             <button
               type="button"
               onClick={() => void handleCopy()}
-              className="orb:inline-flex orb:items-center orb:gap-1 orb:px-2 orb:h-7 orb:rounded-[8px] orb:text-xs orb:text-[var(--secondary)] hover:orb:text-[var(--text)] hover:orb:bg-[var(--surface)] orb:cursor-pointer"
+              className={cn(
+                "orb:inline-flex orb:items-center orb:gap-1 orb:px-2 orb:h-7 orb:rounded-[8px] orb:text-xs hover:orb:bg-[var(--surface)] orb:cursor-pointer",
+                copyError ? "orb:text-[var(--danger)]" : "orb:text-[var(--secondary)] hover:orb:text-[var(--text)]",
+              )}
             >
               {copied ? <Check className="orb:w-3.5 orb:h-3.5 orb:text-[var(--success)]" aria-hidden="true" /> : <Copy className="orb:w-3.5 orb:h-3.5" aria-hidden="true" />}
-              <span>{copied ? "Скопировано" : "Копировать"}</span>
+              <span>{copyError ? "Ошибка" : copied ? "Скопировано" : "Копировать"}</span>
             </button>
           )}
         </div>
@@ -211,7 +229,7 @@ export function CodeBlock({
                   {index + 1}
                 </span>
               )}
-              {masked && !revealed ? line : highlightLine(line, language)}
+              {isSecretHidden ? line : highlightLine(line, language)}
             </span>
           ))}
         </code>

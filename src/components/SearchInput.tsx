@@ -33,18 +33,24 @@ export function SearchInput({
   const [internal, setInternal] = useState(defaultValue);
   const value = controlledValue !== undefined ? controlledValue : internal;
   const isFirstRender = useRef(true);
+  const lastEmittedRef = useRef(value);
+  const debouncedCallbackRef = useRef(onDebouncedChange);
+  debouncedCallbackRef.current = onDebouncedChange;
 
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
     }
-    if (!onDebouncedChange) return;
+    if (!debouncedCallbackRef.current || value === lastEmittedRef.current) return;
     const timer = window.setTimeout(() => {
-      onDebouncedChange(value);
+      if (value !== lastEmittedRef.current) {
+        lastEmittedRef.current = value;
+        debouncedCallbackRef.current?.(value);
+      }
     }, Math.max(0, debounceMs));
     return () => window.clearTimeout(timer);
-  }, [value, debounceMs, onDebouncedChange]);
+  }, [value, debounceMs]);
 
   const updateValue = (next: string) => {
     if (controlledValue === undefined) {

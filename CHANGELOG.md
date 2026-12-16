@@ -1,3 +1,7 @@
+# 0.19.1
+
+- **Security & Stability (M9.2):** `CodeBlock` and `KeyValueList` forbid copying hidden secrets and handle Clipboard API errors; `KeyValueList` prioritizes secret masking over `Badge` and custom elements and adds `embedded` mode; `Breadcrumbs` supports width-aware collapsing via `ResizeObserver`; `SearchInput` stabilizes debounce callbacks; `Badge` prevents full-width stretching inside flex columns.
+
 # 0.19.0
 
 - **Orbit Avatar System:** expanded `Avatar` (`24 | 32 | 40 | 48 | 64 | 96`, `shape`, deterministic colors, fallback icon, `onError` fallback, `loading` state), added `AvatarGroup`, `AvatarPicker`, `AvatarCollection`, `AvatarUpload`, `AvatarCropper`, and `LEGACY_AVATAR_IDS` / `isLegacyAvatarId` / `resolveAvatarSrc`.

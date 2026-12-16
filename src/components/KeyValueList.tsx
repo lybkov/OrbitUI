@@ -25,6 +25,8 @@ export interface KeyValueListProps {
   items?: readonly KeyValueItem[];
   groups?: readonly KeyValueGroup[];
   emptyText?: string;
+  embedded?: boolean;
+  onCopyError?: (error: Error) => void;
   className?: string;
 }
 
@@ -38,34 +40,54 @@ function renderItemIcon(icon: KeyValueItem["icon"]) {
   return null;
 }
 
-function KeyValueRow({ item, defaultEmptyText }: { item: KeyValueItem; defaultEmptyText: string }) {
+function KeyValueRow({
+  item,
+  defaultEmptyText,
+  onCopyError,
+}: {
+  item: KeyValueItem;
+  defaultEmptyText: string;
+  onCopyError?: (error: Error) => void;
+}) {
   const [revealed, setRevealed] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
 
-  const isEmpty = item.value === undefined || item.value === null || item.value === "";
+  const isEmpty = (item.value === undefined || item.value === null || item.value === "") && !item.badge;
   const emptyDisplay = item.emptyText ?? defaultEmptyText;
+  const isSecretHidden = Boolean(item.secret && !revealed);
+  const canCopy = Boolean(item.copyValue && !isEmpty && !isSecretHidden);
 
   const handleCopy = async () => {
-    const text = item.copyValue ?? (typeof item.value === "string" || typeof item.value === "number" ? String(item.value) : "");
+    if (isSecretHidden) return;
+    const text =
+      item.copyValue ??
+      (typeof item.value === "string" || typeof item.value === "number" ? String(item.value) : "");
     if (!text) return;
+    setCopyError(false);
     try {
-      await navigator.clipboard?.writeText(text);
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard API unavailable");
+      }
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Ignore clipboard failures
+    } catch (err) {
+      setCopyError(true);
+      onCopyError?.(err instanceof Error ? err : new Error("Failed to copy"));
+      window.setTimeout(() => setCopyError(false), 2200);
     }
   };
 
   const renderValue = () => {
+    if (isSecretHidden) {
+      return <span className="orb:font-mono orb:tracking-wider orb:text-[var(--secondary)]">••••••••••••</span>;
+    }
     if (item.badge) {
       return <Badge tone={item.badge.tone ?? "neutral"}>{item.badge.label}</Badge>;
     }
     if (isEmpty) {
       return <span className="orb:text-[var(--muted)]">{emptyDisplay}</span>;
-    }
-    if (item.secret && !revealed) {
-      return <span className="orb:font-mono orb:tracking-wider">••••••••••••</span>;
     }
     if (item.href && typeof item.value === "string") {
       return (
@@ -81,14 +103,14 @@ function KeyValueRow({ item, defaultEmptyText }: { item: KeyValueItem; defaultEm
   };
 
   return (
-    <div className="orb:flex orb:flex-col orb:sm:flex-row orb:sm:items-center orb:sm:justify-between orb:gap-1.5 orb:sm:gap-4 orb:px-4 orb:py-3">
+    <div className="orb:flex orb:flex-col orb:sm:flex-row orb:sm:items-center orb:sm:justify-between orb:gap-1.5 orb:sm:gap-4 orb:px-4 orb:py-2.5">
       <dt className="orb:flex orb:items-center orb:gap-2 orb:text-xs orb:font-medium orb:text-[var(--secondary)] orb:shrink-0 orb:sm:w-52">
         {renderItemIcon(item.icon)}
         <span>{item.label}</span>
       </dt>
       <dd className="orb:m-0 orb:flex orb:items-center orb:justify-between orb:sm:justify-end orb:gap-2 orb:min-w-0 orb:flex-1 orb:text-sm orb:text-[var(--text)] orb:break-words orb:[overflow-wrap:anywhere]">
         <span className="orb:min-w-0">{renderValue()}</span>
-        {(item.secret || item.copyValue) && !isEmpty && (
+        {(item.secret || canCopy) && !isEmpty && (
           <span className="orb:inline-flex orb:items-center orb:gap-1 orb:shrink-0">
             {item.secret && (
               <button
@@ -100,12 +122,15 @@ function KeyValueRow({ item, defaultEmptyText }: { item: KeyValueItem; defaultEm
                 {revealed ? <EyeOff className="orb:w-3.5 orb:h-3.5" aria-hidden="true" /> : <Eye className="orb:w-3.5 orb:h-3.5" aria-hidden="true" />}
               </button>
             )}
-            {item.copyValue && (
+            {canCopy && (
               <button
                 type="button"
-                aria-label={copied ? "Скопировано" : `Копировать ${item.label}`}
+                aria-label={copyError ? `Ошибка копирования ${item.label}` : copied ? "Скопировано" : `Копировать ${item.label}`}
                 onClick={() => void handleCopy()}
-                className="orb:w-7 orb:h-7 orb:rounded-[8px] orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--secondary)] hover:orb:text-[var(--text)] hover:orb:bg-[var(--input)] orb:cursor-pointer"
+                className={cn(
+                  "orb:w-7 orb:h-7 orb:rounded-[8px] orb:inline-flex orb:items-center orb:justify-center hover:orb:bg-[var(--input)] orb:cursor-pointer",
+                  copyError ? "orb:text-[var(--danger)]" : "orb:text-[var(--secondary)] hover:orb:text-[var(--text)]",
+                )}
               >
                 {copied ? <Check className="orb:w-3.5 orb:h-3.5 orb:text-[var(--success)]" aria-hidden="true" /> : <Copy className="orb:w-3.5 orb:h-3.5" aria-hidden="true" />}
               </button>
@@ -121,6 +146,8 @@ export function KeyValueList({
   items,
   groups,
   emptyText = "—",
+  embedded = false,
+  onCopyError,
   className,
 }: KeyValueListProps) {
   const sections: readonly KeyValueGroup[] = groups ?? (items ? [{ items }] : []);
@@ -130,7 +157,10 @@ export function KeyValueList({
       {sections.map((group, groupIdx) => (
         <section
           key={group.id ?? group.title ?? groupIdx}
-          className="orb:rounded-[14px] orb:border orb:border-[var(--border)] orb:bg-[var(--surface)] orb:overflow-hidden"
+          className={cn(
+            "orb:overflow-hidden",
+            !embedded && "orb:rounded-[14px] orb:border orb:border-[var(--border)] orb:bg-[var(--surface)]",
+          )}
         >
           {group.title && (
             <header className="orb:px-4 orb:py-2.5 orb:border-b orb:border-[var(--divider)] orb:bg-[var(--input)] orb:text-xs orb:font-semibold orb:text-[var(--secondary)]">
@@ -143,6 +173,7 @@ export function KeyValueList({
                 key={item.id ?? `${item.label}-${itemIdx}`}
                 item={item}
                 defaultEmptyText={emptyText}
+                onCopyError={onCopyError}
               />
             ))}
           </dl>
