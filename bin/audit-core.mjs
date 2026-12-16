@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
+import semver from "semver";
 
 export const LEGACY_TOKEN_PREFIXES = [
   "--space-",
@@ -41,6 +42,7 @@ export const STANDARD_ORBIT_COMPONENTS = new Set([
   "PageContainer",
   "PageHeading",
   "PageSection",
+  "PageTabs",
   "ActionBar",
   "Grid",
   "Stack",
@@ -109,151 +111,17 @@ function loadOrbitStylesClasses(orbitRoot) {
   return raw.replace(/\\(.)/g, "$1");
 }
 
-function parseSemver(version) {
-  const m = String(version).trim().replace(/^v/, "").match(/^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/);
-  if (!m) return null;
-  return {
-    major: Number(m[1]),
-    minor: Number(m[2]),
-    patch: Number(m[3]),
-    pre: m[4] ? m[4].split(".").map((p) => (/^\d+$/.test(p) ? Number(p) : p)) : [],
-  };
-}
-
-function compareIdentifiers(a, b) {
-  const aNum = typeof a === "number";
-  const bNum = typeof b === "number";
-  if (aNum && bNum) return a - b;
-  if (aNum) return -1;
-  if (bNum) return 1;
-  return a < b ? -1 : a > b ? 1 : 0;
-}
-
-function compareSemver(a, b) {
-  if (a.major !== b.major) return a.major - b.major;
-  if (a.minor !== b.minor) return a.minor - b.minor;
-  if (a.patch !== b.patch) return a.patch - b.patch;
-  if (a.pre.length === 0 && b.pre.length === 0) return 0;
-  if (a.pre.length === 0) return 1;
-  if (b.pre.length === 0) return -1;
-  const len = Math.max(a.pre.length, b.pre.length);
-  for (let i = 0; i < len; i++) {
-    if (i >= a.pre.length) return -1;
-    if (i >= b.pre.length) return 1;
-    const diff = compareIdentifiers(a.pre[i], b.pre[i]);
-    if (diff !== 0) return diff;
-  }
-  return 0;
-}
-
-function expandComparator(token) {
-  const t = token.trim();
-  if (!t || t === "*" || t.toLowerCase() === "x") {
-    return [{ op: ">=", ver: parseSemver("0.0.0") }];
-  }
-  const opMatch = t.match(/^(>=|<=|>|<|=|\^|~)?(.+)$/);
-  if (!opMatch) return null;
-  const op = opMatch[1] ?? "=";
-  const rawVer = opMatch[2].trim();
-
-  const xMatch = rawVer.match(/^(\d+)(?:\.(\d+|x|X|\*))?(?:\.(\d+|x|X|\*))?$/);
-  if (xMatch && (rawVer.includes("x") || rawVer.includes("X") || rawVer.includes("*") || rawVer.split(".").length < 3)) {
-    const maj = Number(xMatch[1]);
-    const minWild = !xMatch[2] || xMatch[2] === "x" || xMatch[2] === "X" || xMatch[2] === "*";
-    const min = minWild ? 0 : Number(xMatch[2]);
-    if (minWild) {
-      return [
-        { op: ">=", ver: parseSemver(`${maj}.0.0`) },
-        { op: "<", ver: parseSemver(`${maj + 1}.0.0-0`) },
-      ];
-    }
-    return [
-      { op: ">=", ver: parseSemver(`${maj}.${min}.0`) },
-      { op: "<", ver: parseSemver(`${maj}.${min + 1}.0-0`) },
-    ];
-  }
-
-  const ver = parseSemver(rawVer);
-  if (!ver) return null;
-
-  if (op === "^") {
-    let upper;
-    if (ver.major > 0) upper = parseSemver(`${ver.major + 1}.0.0-0`);
-    else if (ver.minor > 0) upper = parseSemver(`0.${ver.minor + 1}.0-0`);
-    else upper = parseSemver(`0.0.${ver.patch + 1}-0`);
-    return [{ op: ">=", ver }, { op: "<", ver: upper }];
-  }
-  if (op === "~") {
-    const upper = parseSemver(`${ver.major}.${ver.minor + 1}.0-0`);
-    return [{ op: ">=", ver }, { op: "<", ver: upper }];
-  }
-  return [{ op, ver }];
-}
-
-function satisfiesComparator(ver, comp) {
-  const cmp = compareSemver(ver, comp.ver);
-  if (comp.op === ">=") return cmp >= 0;
-  if (comp.op === "<=") return cmp <= 0;
-  if (comp.op === ">") return cmp > 0;
-  if (comp.op === "<") return cmp < 0;
-  return cmp === 0;
-}
-
-function satisfiesRange(versionStr, rangeStr) {
-  const ver = parseSemver(versionStr);
-  if (!ver) return null;
-  const orBranches = String(rangeStr).split("||");
-  let parsedAny = false;
-  for (const branch of orBranches) {
-    const tokens = branch.trim().split(/\s+/).filter(Boolean);
-    if (tokens.length === 0) continue;
-    const comps = [];
-    let valid = true;
-    for (const tok of tokens) {
-      const expanded = expandComparator(tok);
-      if (!expanded) {
-        valid = false;
-        break;
-      }
-      comps.push(...expanded);
-    }
-    if (!valid) continue;
-    parsedAny = true;
-    if (comps.every((c) => satisfiesComparator(ver, c))) {
-      return true;
-    }
-  }
-  return parsedAny ? false : null;
-}
-
-function getMinimumVersionFromRange(rangeStr) {
-  const branches = String(rangeStr).split("||");
-  let lowest = null;
-  for (const branch of branches) {
-    const tokens = branch.trim().split(/\s+/).filter(Boolean);
-    for (const tok of tokens) {
-      const expanded = expandComparator(tok);
-      if (!expanded) continue;
-      for (const c of expanded) {
-        if ((c.op === ">=" || c.op === "=" || c.op === ">") && (!lowest || compareSemver(c.ver, lowest) < 0)) {
-          lowest = c.ver;
-        }
-      }
-    }
-  }
-  return lowest;
-}
-
 function isCompatibleRangeOrVersion(specifier, compatibleRange) {
   const str = String(specifier).trim();
-  const exact = parseSemver(str);
+  const exact = semver.valid(str, { loose: true });
   if (exact) {
-    return satisfiesRange(str, compatibleRange);
+    return semver.satisfies(exact, compatibleRange, { includePrerelease: false });
   }
-  const minVer = getMinimumVersionFromRange(str);
+  const validRange = semver.validRange(str);
+  if (!validRange) return null;
+  const minVer = semver.minVersion(validRange);
   if (!minVer) return null;
-  const minStr = `${minVer.major}.${minVer.minor}.${minVer.patch}${minVer.pre.length ? "-" + minVer.pre.join(".") : ""}`;
-  return satisfiesRange(minStr, compatibleRange);
+  return semver.satisfies(minVer.version, compatibleRange, { includePrerelease: false });
 }
 
 function readPackageVersionFromTgz(tgzPath) {
@@ -323,6 +191,26 @@ function extractOrbitImports(content) {
   return imported;
 }
 
+function extractFunctionBlock(lines, startIdx) {
+  let depth = 0;
+  let started = false;
+  const block = [];
+  for (let i = startIdx; i < lines.length; i++) {
+    const line = lines[i];
+    block.push(line);
+    for (const ch of line) {
+      if (ch === "{") {
+        depth++;
+        started = true;
+      } else if (ch === "}") {
+        depth--;
+      }
+    }
+    if (started && depth <= 0) break;
+  }
+  return block.join("\n");
+}
+
 function checkVersionCompatibility(targetDir, compatibleRange, confirmed, warnings) {
   const pkgPath = join(targetDir, "package.json");
   if (!existsSync(pkgPath)) return;
@@ -334,7 +222,7 @@ function checkVersionCompatibility(targetDir, compatibleRange, confirmed, warnin
 
     const declaredStr = String(declared);
     const installed = resolveInstalledOrbitVersion(targetDir, declaredStr);
-    const effective = installed ?? (parseSemver(declaredStr) || getMinimumVersionFromRange(declaredStr) ? declaredStr : null);
+    const effective = installed ?? (semver.valid(declaredStr, { loose: true }) || semver.validRange(declaredStr) ? declaredStr : null);
 
     if (effective) {
       const ok = isCompatibleRangeOrVersion(effective, compatibleRange);
@@ -357,7 +245,7 @@ function checkVersionCompatibility(targetDir, compatibleRange, confirmed, warnin
           recommendation: `Убедиться, что установлена версия из контракта ${compatibleRange}.`,
         });
       }
-      if (installed && (parseSemver(declaredStr) || getMinimumVersionFromRange(declaredStr))) {
+      if (installed && (semver.valid(declaredStr, { loose: true }) || semver.validRange(declaredStr))) {
         const declaredOk = isCompatibleRangeOrVersion(declaredStr, compatibleRange);
         if (declaredOk === false && ok === true) {
           warnings.push({
@@ -532,8 +420,10 @@ export function runOrbitAudit(targetDir, options = {}) {
       if (em && STANDARD_ORBIT_COMPONENTS.has(em[1])) {
         const name = em[1];
         const usesOrbit = orbitImports.has(name);
+        const fnBody = extractFunctionBlock(lines, idx);
         const rawHtmlRe = /<(?:button|table|select|input|dialog)\b|className=["'][^"']*\bauth-(?:btn|table|card|badge|alert|select)\b/;
-        if (!usesOrbit && rawHtmlRe.test(content)) {
+        const hasRawHtml = rawHtmlRe.test(fnBody);
+        if (!usesOrbit && hasRawHtml) {
           confirmed.push({
             file: rel,
             line: lineNo,
@@ -551,7 +441,7 @@ export function runOrbitAudit(targetDir, options = {}) {
             description: `Символ ${name} совпадает со штатным компонентом OrbitUI и не импортирует ${name} напрямую.`,
             recommendation: `Проверить, является ли ${name} бизнес-компонентом или дубликатом OrbitUI.`,
           });
-        } else if (rawHtmlRe.test(content)) {
+        } else if (hasRawHtml) {
           warnings.push({
             file: rel,
             line: lineNo,

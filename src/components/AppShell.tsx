@@ -623,12 +623,12 @@ function AppShellFrame({
             />
           </div>
           <span className="orb:h-7 orb:w-px orb:bg-[var(--divider)] orb:shrink-0" aria-hidden="true" />
-          <h1
+          <span
             className="orb:text-[16px] orb:leading-[24px] orb:font-medium orb:text-[var(--secondary)] orb:truncate"
             title={sectionTitle}
           >
             {sectionTitle}
-          </h1>
+          </span>
         </div>
 
         <HeaderRightActions

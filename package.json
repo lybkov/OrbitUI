@@ -1,6 +1,6 @@
 {
   "name": "@lybkov/orbitui",
-  "version": "0.20.3",
+  "version": "0.20.4",
   "description": "OrbitUI — standalone React + TypeScript design system and component library",
   "type": "module",
   "license": "MIT",
@@ -72,7 +72,8 @@
     "@tanstack/react-query": "^5.66.0",
     "echarts": "^6.1.0",
     "ipaddr.js": "^2.5.0",
-    "lucide-react": "^0.475.0"
+    "lucide-react": "^0.475.0",
+    "semver": "^7.8.6"
   },
   "devDependencies": {
     "@eslint/js": "^9.20.0",
