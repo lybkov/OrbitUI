@@ -1,3 +1,7 @@
+# 0.18.0
+
+- **Orbit Geometry:** added centralized collection of 48 unique Bauhaus/geometric SVG avatars across 6 categories (`abstract`, `animals`, `nature`, `space`, `plants`, `tech`; 8 per category), exported via `ORBIT_GEOMETRY_AVATARS`, `ORBIT_GEOMETRY_CATEGORIES`, `getOrbitGeometryAvatar`, `getOrbitGeometryDataUri`, and `OrbitGeometryAvatar`.
+
 # 0.17.1
 
 - **UserProfile:** role label is visible in the expanded Sidebar trigger (name + role), not only inside the open menu.

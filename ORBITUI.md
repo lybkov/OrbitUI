@@ -481,3 +481,11 @@ Use `?workspaceDemo=1` in the showcase for controlled examples; its data is synt
   ```
 - **Адаптивность и темизация**: единые дизайн-токены OrbitUI, поддержка светлой/тёмной/системной тем, произвольного акцентного цвета, `prefers-reduced-motion`, мобильных экранов без замены карточек темы и `SegmentedControl` на выпадающие списки.
 - **Совместимость**: прежний проп `onChange` полностью сохранён; для standalone-использования `ThemeSelector` сохраняет все варианты (`preview`, `compact`, `inline`, `field`).
+
+## Orbit Geometry Avatars (0.18.0+)
+
+Централизованная коллекция из 48 уникальных геометрических SVG-аватаров в стилистике Bauhaus (6 категорий по 8 аватаров: `abstract`, `animals`, `nature`, `space`, `plants`, `tech`), без внешних сетевых/CDN-зависимостей, теней и 3D-эффектов, оптимизированная для размеров от `24×24 px`.
+
+- **Экспорты**: `ORBIT_GEOMETRY_CATEGORIES`, `ORBIT_GEOMETRY_AVATARS`, `getOrbitGeometryAvatar(id)`, `getOrbitGeometryDataUri(id)`, `OrbitGeometryAvatar`.
+- **Идентификаторы**: `geometry-abstract-01`..`08`, `geometry-animals-01`..`08`, `geometry-nature-01`..`08`, `geometry-space-01`..`08`, `geometry-plants-01`..`08`, `geometry-tech-01`..`08`.
+- **Использование**: `<OrbitGeometryAvatar id="geometry-abstract-01" size="md" />` или `<Avatar src={getOrbitGeometryDataUri("geometry-abstract-01")} />`.

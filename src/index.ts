@@ -253,6 +253,18 @@ export {
   type ToolbarAction,
   type ToolbarRow,
 } from "./components/PageToolbar";
+export {
+  ORBIT_GEOMETRY_AVATARS,
+  ORBIT_GEOMETRY_CATEGORIES,
+  OrbitGeometryAvatar,
+  getOrbitGeometryAvatar,
+  getOrbitGeometryDataUri,
+  type OrbitGeometryAvatarItem,
+  type OrbitGeometryAvatarProps,
+  type OrbitGeometryAvatarSize,
+  type OrbitGeometryCategory,
+  type OrbitGeometryCategoryMeta,
+} from "./components/OrbitGeometryAvatars";
 export { Popover, type PopoverProps } from "./components/Popover";
 export { ProfileMenu, getUserInitials, type ProfileMenuProps } from "./components/ProfileMenu";
 export { UserProfile, type UserProfileProps } from "./components/UserProfile";
