@@ -489,3 +489,12 @@ Use `?workspaceDemo=1` in the showcase for controlled examples; its data is synt
 - **Экспорты**: `ORBIT_GEOMETRY_CATEGORIES`, `ORBIT_GEOMETRY_AVATARS`, `getOrbitGeometryAvatar(id)`, `getOrbitGeometryDataUri(id)`, `OrbitGeometryAvatar`.
 - **Идентификаторы**: `geometry-abstract-01`..`08`, `geometry-animals-01`..`08`, `geometry-nature-01`..`08`, `geometry-space-01`..`08`, `geometry-plants-01`..`08`, `geometry-tech-01`..`08`.
 - **Использование**: `<OrbitGeometryAvatar id="geometry-abstract-01" size="md" />` или `<Avatar src={getOrbitGeometryDataUri("geometry-abstract-01")} />`.
+
+## M9.1 Standard Components (0.19.0+)
+
+- **Orbit Avatar System**: `Avatar` (`size?: 24 | 32 | 40 | 48 | 64 | 96 | "sm" | "md" | "lg"`, `shape?: "circle" | "rounded"`, `geometryId`, `seed`, `loading`), `AvatarGroup` (`max`), `AvatarPicker` (`AdaptiveDialog`), `AvatarCollection`, `AvatarUpload`, `AvatarCropper`, `LEGACY_AVATAR_IDS`, `isLegacyAvatarId`, `resolveAvatarSrc`.
+- **PasswordInput**: `<PasswordInput label="Пароль" showStrength requirements={[...]} confirmAgainst={...} />` — классический ввод пароля на базе `Input` с переключением видимости, предупреждением Caps Lock и проверкой совпадения.
+- **SearchInput**: `<SearchInput value={query} onChange={setQuery} onDebouncedChange={fetchItems} debounceMs={300} loading={isFetching} />` — мягкий filled-поиск для локальной и серверной фильтрации таблиц/коллекций.
+- **Breadcrumbs**: `<Breadcrumbs items={[{ label: "Приложения", href: "/admin/applications" }, { label: "My" }]} maxItems={4} />` — навигационная цепочка со сворачиванием промежуточных пунктов в многоточие.
+- **CodeBlock**: `<CodeBlock code={json} language="json" filename="config.json" lineNumbers collapsible masked />` — безопасная подсветка синтаксиса без `dangerouslySetInnerHTML`, однострочный режим (`singleLine`), копирование и маскирование секретов.
+- **KeyValueList**: `<KeyValueList items={[...]} groups={[...]} />` — единая карточка параметров с поддержкой иконок, бейджей, ссылок, копирования и маскирования секретов.

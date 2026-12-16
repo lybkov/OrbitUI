@@ -1,3 +1,12 @@
+# 0.19.0
+
+- **Orbit Avatar System:** expanded `Avatar` (`24 | 32 | 40 | 48 | 64 | 96`, `shape`, deterministic colors, fallback icon, `onError` fallback, `loading` state), added `AvatarGroup`, `AvatarPicker`, `AvatarCollection`, `AvatarUpload`, `AvatarCropper`, and `LEGACY_AVATAR_IDS` / `isLegacyAvatarId` / `resolveAvatarSrc`.
+- **PasswordInput (Classic):** password visibility toggle, Caps Lock warning, strength indicator, requirements checklist, confirmation mismatch, autocomplete & paste support.
+- **SearchInput (Filled):** borderless filled search input with configurable debounce (300ms default), Escape clear, clear button, and loading indicator.
+- **Breadcrumbs (Classic):** multi-level navigation trail with icons, collapsible ellipsis (`maxItems`), and `aria-current="page"`.
+- **CodeBlock (Classic):** safe React-token syntax highlighting (JSON, Python, JavaScript, YAML, Bash, SQL, XML), line numbers, wrap, collapse, single-line mode, copy confirmation, and secret masking/reveal.
+- **KeyValueList (Classic):** grouped key-value cards with icons, statuses, links, copy, secret masking/reveal, empty fallback, and responsive layout.
+
 # 0.18.0
 
 - **Orbit Geometry:** added centralized collection of 48 unique Bauhaus/geometric SVG avatars across 6 categories (`abstract`, `animals`, `nature`, `space`, `plants`, `tech`; 8 per category), exported via `ORBIT_GEOMETRY_AVATARS`, `ORBIT_GEOMETRY_CATEGORIES`, `getOrbitGeometryAvatar`, `getOrbitGeometryDataUri`, and `OrbitGeometryAvatar`.

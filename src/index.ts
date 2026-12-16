@@ -112,7 +112,53 @@ export { TimePicker, type TimePickerProps } from "./components/TimePicker";
 
 export { AccentColorPicker } from "./components/AccentColorPicker";
 export { Alert, type AlertProps, type AlertTone } from "./components/Alert";
-export { Avatar, type AvatarProps, type AvatarSize } from "./components/Avatar";
+export {
+  Avatar,
+  AvatarGroup,
+  LEGACY_AVATAR_IDS,
+  isLegacyAvatarId,
+  resolveAvatarSrc,
+  type AvatarGroupItem,
+  type AvatarGroupProps,
+  type AvatarNumericSize,
+  type AvatarProps,
+  type AvatarShape,
+  type AvatarSize,
+} from "./components/Avatar";
+export {
+  AvatarCollection,
+  AvatarCropper,
+  AvatarPicker,
+  AvatarUpload,
+  cropAvatarRectangle,
+  type AvatarCollectionProps,
+  type AvatarCrop,
+  type AvatarCropperProps,
+  type AvatarPickerProps,
+  type AvatarUploadProps,
+} from "./components/AvatarPicker";
+export {
+  Breadcrumbs,
+  type BreadcrumbItem,
+  type BreadcrumbsProps,
+} from "./components/Breadcrumbs";
+export {
+  CodeBlock,
+  type CodeBlockProps,
+  type CodeLanguage,
+} from "./components/CodeBlock";
+export {
+  KeyValueList,
+  type KeyValueGroup,
+  type KeyValueItem,
+  type KeyValueListProps,
+} from "./components/KeyValueList";
+export {
+  PasswordInput,
+  type PasswordInputProps,
+  type PasswordRequirement,
+} from "./components/PasswordInput";
+export { SearchInput, type SearchInputProps } from "./components/SearchInput";
 export { Badge, type BadgeTone } from "./components/Badge";
 export { Button, type ButtonProps, type ButtonVariant } from "./components/Button";
 export { Card, type CardProps } from "./components/Card";
