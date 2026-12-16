@@ -12,7 +12,7 @@ import { applyAccentTokensToDom, normalizeHexColor } from "./accent";
 
 export type ThemeMode = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
-export type Density = "compact" | "normal" | "wide";
+export type Density = "compact" | "normal" | "comfortable" | "wide";
 export type SyncPhase = "idle" | "saved" | "saving" | "offlinePending" | "conflict" | "error";
 
 const THEME_STORAGE_KEY = "orbit_theme";
@@ -131,7 +131,7 @@ function readStoredDensity(fallback: Density = "normal"): Density {
   if (typeof window === "undefined") return fallback;
   try {
     const raw = window.localStorage.getItem(DENSITY_KEY);
-    if (raw === "compact" || raw === "normal" || raw === "wide") return raw;
+    if (raw === "compact" || raw === "normal" || raw === "comfortable" || raw === "wide") return raw;
   } catch {
     // ignore
   }

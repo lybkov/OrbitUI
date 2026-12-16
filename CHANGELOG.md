@@ -104,6 +104,23 @@ Universal resource collections and operation/version slots, system status popove
 
 # Changelog
 
+## [0.20.0] - 2026-12-16
+### Added
+- Layout System: `Grid` (`uniform`, `bento`, `single`), `GridItem`, `Stack`, `Inline`.
+- Page Structure: `PageSection`, расширены `PageContainer` (слот `heading`, `padded`, загрузка через `PageLoader`) и `PageHeading` (`breadcrumbs`, разделитель `divider`).
+- Card System: `SectionCard`; `Card` получил `density` (`compact` / `normal` / `comfortable`), `radius="sm"` (`8px`) и дефолт `Elevated` (`12px`).
+- `MetricCard`: поддержка `unit`, `secondaryMetrics`, `chartData` (Area Glass) и `loading`/`error`/`empty` в горизонтальном режиме.
+- `ActionBar`: Elevated-панель действий с `FilterPanel`, `ViewModeSwitcher`, массовыми операциями, overflow-меню, `ConfirmDialog` и `sticky`.
+- Typography System: `Heading`, `Text`, `Caption`, `Mono`.
+- Design Tokens: типизированный TS-контракт `ORBIT_TOKENS` (`src/tokens/index.ts`), токены `--control-radius: 8px`, `--card-radius: 12px`, `--modal-radius: 24px`, тени `--shadow-none/subtle/elevated/floating`, плотность `comfortable`.
+- Integration Standard CLI: `orbitui audit` (`bin/orbitui.mjs`).
+- Документация: `INTEGRATION_GUIDE.md`, `DESIGN_STANDARD.md`, `DESIGN_TOKENS.md`, `COMPONENTS.md`, `MIGRATION.md` и раздел `StandardsDemo` в `showcase/`.
+
+### Changed
+- `BentoGrid` и `BentoCell` переведены на единую систему `Grid`/`GridItem` с плотностным отступом `--gap` (`16px` в `normal`).
+- `Button` и `Input` переведены на `--control-radius` (`8px`).
+- `Normal` плотность: `--pad: 16px`, `--gap: 16px`, `--input-h: 40px`.
+
 ## [0.8.0] - 2026-12-11 (M1.7)
 
 ### Added

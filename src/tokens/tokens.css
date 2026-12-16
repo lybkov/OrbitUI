@@ -41,8 +41,8 @@
     --card-background: rgba(255, 255, 255, 0.76);
     --card-fallback: #f7f8fa;
     --card-border: 1px solid rgba(255, 255, 255, 0.86);
-    --card-shadow: 0 4px 20px rgba(31, 41, 65, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    --card-radius: var(--r-xl);
+    --card-shadow: var(--shadow-elevated);
+    --card-radius: var(--r-md);
     --card-padding: var(--pad);
     --icon-tile-bg: var(--accent-soft);
     --icon-tile-ink: var(--accent-ink);
@@ -66,14 +66,31 @@
     --elevated-saturation: 140%;
     --tooltip-shadow: 0 6px 18px rgba(15, 23, 42, 0.14), 0 1px 4px rgba(15, 23, 42, 0.08);
 
-    --r-xs: 6px;
-    --r-sm: 10px;
+    --r-xs: 4px;
+    --r-sm: 8px;
     --r-md: 12px;
     --r-lg: 16px;
-    --r-xl: 24px;
-    --r-panel: 28px;
+    --r-xl: 20px;
+    --r-panel: 24px;
     --r-hero: 32px;
     --r-pill: 9999px;
+
+    --control-radius: var(--r-sm);
+    --card-radius: var(--r-md);
+    --modal-radius: var(--r-panel);
+
+    --shadow-none: none;
+    --shadow-subtle: 0 1px 3px rgba(16, 19, 24, 0.06), 0 1px 2px rgba(16, 19, 24, 0.04);
+    --shadow-elevated: 0 4px 20px rgba(31, 41, 65, 0.055), 0 1px 3px rgba(31, 41, 65, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    --shadow-floating: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.08);
+
+    --primary: var(--accent-solid);
+    --neutral: var(--secondary);
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --icon-sm: 16px;
+    --icon-md: 20px;
+    --icon-lg: 24px;
 
     --s1: 4px;
     --s2: 8px;
@@ -86,13 +103,13 @@
     --s12: 48px;
 
     --button-h: 40px;
-    --input-h: 42px;
+    --input-h: 40px;
     --row-h: 52px;
     --settings-h: 64px;
-    --pad: 24px;
-    --gap: 24px;
+    --pad: 16px;
+    --gap: 16px;
     --page-padding-inline: 24px;
-    --page-padding-top: 20px;
+    --page-padding-top: 24px;
     --toolbar-content-gap: 20px;
     --section-gap: 24px;
     --toolbar-control-gap: 8px;
@@ -157,7 +174,10 @@
     --card-background: rgba(45, 47, 51, 0.82);
     --card-fallback: #2b2d31;
     --card-border: 1px solid rgba(255, 255, 255, 0.08);
-    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.025);
+    --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.24);
+    --shadow-elevated: 0 4px 20px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.025);
+    --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.24);
+    --card-shadow: var(--shadow-elevated);
     --icon-success-bg: #233d33;
     --icon-warning-bg: #403521;
     --icon-danger-bg: #442b30;
@@ -184,7 +204,7 @@
     --input-h: 36px;
     --row-h: 40px;
     --settings-h: 52px;
-    --pad: 16px;
+    --pad: 12px;
     --gap: 12px;
     --page-padding-inline: 16px;
     --page-padding-top: 16px;
@@ -195,20 +215,28 @@
     --toolbar-row-gap: 8px;
   }
 
+  [data-density="comfortable"],
   [data-density="wide"] {
     --button-h: 48px;
     --input-h: 48px;
     --row-h: 64px;
     --settings-h: 76px;
-    --pad: 32px;
-    --gap: 32px;
-    --page-padding-inline: 32px;
+    --pad: 24px;
+    --gap: 24px;
+    --page-padding-inline: 24px;
     --page-padding-top: 24px;
     --toolbar-content-gap: 24px;
     --section-gap: 32px;
     --toolbar-control-gap: 12px;
     --toolbar-group-gap: 20px;
     --toolbar-row-gap: 16px;
+  }
+
+  @media (max-width: 1023px) {
+    :root {
+      --page-padding-inline: 16px;
+      --page-padding-top: 16px;
+    }
   }
 }
 

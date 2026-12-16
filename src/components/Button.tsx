@@ -53,7 +53,7 @@ export function Button({
       disabled={isDisabled}
       aria-busy={loading || undefined}
       className={cn(
-        "orb:min-h-[44px] orb:md:min-h-[var(--button-h)] orb:rounded-[12px] orb:px-4 orb:text-[14px] orb:leading-[20px] orb:inline-flex orb:items-center orb:justify-center orb:gap-2 orb:transition-[background-color,transform,filter,opacity] orb:duration-[120ms] orb:ease-[var(--ease)] orb:cursor-pointer orb:active:scale-[0.98] orb:disabled:opacity-50 orb:disabled:cursor-not-allowed orb:disabled:active:scale-100",
+        "orb:min-h-[44px] orb:md:min-h-[var(--button-h)] orb:rounded-[var(--control-radius)] orb:px-4 orb:text-[14px] orb:leading-[20px] orb:inline-flex orb:items-center orb:justify-center orb:gap-2 orb:transition-[background-color,transform,filter,opacity] orb:duration-[120ms] orb:ease-[var(--ease)] orb:cursor-pointer orb:active:scale-[0.98] orb:disabled:opacity-50 orb:disabled:cursor-not-allowed orb:disabled:active:scale-100",
         VARIANT_CLASSES[variant],
         className,
       )}

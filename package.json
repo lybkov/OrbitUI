@@ -1,6 +1,6 @@
 {
   "name": "@lybkov/orbitui",
-  "version": "0.19.1",
+  "version": "0.20.0",
   "description": "OrbitUI — standalone React + TypeScript design system and component library",
   "type": "module",
   "license": "MIT",
@@ -20,10 +20,19 @@
     "./error-page.html": "./dist/error-page.html",
     "./error-page-template.html": "./dist/error-page-template.html"
   },
+  "bin": {
+    "orbitui": "./bin/orbitui.mjs"
+  },
   "files": [
     "dist",
+    "bin",
     "README.md",
-    "ORBITUI.md"
+    "ORBITUI.md",
+    "DESIGN_STANDARD.md",
+    "DESIGN_TOKENS.md",
+    "COMPONENTS.md",
+    "INTEGRATION_GUIDE.md",
+    "MIGRATION.md"
   ],
   "sideEffects": [
     "**/*.css"

@@ -6,9 +6,10 @@ import { BentoCell } from "./Bento";
 import { Button } from "./Button";
 import { Card } from "./Card";
 import { IconTile, IconTileTone } from "./IconTile";
+import { InlineLoader } from "./FluidLoader";
 import { ProgressBar } from "./ProgressCell";
-import { SkeletonBlock } from "./States";
-import { ErrorState } from "./States";
+import { Sparkline, SparklineTone } from "./Sparkline";
+import { ErrorState, SkeletonBlock } from "./States";
 
 export type MetricTrend = "up" | "down" | "neutral";
 export type MetricCardVariant = "default" | "metric-progress";
@@ -18,6 +19,11 @@ export interface MetricCardAction {
   onClick?: () => void;
   href?: string;
   disabled?: boolean;
+}
+
+export interface MetricSecondaryItem {
+  label: string;
+  value: string | number;
 }
 
 export interface MetricCardProps {
@@ -31,6 +37,9 @@ export interface MetricCardProps {
   icon?: LucideIcon | ReactNode;
   tone?: IconTileTone;
   span?: number;
+  secondaryMetrics?: MetricSecondaryItem[];
+  chartData?: readonly (number | null)[];
+  chartTone?: SparklineTone;
   footer?: ReactNode;
   action?: MetricCardAction;
   progress?: number | null;
@@ -63,6 +72,9 @@ export function MetricCard({
   icon,
   tone = "accent",
   span,
+  secondaryMetrics,
+  chartData,
+  chartTone = "accent",
   footer,
   action,
   progress,
@@ -206,20 +218,56 @@ export function MetricCard({
         className,
       )}
     >
-      <div className="orb:flex orb:items-start orb:justify-between orb:gap-3">
-        <div className="orb:min-w-0">
-          <p className="orb:text-[13px] orb:leading-[18px] orb:font-medium orb:text-[var(--secondary)] orb:truncate">
+      <div className="orb:flex orb:items-start orb:justify-between orb:gap-3 orb:min-w-0">
+        <div className="orb:min-w-0 orb:flex-1">
+          <p className="orb:m-0 orb:text-[13px] orb:leading-[18px] orb:font-medium orb:text-[var(--secondary)] orb:truncate">
             {titleNode}
           </p>
-          <p className="orb:mt-1.5 orb:text-[28px] orb:leading-[34px] orb:font-bold orb:tracking-tight orb:text-[var(--heading)] tabular-nums">
-            {value}
-          </p>
+          {loading ? (
+            <div className="orb:mt-2 orb:flex orb:items-center orb:min-h-[32px]">
+              <InlineLoader size={16} />
+            </div>
+          ) : error ? (
+            <div className="orb:mt-2">
+              <ErrorState message={error} onRetry={onRetry} />
+            </div>
+          ) : empty ? (
+            <p className="orb:mt-2 orb:mb-0 orb:text-[13px] orb:leading-[18px] orb:text-[var(--muted)]">{emptyText}</p>
+          ) : (
+            <div className="orb:mt-1.5 orb:flex orb:items-baseline orb:gap-1.5 orb:flex-wrap">
+              <span className="orb:text-[28px] orb:leading-[32px] orb:font-semibold orb:tracking-[-0.02em] orb:text-[var(--heading)] tabular-nums">
+                {value}
+              </span>
+              {unit && (
+                <span className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--secondary)]">
+                  {unit}
+                </span>
+              )}
+            </div>
+          )}
         </div>
         {renderMetricIcon(icon, tone)}
       </div>
 
+      {!loading && !error && !empty && chartData && chartData.length > 0 && (
+        <div className="orb:w-full orb:pt-1">
+          <Sparkline data={chartData} tone={chartTone} variant="area" fill responsive height={40} />
+        </div>
+      )}
+
+      {!loading && !error && !empty && secondaryMetrics && secondaryMetrics.length > 0 && (
+        <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-x-4 orb:gap-y-1 orb:pt-1 orb:border-t orb:border-[var(--divider)]">
+          {secondaryMetrics.map((m) => (
+            <div key={m.label} className="orb:flex orb:items-baseline orb:gap-1.5 orb:text-[12px] orb:leading-[16px]">
+              <span className="orb:text-[var(--muted)]">{m.label}:</span>
+              <span className="orb:font-semibold orb:text-[var(--text)] tabular-nums">{m.value}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
       {(delta || subtitle || footer) && (
-        <div className="orb:flex orb:items-center orb:justify-between orb:gap-2 orb:pt-1 orb:text-[12px] orb:leading-[16px]">
+        <div className="orb:flex orb:items-center orb:justify-between orb:gap-2 orb:pt-1 orb:text-[12px] orb:leading-[16px] orb:mt-auto">
           <div className="orb:flex orb:items-center orb:gap-2 orb:min-w-0">
             {delta && (
               <span className={cn("orb:inline-flex orb:items-center orb:gap-1 orb:font-medium tabular-nums orb:shrink-0", trendColor)}>

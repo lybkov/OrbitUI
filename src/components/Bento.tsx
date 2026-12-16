@@ -1,6 +1,7 @@
 import { MouseEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { cn } from "../lib/cn";
 import { useOptionalOrbitNavigate } from "../lib/navigation";
+import { Grid, GridItem } from "./Layout";
 import { Card } from "./Card";
 import { CardHeader } from "./CardHeader";
 import { DateOnly } from "./DatePicker";
@@ -151,42 +152,16 @@ export interface BentoGridProps {
 }
 
 export function BentoGrid({ children, columns: forcedColumns, onLayoutChange, className }: BentoGridProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [measured, setMeasured] = useState<{ breakpoint: BentoBreakpoint; columns: 12 | 6 | 2 | 1 }>({
-    breakpoint: "desktop",
-    columns: 12,
-  });
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const update = () => {
-      const w = el.clientWidth;
-      if (w <= 0) return;
-      const next = getBentoBreakpointForWidth(w);
-      setMeasured((prev) => {
-        if (prev.breakpoint === next.breakpoint && prev.columns === next.columns) return prev;
-        onLayoutChange?.(next);
-        return next;
-      });
-    };
-    update();
-    const obs = new ResizeObserver(update);
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [onLayoutChange]);
-
-  const activeColumns = forcedColumns ?? measured.columns;
-
   return (
-    <div
-      ref={ref}
-      data-bento-columns={activeColumns}
-      style={{ gridTemplateColumns: `repeat(${activeColumns}, minmax(0, 1fr))` }}
-      className={cn("orb:grid orb:items-stretch orb:gap-4 orb:min-w-0", className)}
+    <Grid
+      mode="bento"
+      columns={forcedColumns}
+      gap="card"
+      onColumnsChange={onLayoutChange}
+      className={className}
     >
       {children}
-    </div>
+    </Grid>
   );
 }
 
@@ -198,11 +173,10 @@ export interface BentoCellProps {
 }
 
 export function BentoCell({ span, maxColumns = 12, children, className }: BentoCellProps) {
-  const safeSpan = Math.max(1, Math.min(maxColumns, span));
   return (
-    <div style={{ gridColumn: `span ${safeSpan} / span ${safeSpan}` }} className={cn("orb:min-w-0 orb:flex", className)}>
+    <GridItem span={span} maxColumns={maxColumns} className={className}>
       {children}
-    </div>
+    </GridItem>
   );
 }
 

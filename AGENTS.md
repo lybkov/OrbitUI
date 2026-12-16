@@ -50,3 +50,11 @@ critical access failures block protected operations. Use centralized technical f
 - Локальное дублирование стандартных компонентов и переопределение структуры сайдбара запрещены; обновление зависимости сопровождается проверкой актуальности контракта.
 - **Resource Layout Standard:** `ResourceCollection` в режиме `grid` растягивает ячейки (`orb:items-stretch`) и обёртки (`orb:h-full`), `ResourceCard` имеет `orb:h-full` и нижний слот `footer` (`orb:mt-auto`). Динамические блоки и индикатор прогресса (`OperationProgress` с `reserveProgress`) должны резервировать пространство, чтобы карточки не меняли высоту.
 - **Application Loading Lifecycle:** для первоначальной инициализации приложения используется `AppBootstrap` (`ready` / `error` / `onRetry`), который до готовности отображает исключительно `AppLoader` (Fluid Shape без каркаса `AppShell`, логотипа и видимого текста); фоновые обновления не размонтируют `AppShell`.
+
+## M9.4 Design & Integration Standard (v0.20.0)
+- **Layout System:** использовать `Grid` (`mode="uniform" | "bento" | "single"`), `Stack` и `Inline` вместо ручных inline-сеток и `flex`-обёрток. Отступ между карточками — `16 px` (`--gap`), между секциями — `24 px` (`--section-gap`).
+- **Page Structure (Classic):** использовать `PageContainer`, `PageHeading` (с разделителем под заголовком и Breadcrumbs/Actions) и `PageSection`. При загрузке отображать пустую область с `PageLoader` (Fluid Shape), без скелетонов.
+- **Card System (Elevated):** `Card` и `SectionCard` используют скругление `12 px` (`--card-radius`), тень `--shadow-elevated` и плотность по умолчанию `Normal` (`16 px`).
+- **MetricCard (Horizontal) & ActionBar (Elevated):** `MetricCard` — горизонтальная компоновка с поддержкой `unit`, `secondaryMetrics` и `chartData` (Area Glass). Для панелей действий использовать `ActionBar` (`8 px` между элементами, без локального поиска по умолчанию).
+- **Typography (Classic):** использовать `Heading`, `Text`, `Caption`, `Mono`.
+- **Integration Audit:** перед сдачей приложений запускать `npx orbitui audit --dir .` и устранять все подтверждённые нарушения (неопределённые/устаревшие токены, несуществующие `orb:*` классы, локальные дубликаты штатных компонентов).

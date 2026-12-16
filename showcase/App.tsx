@@ -28,6 +28,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { StandardsDemo } from "./StandardsDemo";
 import {
   AccentColorPicker,
   ActionMenu,
@@ -317,6 +318,10 @@ function ShowcaseContent({
   const activeFilters: ActiveFilterChip[] = searchFilter
     ? [{ id: "q", label: `Поиск: ${searchFilter}`, onRemove: () => setSearchFilter("") }]
     : [];
+
+  if (activePath === "/standards") {
+    return <StandardsDemo />;
+  }
 
   if (activePath === "/loading") {
     return (
@@ -1853,7 +1858,8 @@ function ShowcaseContent({
 
       <BentoCard title="Быстрый старт" description="Минимальный пример подключения OrbitUI">
         <pre className="orb:text-[12px] orb:leading-[18px] orb:p-3.5 orb:rounded-[14px] orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:overflow-x-auto orb:text-[var(--text)]">
-{`import { OrbitProvider, AppShell, BentoGrid, MetricCard } from "@lybkov/orbitui";
+{`import { StandardsDemo } from "./StandardsDemo";
+import { OrbitProvider, AppShell, BentoGrid, MetricCard } from "@lybkov/orbitui";
 import "@lybkov/orbitui/styles.css";`}
         </pre>
       </BentoCard>
@@ -1867,6 +1873,7 @@ export default function App() {
   const navigation: AppNavItem[] = useMemo(
     () => [
       { id: "overview", label: "Обзор", mobileLabel: "Обзор", to: "/", icon: LayoutGrid },
+      { id: "standards", label: "Стандарт M9.4", mobileLabel: "M9.4", to: "/standards", icon: Sparkles },
       { id: "components", label: "Компоненты", mobileLabel: "UI", to: "/components", icon: Layers, badge: 64 },
       { id: "loading", label: "Загрузка", mobileLabel: "Загрузка", to: "/loading", icon: Loader },
       { id: "auth", label: "Авторизация", mobileLabel: "Вход", to: "/auth", icon: ShieldCheck },
