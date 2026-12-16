@@ -89,6 +89,18 @@ function collectDefinedCssVars(files) {
   return vars;
 }
 
+function loadOrbitTokenContract(orbitRoot) {
+  const distStyles = join(orbitRoot, "dist", "styles.css");
+  if (existsSync(distStyles)) {
+    return collectDefinedCssVars([distStyles]);
+  }
+  const srcTokens = join(orbitRoot, "src", "tokens", "tokens.css");
+  if (existsSync(srcTokens)) {
+    return collectDefinedCssVars([srcTokens]);
+  }
+  return new Set();
+}
+
 function loadOrbitStylesClasses(orbitRoot) {
   const stylesPath = join(orbitRoot, "dist", "styles.css");
   if (!existsSync(stylesPath)) return null;
@@ -110,15 +122,38 @@ function compareSemver(a, b) {
   return 0;
 }
 
-function isCompatibleVersion(versionStr, minVersionStr) {
-  const actual = parseSemver(versionStr);
+function isCompatibleRangeOrVersion(specifier, minVersionStr) {
+  const str = String(specifier).trim();
   const min = parseSemver(minVersionStr);
-  if (!actual || !min) return null;
-  if (compareSemver(actual, min) < 0) return false;
-  if (min[0] === 0) {
-    return actual[0] === 0;
+  if (!min) return null;
+
+  if (str.startsWith("^")) {
+    const base = parseSemver(str.slice(1));
+    if (!base) return null;
+    if (min[0] === 0) {
+      if (base[0] !== 0) return false;
+      if (base[1] !== min[1]) return base[1] > min[1] ? true : false;
+      return base[2] >= min[2] ? true : null;
+    }
+    return base[0] === min[0] && compareSemver(base, min) >= 0;
   }
-  return actual[0] === min[0];
+
+  if (str.startsWith("~")) {
+    const base = parseSemver(str.slice(1));
+    if (!base) return null;
+    return base[0] === min[0] && base[1] === min[1] && base[2] >= min[2];
+  }
+
+  if (str.startsWith(">=")) {
+    const base = parseSemver(str.slice(2));
+    if (!base) return null;
+    return compareSemver(base, min) >= 0;
+  }
+
+  const exact = parseSemver(str);
+  if (!exact) return null;
+  if (compareSemver(exact, min) < 0) return false;
+  return min[0] === 0 ? exact[0] === 0 : exact[0] === min[0];
 }
 
 function resolveInstalledOrbitVersion(targetDir) {
@@ -171,22 +206,31 @@ function checkVersionCompatibility(targetDir, minOrbitVersion, confirmed, warnin
 
     const declaredStr = String(declared);
     const installed = resolveInstalledOrbitVersion(targetDir);
-    const effectiveVersion = installed ?? (parseSemver(declaredStr) ? declaredStr : null);
+    const effective = installed ?? (parseSemver(declaredStr) ? declaredStr : null);
 
-    if (effectiveVersion) {
-      const ok = isCompatibleVersion(effectiveVersion, minOrbitVersion);
+    if (effective) {
+      const ok = isCompatibleRangeOrVersion(effective, minOrbitVersion);
       if (ok === false) {
         confirmed.push({
           file: "package.json",
           line: 1,
           category: "incompatible_version",
           severity: "confirmed",
-          description: `Версия @lybkov/orbitui (${effectiveVersion}) несовместима с контрактом >= ${minOrbitVersion}.`,
+          description: `Версия @lybkov/orbitui (${effective}) несовместима с контрактом >= ${minOrbitVersion}.`,
           recommendation: `Обновить @lybkov/orbitui до совместимой версии >= ${minOrbitVersion}.`,
+        });
+      } else if (ok === null) {
+        warnings.push({
+          file: "package.json",
+          line: 1,
+          category: "incompatible_version",
+          severity: "warning",
+          description: `Диапазон @lybkov/orbitui (${effective}) требует проверки фактической установленной версии.`,
+          recommendation: `Убедиться, что установлена версия >= ${minOrbitVersion}.`,
         });
       }
       if (installed && parseSemver(declaredStr)) {
-        const declaredOk = isCompatibleVersion(declaredStr, minOrbitVersion);
+        const declaredOk = isCompatibleRangeOrVersion(declaredStr, minOrbitVersion);
         if (declaredOk === false && ok === true) {
           warnings.push({
             file: "package.json",
@@ -219,11 +263,7 @@ export function runOrbitAudit(targetDir, options = {}) {
   const confirmed = [];
   const warnings = [];
 
-  const orbitTokensPath = join(orbitRoot, "src", "tokens", "tokens.css");
-  const orbitVars = existsSync(orbitTokensPath)
-    ? collectDefinedCssVars([orbitTokensPath])
-    : new Set();
-
+  const orbitVars = options.orbitVars ?? loadOrbitTokenContract(orbitRoot);
   const srcRoot = existsSync(join(targetDir, "src")) ? join(targetDir, "src") : targetDir;
   const codeFiles = walkFiles(srcRoot, [".ts", ".tsx", ".js", ".jsx"]);
   const cssFiles = walkFiles(srcRoot, [".css"]);
@@ -364,14 +404,14 @@ export function runOrbitAudit(targetDir, options = {}) {
       if (em && STANDARD_ORBIT_COMPONENTS.has(em[1])) {
         const name = em[1];
         const usesOrbit = orbitImports.has(name);
-        const rawHtmlRe = /<(?:button|table|select|input|dialog)\b/;
-        if (!usesOrbit && rel.includes("components/")) {
+        const rawHtmlRe = /<(?:button|table|select|input|dialog)\b|className=["'][^"']*\bauth-(?:btn|table|card|badge|alert|select)\b/;
+        if (!usesOrbit && rawHtmlRe.test(content)) {
           confirmed.push({
             file: rel,
             line: lineNo,
             category: "duplicate_component",
             severity: "confirmed",
-            description: `Локальный дубликат штатного компонента OrbitUI без использования @lybkov/orbitui: ${name}.`,
+            description: `Локальный дубликат штатного компонента OrbitUI (${name}) с нативной/устаревшей разметкой.`,
             recommendation: `Импортировать ${name} напрямую из @lybkov/orbitui.`,
           });
         } else if (!usesOrbit) {
@@ -380,8 +420,8 @@ export function runOrbitAudit(targetDir, options = {}) {
             line: lineNo,
             category: "duplicate_component",
             severity: "warning",
-            description: `Экспортируется символ ${name}, совпадающий со штатным компонентом OrbitUI.`,
-            recommendation: `Проверить необходимость локальной реализации и заменить на @lybkov/orbitui (${name}).`,
+            description: `Символ ${name} совпадает со штатным компонентом OrbitUI и не импортирует ${name} напрямую.`,
+            recommendation: `Проверить, является ли ${name} бизнес-компонентом или дубликатом OrbitUI.`,
           });
         } else if (rawHtmlRe.test(content)) {
           warnings.push({

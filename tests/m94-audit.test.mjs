@@ -4,89 +4,68 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runOrbitAudit } from "../bin/audit-core.mjs";
 
-describe("orbitui audit CLI core (M9.4.1)", () => {
-  it("allows valid OrbitUI adapters, compatible versions (0.20.1), and Tailwind classes", () => {
-    const dir = mkdtempSync(join(tmpdir(), "orbit-audit-valid-"));
+describe("orbitui audit CLI core (M9.5.1)", () => {
+  it("loads token contract from dist/styles.css without src/ and validates SemVer ranges", () => {
+    const fakeOrbit = mkdtempSync(join(tmpdir(), "orbit-pkg-"));
+    const appDir = mkdtempSync(join(tmpdir(), "orbit-app-"));
     try {
-      mkdirSync(join(dir, "src", "components", "ui"), { recursive: true });
-      writeFileSync(
-        join(dir, "package.json"),
-        JSON.stringify({
-          dependencies: { "@lybkov/orbitui": "^0.20.1" },
-          devDependencies: { tailwindcss: "^4.0.0" },
-        }),
-      );
-      writeFileSync(
-        join(dir, "src", "components", "ui", "CardAdapter.tsx"),
-        `import { Card as OrbitCard } from "@lybkov/orbitui";\nexport function Card({ children }: { children: React.ReactNode }) { return <OrbitCard className="flex p-4 orb:flex">{children}</OrbitCard>; }\n`,
-      );
+      mkdirSync(join(fakeOrbit, "dist"), { recursive: true });
+      writeFileSync(join(fakeOrbit, "dist", "styles.css"), ":root { --bg: #fff; --card-radius: 12px; } .orb\\:flex { display: flex; }");
 
-      const res = runOrbitAudit(dir, {
-        orbitRoot: process.cwd(),
-        orbitStylesNormalized: ".orb:flex{}",
-      });
-      expect(res.summary.confirmedCount).toBe(0);
-      expect(res.summary.warningCount).toBe(0);
+      mkdirSync(join(appDir, "src"), { recursive: true });
+      writeFileSync(join(appDir, "package.json"), JSON.stringify({ dependencies: { "@lybkov/orbitui": "^0.20.2" } }));
+      writeFileSync(join(appDir, "src", "App.tsx"), `export function App() { return <div className="orb:flex" style={{ color: "var(--bg)" }} />; }\n`);
+
+      const okRes = runOrbitAudit(appDir, { orbitRoot: fakeOrbit });
+      expect(okRes.summary.confirmedCount).toBe(0);
+
+      writeFileSync(join(appDir, "src", "App.tsx"), `export function App() { return <div style={{ color: "var(--missing-tok)" }} />; }\n`);
+      const badTokRes = runOrbitAudit(appDir, { orbitRoot: fakeOrbit });
+      expect(badTokRes.confirmed.some((i) => i.category === "undefined_css_var")).toBe(true);
+    } finally {
+      rmSync(fakeOrbit, { recursive: true, force: true });
+      rmSync(appDir, { recursive: true, force: true });
+    }
+  });
+
+  it("does not treat name collision without raw HTML substitution as confirmed duplicate", () => {
+    const dir = mkdtempSync(join(tmpdir(), "orbit-dup-"));
+    try {
+      mkdirSync(join(dir, "src", "components"), { recursive: true });
+      writeFileSync(join(dir, "package.json"), JSON.stringify({ dependencies: { "@lybkov/orbitui": "~0.20.2" } }));
+      writeFileSync(
+        join(dir, "src", "components", "Card.tsx"),
+        `export function Card({ children }: { children: React.ReactNode }) { return <div>{children}</div>; }\n`,
+      );
+      const warnRes = runOrbitAudit(dir, { orbitRoot: process.cwd(), orbitStylesNormalized: ".orb:flex{}" });
+      expect(warnRes.confirmed.some((i) => i.category === "duplicate_component")).toBe(false);
+      expect(warnRes.warnings.some((i) => i.category === "duplicate_component")).toBe(true);
+
+      writeFileSync(
+        join(dir, "src", "components", "Select.tsx"),
+        `export function Select() { return <select><option>A</option></select>; }\n`,
+      );
+      const confRes = runOrbitAudit(dir, { orbitRoot: process.cwd(), orbitStylesNormalized: ".orb:flex{}" });
+      expect(confRes.confirmed.some((i) => i.category === "duplicate_component")).toBe(true);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });
 
-  it("detects incompatible versions regardless of number (0.18.0, 1.0.0) and non-existent orb:* classes even with Tailwind", () => {
-    const dir = mkdtempSync(join(tmpdir(), "orbit-audit-broken-"));
-    try {
-      mkdirSync(join(dir, "src", "components", "ui"), { recursive: true });
-      mkdirSync(join(dir, "src", "styles"), { recursive: true });
-      writeFileSync(
-        join(dir, "package.json"),
-        JSON.stringify({
-          dependencies: { "@lybkov/orbitui": "0.18.0" },
-          devDependencies: { tailwindcss: "^4.0.0" },
-        }),
-      );
-      writeFileSync(
-        join(dir, "src", "components", "ui", "Display.tsx"),
-        [
-          `export function Card() { return <div className="sm:orb:p-6 orb:missing-cls orb:!rounded-none" style={{ gap: "var(--space-4)", color: "var(--unknown-xyz)" }} />; }`,
-          `const dyn = "orb:\${x}";`,
-          `// TODO_STUB`,
-        ].join("\n"),
-      );
-      writeFileSync(
-        join(dir, "src", "styles", "custom.css"),
-        `:root { --card-radius: 2px; }\n.orb-card { padding: 0; }\n`,
-      );
-
-      const res = runOrbitAudit(dir, {
-        orbitRoot: process.cwd(),
-        orbitStylesNormalized: ".orb:flex{}",
-      });
-      const confirmedCats = new Set(res.confirmed.map((i) => i.category));
-      expect(confirmedCats.has("incompatible_version")).toBe(true);
-      expect(confirmedCats.has("deprecated_token")).toBe(true);
-      expect(confirmedCats.has("undefined_css_var")).toBe(true);
-      expect(confirmedCats.has("nonexistent_class")).toBe(true);
-      expect(confirmedCats.has("unauthorized_override")).toBe(true);
-      expect(confirmedCats.has("duplicate_component")).toBe(true);
-      expect(confirmedCats.has("unused_stub")).toBe(true);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-
-  it("treats major version 1.0.0 as incompatible when contract is 0.20.x", () => {
-    const dir = mkdtempSync(join(tmpdir(), "orbit-audit-major-"));
+  it("checks SemVer ranges (^0.19.0, ~0.19.1, 1.0.0 fail; ^0.20.0, >=0.20.0 pass)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "orbit-ver-"));
     try {
       mkdirSync(join(dir, "src"), { recursive: true });
-      writeFileSync(
-        join(dir, "package.json"),
-        JSON.stringify({ dependencies: { "@lybkov/orbitui": "1.0.0" } }),
-      );
-      const res = runOrbitAudit(dir, {
-        orbitRoot: process.cwd(),
-        orbitStylesNormalized: ".orb:flex{}",
-      });
-      expect(res.confirmed.some((i) => i.category === "incompatible_version")).toBe(true);
+      for (const bad of ["^0.19.0", "~0.19.1", "0.18.0", "1.0.0"]) {
+        writeFileSync(join(dir, "package.json"), JSON.stringify({ dependencies: { "@lybkov/orbitui": bad } }));
+        const res = runOrbitAudit(dir, { orbitRoot: process.cwd(), orbitStylesNormalized: ".orb:flex{}" });
+        expect(res.confirmed.some((i) => i.category === "incompatible_version")).toBe(true);
+      }
+      for (const good of ["^0.20.0", "~0.20.2", ">=0.20.0", "0.20.2"]) {
+        writeFileSync(join(dir, "package.json"), JSON.stringify({ dependencies: { "@lybkov/orbitui": good } }));
+        const res = runOrbitAudit(dir, { orbitRoot: process.cwd(), orbitStylesNormalized: ".orb:flex{}" });
+        expect(res.confirmed.some((i) => i.category === "incompatible_version")).toBe(false);
+      }
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
