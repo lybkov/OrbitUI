@@ -64,7 +64,7 @@ export function UserProfile({
         "orb:flex orb:items-center orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-colors orb:cursor-pointer",
         collapsed
           ? "orb:w-[52px] orb:h-[54px] orb:mx-auto orb:justify-center orb:rounded-[16px]"
-          : "orb:h-[48px] orb:px-3 orb:gap-2.5 orb:rounded-[14px] orb:w-full orb:text-left",
+          : "orb:min-h-[48px] orb:py-1.5 orb:px-3 orb:gap-2.5 orb:rounded-[14px] orb:w-full orb:text-left",
         loading && "orb:opacity-70 orb:pointer-events-none",
         className,
       )}
@@ -72,13 +72,23 @@ export function UserProfile({
       <Avatar name={displayName.trim() || "П"} src={avatarUrl} size="sm" className="orb:!w-8 orb:!h-8" />
       {!collapsed && (
         <>
-          <span
-            className={cn(
-              "orb:flex-1 orb:min-w-0 orb:truncate orb:text-[14px] orb:leading-[20px] orb:font-medium",
-              loading && "orb:bg-[var(--input)] orb:rounded orb:min-h-[14px]",
-            )}
-          >
-            {displayName}
+          <span className="orb:flex-1 orb:min-w-0 orb:flex orb:flex-col orb:justify-center">
+            <span
+              className={cn(
+                "orb:truncate orb:text-[14px] orb:leading-[18px] orb:font-medium",
+                loading && "orb:bg-[var(--input)] orb:rounded orb:min-h-[14px]",
+              )}
+            >
+              {displayName}
+            </span>
+            <span
+              className={cn(
+                "orb:truncate orb:text-[12px] orb:leading-[16px] orb:text-[var(--muted)]",
+                loading && "orb:bg-[var(--input)] orb:rounded orb:min-h-[12px] orb:mt-0.5",
+              )}
+            >
+              {displayRole}
+            </span>
           </span>
           <ChevronsUpDown
             className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0"

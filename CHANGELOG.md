@@ -1,3 +1,7 @@
+# 0.17.1
+
+- **UserProfile:** role label is visible in the expanded Sidebar trigger (name + role), not only inside the open menu.
+
 # 0.17.0
 
 - **UserProfile:** universal sidebar/mobile user menu (`avatar`, name, role, «Редактировать профиль», «Выйти», theme) independent of host auth libraries. Wired into `AppShell` via `user.avatarUrl` and `onEditProfile`. Settings remain directly above the profile block. Escape / outside click close via `Popover`.

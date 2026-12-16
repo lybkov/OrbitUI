@@ -20,8 +20,9 @@ describe("UserProfile", () => {
         />
       </OrbitProvider>,
     );
-    fireEvent.click(screen.getByRole("button", { name: /Профиль: Андрей/ }));
-    expect(screen.getByText("Владелец")).toBeInTheDocument();
+    const trigger = screen.getByRole("button", { name: /Профиль: Андрей/ });
+    expect(within(trigger).getByText("Владелец")).toBeInTheDocument();
+    fireEvent.click(trigger);
     fireEvent.click(screen.getByRole("button", { name: "Редактировать профиль" }));
     expect(onEdit).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: /Профиль: Андрей/ }));
