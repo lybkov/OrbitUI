@@ -52,6 +52,7 @@ export default function App() {
 
 - `OrbitProvider`: пропсы `queryClient?`, `defaultTheme?` (`"light" | "dark" | "system"`), `defaultAccentColor?`, `defaultDensity?` (`"compact" | "normal" | "wide"`), `defaultGlassEffects?`, `defaultAnimations?`, `defaultSidebarCollapsed?`, коллбэки `onUserThemeChange?`, `onUserAccentChange?`.
 - `useTheme()` / `useOptionalTheme()`: `{ theme, resolvedTheme, accentColor, density, glassEffects, animations, sidebarCollapsed, setTheme, setThemeMode, toggleTheme, setAccentColor, setDensity, setGlassEffects, setAnimations, setSidebarCollapsed }`.
+- `UserProfile` (0.17.0): универсальное меню пользователя (аватар, имя, роль, «Редактировать профиль», «Выйти», тема). Данные и обработчики передаются пропсами; не зависит от Auth SDK. В `AppShell` — `user.avatarUrl`, `onEditProfile`; «Настройки» остаются непосредственно над профилем.
 - `AppShell`:
   - `appName?: string`, `appLogo?: ReactNode`, `pageTitle?: string`
   - `navigation?: AppNavItem[]` (`{ id, label, mobileLabel?, to?, href?, icon, badge?, pinned?: "bottom", keywords?, onClick? }`)

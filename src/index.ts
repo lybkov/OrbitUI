@@ -255,6 +255,7 @@ export {
 } from "./components/PageToolbar";
 export { Popover, type PopoverProps } from "./components/Popover";
 export { ProfileMenu, getUserInitials, type ProfileMenuProps } from "./components/ProfileMenu";
+export { UserProfile, type UserProfileProps } from "./components/UserProfile";
 export {
   ProgressBar,
   ProgressCell,

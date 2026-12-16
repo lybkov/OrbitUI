@@ -1,3 +1,7 @@
+# 0.17.0
+
+- **UserProfile:** universal sidebar/mobile user menu (`avatar`, name, role, «Редактировать профиль», «Выйти», theme) independent of host auth libraries. Wired into `AppShell` via `user.avatarUrl` and `onEditProfile`. Settings remain directly above the profile block. Escape / outside click close via `Popover`.
+
 # 0.16.0
 
 - **Standard change (Resource Layout & Loading Standard):**

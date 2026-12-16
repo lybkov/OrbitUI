@@ -1,5 +1,4 @@
 import {
-  ChevronsUpDown,
   LogOut,
   LucideIcon,
   Monitor,
@@ -7,6 +6,7 @@ import {
   MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
+  Pencil,
   Search,
   Settings,
   Sun,
@@ -22,7 +22,8 @@ import {
   useGlobalSearch,
 } from "./GlobalSearch";
 import { BottomSheet } from "./Modal";
-import { ProfileMenu, getUserInitials } from "./ProfileMenu";
+import { Avatar } from "./Avatar";
+import { UserProfile } from "./UserProfile";
 import { ServiceState, ServiceStatus, ServiceStatusProps } from "./ServiceStatus";
 import { DEFAULT_SERVICE_MENU_API_URL, ServiceSwitcher } from "./ServiceSwitcher";
 import { Tooltip, TooltipProvider } from "./Tooltip";
@@ -44,6 +45,7 @@ export interface AppShellUser {
   name?: string;
   roleLabel?: string;
   accountKey?: string | null;
+  avatarUrl?: string | null;
 }
 
 export interface AppShellServiceStatus extends ServiceStatusProps {
@@ -75,6 +77,7 @@ export interface AppShellProps {
   headerActions?: ReactNode;
   user?: AppShellUser;
   onLogout?: () => void;
+  onEditProfile?: () => void;
   settingsPath?: string;
   settingsAccess?: boolean;
   settingsLabel?: string;
@@ -198,14 +201,18 @@ function OrbitSidebar({
   onSelect,
   userName,
   roleLabel,
+  avatarUrl,
   onLogout,
+  onEditProfile,
 }: {
   nav: NormalizedAppNavigation;
   currentPath: string;
   onSelect: (item: AppNavItem) => void;
   userName: string;
   roleLabel: string;
+  avatarUrl?: string | null;
   onLogout?: () => void;
+  onEditProfile?: () => void;
 }) {
   const { sidebarCollapsed, setSidebarCollapsed } = useTheme();
   const { mainItems, customBottomItems, settingsItem } = nav;
@@ -268,35 +275,6 @@ function OrbitSidebar({
     );
   };
 
-  const profileButton = (
-    <button
-      type="button"
-      title={sidebarCollapsed ? userName : undefined}
-      aria-label={`Профиль: ${userName}`}
-      className={cn(
-        "orb:flex orb:items-center orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-colors orb:cursor-pointer",
-        sidebarCollapsed
-          ? "orb:w-[52px] orb:h-[54px] orb:mx-auto orb:justify-center orb:rounded-[16px]"
-          : "orb:h-[48px] orb:px-3 orb:gap-2.5 orb:rounded-[14px] orb:w-full orb:text-left",
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className="orb:w-8 orb:h-8 orb:rounded-full orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:text-[13px] orb:font-semibold orb:inline-flex orb:items-center orb:justify-center orb:shrink-0"
-      >
-        {getUserInitials(userName)}
-      </span>
-      {!sidebarCollapsed && (
-        <>
-          <span className="orb:flex-1 orb:min-w-0 orb:truncate orb:text-[14px] orb:leading-[20px] orb:font-medium">
-            {userName}
-          </span>
-          <ChevronsUpDown className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        </>
-      )}
-    </button>
-  );
-
   return (
     <aside
       className={cn(
@@ -323,13 +301,15 @@ function OrbitSidebar({
         {customBottomItems.map(renderItem)}
         {settingsItem && renderItem(settingsItem)}
 
-        <ProfileMenu
+        <UserProfile
           userName={userName}
           roleLabel={roleLabel}
+          avatarUrl={avatarUrl}
           onLogout={onLogout ?? (() => {})}
+          onEditProfile={onEditProfile}
+          collapsed={sidebarCollapsed}
           side="right"
           align="end"
-          trigger={profileButton}
         />
 
         <Tooltip
@@ -368,7 +348,9 @@ function OrbitMobileNav({
   onSelect,
   userName,
   roleLabel,
+  avatarUrl,
   onLogout,
+  onEditProfile,
   hidden,
 }: {
   nav: NormalizedAppNavigation;
@@ -376,7 +358,9 @@ function OrbitMobileNav({
   onSelect: (item: AppNavItem) => void;
   userName: string;
   roleLabel: string;
+  avatarUrl?: string | null;
   onLogout?: () => void;
+  onEditProfile?: () => void;
   hidden: boolean;
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
@@ -502,17 +486,26 @@ function OrbitMobileNav({
           )}
 
           <div className="orb:flex orb:items-center orb:gap-3 orb:px-2">
-            <span
-              aria-hidden="true"
-              className="orb:w-9 orb:h-9 orb:rounded-full orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:text-[14px] orb:font-semibold orb:inline-flex orb:items-center orb:justify-center orb:shrink-0"
-            >
-              {getUserInitials(userName)}
-            </span>
+            <Avatar name={userName} src={avatarUrl} size="md" />
             <div className="orb:min-w-0">
               <p className="orb:text-[14px] orb:font-semibold orb:text-[var(--text)] orb:truncate">{userName}</p>
               <p className="orb:text-[12px] orb:text-[var(--muted)] orb:truncate">{roleLabel}</p>
             </div>
           </div>
+
+          {onEditProfile && (
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpen(false);
+                onEditProfile();
+              }}
+              className="orb:w-full orb:min-h-[48px] orb:px-3 orb:rounded-[12px] orb:flex orb:items-center orb:gap-3 orb:text-[14px] orb:font-medium orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-colors orb:cursor-pointer"
+            >
+              <Pencil className="orb:w-5 orb:h-5 orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>Редактировать профиль</span>
+            </button>
+          )}
 
           <div className="orb:space-y-2" role="radiogroup" aria-label="Выбор темы">
             <p className="orb:px-2 orb:text-[12px] orb:font-medium orb:text-[var(--muted)]">Оформление</p>
@@ -579,7 +572,9 @@ function AppShellFrame({
   headerActions,
   userName,
   roleLabel,
+  avatarUrl,
   onLogout,
+  onEditProfile,
   children,
 }: {
   appName: string;
@@ -594,7 +589,9 @@ function AppShellFrame({
   headerActions?: ReactNode;
   userName: string;
   roleLabel: string;
+  avatarUrl?: string | null;
   onLogout?: () => void;
+  onEditProfile?: () => void;
   children: ReactNode;
 }) {
   const { sidebarCollapsed } = useTheme();
@@ -682,7 +679,9 @@ function AppShellFrame({
         onSelect={onSelectNav}
         userName={userName}
         roleLabel={roleLabel}
+        avatarUrl={avatarUrl}
         onLogout={onLogout}
+        onEditProfile={onEditProfile}
       />
 
       <div
@@ -704,7 +703,9 @@ function AppShellFrame({
         onSelect={onSelectNav}
         userName={userName}
         roleLabel={roleLabel}
+        avatarUrl={avatarUrl}
         onLogout={onLogout}
+        onEditProfile={onEditProfile}
         hidden={isMobileOverlayOpen}
       />
     </div>
@@ -728,6 +729,7 @@ export function AppShell({
   headerActions,
   user,
   onLogout,
+  onEditProfile,
   settingsPath,
   settingsAccess = true,
   settingsLabel,
@@ -860,7 +862,9 @@ export function AppShell({
             headerActions={headerActions}
             userName={user?.name ?? "Профиль"}
             roleLabel={user?.roleLabel ?? "Учётная запись"}
+            avatarUrl={user?.avatarUrl}
             onLogout={onLogout}
+            onEditProfile={onEditProfile}
           >
             {children}
           </AppShellFrame>
