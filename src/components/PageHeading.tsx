@@ -13,6 +13,7 @@ export interface PageHeadingProps {
   description?: string;
   actions?: ReactNode;
   divider?: boolean;
+  headingLevel?: 1 | 2;
   className?: string;
 }
 
@@ -25,8 +26,10 @@ export function PageHeading({
   description,
   actions,
   divider = true,
+  headingLevel = 1,
   className,
 }: PageHeadingProps) {
+  const HeadingTag = headingLevel === 2 ? "h2" : "h1";
   return (
     <header
       className={cn(
@@ -49,9 +52,9 @@ export function PageHeading({
                 {eyebrow}
               </p>
             )}
-            <h1 className="orb:m-0 orb:text-[28px] orb:leading-[34px] orb:font-semibold orb:tracking-[-0.02em] orb:text-[var(--heading)] orb:break-words">
+            <HeadingTag className="orb:m-0 orb:text-[28px] orb:leading-[34px] orb:font-semibold orb:tracking-[-0.02em] orb:text-[var(--heading)] orb:break-words">
               {title}
-            </h1>
+            </HeadingTag>
             {description && (
               <p className="orb:mt-1 orb:mb-0 orb:text-[14px] orb:leading-[20px] orb:text-[var(--secondary)]">
                 {description}

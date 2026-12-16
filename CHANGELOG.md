@@ -104,6 +104,14 @@ Universal resource collections and operation/version slots, system status popove
 
 # Changelog
 
+## [0.20.3] - 2026-12-16
+### Added
+- `PageTabs`: стандартизированный компонент внутренней навигации по вкладкам (поддержка управляемого состояния, маршрутизации `href`, иконок, счётчиков, скрытия недоступных вкладок, горизонтальной прокрутки на мобильных устройствах и клавиатурной навигации).
+- `PageHeading`: проп `headingLevel?: 1 | 2` для предотвращения дублирования `<h1>` внутри `AppShell`.
+
+### Fixed
+- `orbitui audit`: полноценный SemVer-парсер и проверка диапазонов (`^`, `~`, `>=`, `<=`, `||`, `x`, prerelease, чтение `package.json` напрямую из `file:*.tgz`).
+
 ## [0.20.2] - 2026-12-16
 ### Fixed
 - `orbitui audit`:

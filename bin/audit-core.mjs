@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
+import { gunzipSync } from "node:zlib";
 
 export const LEGACY_TOKEN_PREFIXES = [
   "--space-",
@@ -109,54 +110,177 @@ function loadOrbitStylesClasses(orbitRoot) {
 }
 
 function parseSemver(version) {
-  const m = String(version).match(/(\d+)\.(\d+)\.(\d+)/);
+  const m = String(version).trim().replace(/^v/, "").match(/^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/);
   if (!m) return null;
-  return [Number(m[1]), Number(m[2]), Number(m[3])];
+  return {
+    major: Number(m[1]),
+    minor: Number(m[2]),
+    patch: Number(m[3]),
+    pre: m[4] ? m[4].split(".").map((p) => (/^\d+$/.test(p) ? Number(p) : p)) : [],
+  };
+}
+
+function compareIdentifiers(a, b) {
+  const aNum = typeof a === "number";
+  const bNum = typeof b === "number";
+  if (aNum && bNum) return a - b;
+  if (aNum) return -1;
+  if (bNum) return 1;
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 function compareSemver(a, b) {
-  for (let i = 0; i < 3; i++) {
-    if (a[i] < b[i]) return -1;
-    if (a[i] > b[i]) return 1;
+  if (a.major !== b.major) return a.major - b.major;
+  if (a.minor !== b.minor) return a.minor - b.minor;
+  if (a.patch !== b.patch) return a.patch - b.patch;
+  if (a.pre.length === 0 && b.pre.length === 0) return 0;
+  if (a.pre.length === 0) return 1;
+  if (b.pre.length === 0) return -1;
+  const len = Math.max(a.pre.length, b.pre.length);
+  for (let i = 0; i < len; i++) {
+    if (i >= a.pre.length) return -1;
+    if (i >= b.pre.length) return 1;
+    const diff = compareIdentifiers(a.pre[i], b.pre[i]);
+    if (diff !== 0) return diff;
   }
   return 0;
 }
 
-function isCompatibleRangeOrVersion(specifier, minVersionStr) {
-  const str = String(specifier).trim();
-  const min = parseSemver(minVersionStr);
-  if (!min) return null;
+function expandComparator(token) {
+  const t = token.trim();
+  if (!t || t === "*" || t.toLowerCase() === "x") {
+    return [{ op: ">=", ver: parseSemver("0.0.0") }];
+  }
+  const opMatch = t.match(/^(>=|<=|>|<|=|\^|~)?(.+)$/);
+  if (!opMatch) return null;
+  const op = opMatch[1] ?? "=";
+  const rawVer = opMatch[2].trim();
 
-  if (str.startsWith("^")) {
-    const base = parseSemver(str.slice(1));
-    if (!base) return null;
-    if (min[0] === 0) {
-      if (base[0] !== 0) return false;
-      if (base[1] !== min[1]) return base[1] > min[1] ? true : false;
-      return base[2] >= min[2] ? true : null;
+  const xMatch = rawVer.match(/^(\d+)(?:\.(\d+|x|X|\*))?(?:\.(\d+|x|X|\*))?$/);
+  if (xMatch && (rawVer.includes("x") || rawVer.includes("X") || rawVer.includes("*") || rawVer.split(".").length < 3)) {
+    const maj = Number(xMatch[1]);
+    const minWild = !xMatch[2] || xMatch[2] === "x" || xMatch[2] === "X" || xMatch[2] === "*";
+    const min = minWild ? 0 : Number(xMatch[2]);
+    if (minWild) {
+      return [
+        { op: ">=", ver: parseSemver(`${maj}.0.0`) },
+        { op: "<", ver: parseSemver(`${maj + 1}.0.0-0`) },
+      ];
     }
-    return base[0] === min[0] && compareSemver(base, min) >= 0;
+    return [
+      { op: ">=", ver: parseSemver(`${maj}.${min}.0`) },
+      { op: "<", ver: parseSemver(`${maj}.${min + 1}.0-0`) },
+    ];
   }
 
-  if (str.startsWith("~")) {
-    const base = parseSemver(str.slice(1));
-    if (!base) return null;
-    return base[0] === min[0] && base[1] === min[1] && base[2] >= min[2];
-  }
+  const ver = parseSemver(rawVer);
+  if (!ver) return null;
 
-  if (str.startsWith(">=")) {
-    const base = parseSemver(str.slice(2));
-    if (!base) return null;
-    return compareSemver(base, min) >= 0;
+  if (op === "^") {
+    let upper;
+    if (ver.major > 0) upper = parseSemver(`${ver.major + 1}.0.0-0`);
+    else if (ver.minor > 0) upper = parseSemver(`0.${ver.minor + 1}.0-0`);
+    else upper = parseSemver(`0.0.${ver.patch + 1}-0`);
+    return [{ op: ">=", ver }, { op: "<", ver: upper }];
   }
-
-  const exact = parseSemver(str);
-  if (!exact) return null;
-  if (compareSemver(exact, min) < 0) return false;
-  return min[0] === 0 ? exact[0] === 0 : exact[0] === min[0];
+  if (op === "~") {
+    const upper = parseSemver(`${ver.major}.${ver.minor + 1}.0-0`);
+    return [{ op: ">=", ver }, { op: "<", ver: upper }];
+  }
+  return [{ op, ver }];
 }
 
-function resolveInstalledOrbitVersion(targetDir) {
+function satisfiesComparator(ver, comp) {
+  const cmp = compareSemver(ver, comp.ver);
+  if (comp.op === ">=") return cmp >= 0;
+  if (comp.op === "<=") return cmp <= 0;
+  if (comp.op === ">") return cmp > 0;
+  if (comp.op === "<") return cmp < 0;
+  return cmp === 0;
+}
+
+function satisfiesRange(versionStr, rangeStr) {
+  const ver = parseSemver(versionStr);
+  if (!ver) return null;
+  const orBranches = String(rangeStr).split("||");
+  let parsedAny = false;
+  for (const branch of orBranches) {
+    const tokens = branch.trim().split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) continue;
+    const comps = [];
+    let valid = true;
+    for (const tok of tokens) {
+      const expanded = expandComparator(tok);
+      if (!expanded) {
+        valid = false;
+        break;
+      }
+      comps.push(...expanded);
+    }
+    if (!valid) continue;
+    parsedAny = true;
+    if (comps.every((c) => satisfiesComparator(ver, c))) {
+      return true;
+    }
+  }
+  return parsedAny ? false : null;
+}
+
+function getMinimumVersionFromRange(rangeStr) {
+  const branches = String(rangeStr).split("||");
+  let lowest = null;
+  for (const branch of branches) {
+    const tokens = branch.trim().split(/\s+/).filter(Boolean);
+    for (const tok of tokens) {
+      const expanded = expandComparator(tok);
+      if (!expanded) continue;
+      for (const c of expanded) {
+        if ((c.op === ">=" || c.op === "=" || c.op === ">") && (!lowest || compareSemver(c.ver, lowest) < 0)) {
+          lowest = c.ver;
+        }
+      }
+    }
+  }
+  return lowest;
+}
+
+function isCompatibleRangeOrVersion(specifier, compatibleRange) {
+  const str = String(specifier).trim();
+  const exact = parseSemver(str);
+  if (exact) {
+    return satisfiesRange(str, compatibleRange);
+  }
+  const minVer = getMinimumVersionFromRange(str);
+  if (!minVer) return null;
+  const minStr = `${minVer.major}.${minVer.minor}.${minVer.patch}${minVer.pre.length ? "-" + minVer.pre.join(".") : ""}`;
+  return satisfiesRange(minStr, compatibleRange);
+}
+
+function readPackageVersionFromTgz(tgzPath) {
+  if (!existsSync(tgzPath)) return null;
+  try {
+    const buf = gunzipSync(readFileSync(tgzPath));
+    let offset = 0;
+    while (offset + 512 <= buf.length) {
+      const header = buf.subarray(offset, offset + 512);
+      if (header.every((b) => b === 0)) break;
+      const name = header.subarray(0, 100).toString("utf8").replace(/\0.*$/, "");
+      const sizeOctal = header.subarray(124, 136).toString("utf8").replace(/\0.*$/, "").trim();
+      const size = sizeOctal ? parseInt(sizeOctal, 8) : 0;
+      offset += 512;
+      if (name === "package/package.json" && size > 0 && offset + size <= buf.length) {
+        const pkg = JSON.parse(buf.subarray(offset, offset + size).toString("utf8"));
+        return pkg.version ? String(pkg.version) : null;
+      }
+      offset += Math.ceil(size / 512) * 512;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function resolveInstalledOrbitVersion(targetDir, declaredStr) {
   const installedPkg = join(targetDir, "node_modules", "@lybkov", "orbitui", "package.json");
   if (existsSync(installedPkg)) {
     try {
@@ -165,6 +289,10 @@ function resolveInstalledOrbitVersion(targetDir) {
     } catch {
       return null;
     }
+  }
+  if (declaredStr && declaredStr.startsWith("file:") && declaredStr.endsWith(".tgz")) {
+    const tgzVer = readPackageVersionFromTgz(resolve(targetDir, declaredStr.slice(5)));
+    if (tgzVer) return tgzVer;
   }
   const lockPath = join(targetDir, "package-lock.json");
   if (existsSync(lockPath)) {
@@ -195,7 +323,7 @@ function extractOrbitImports(content) {
   return imported;
 }
 
-function checkVersionCompatibility(targetDir, minOrbitVersion, confirmed, warnings) {
+function checkVersionCompatibility(targetDir, compatibleRange, confirmed, warnings) {
   const pkgPath = join(targetDir, "package.json");
   if (!existsSync(pkgPath)) return;
   try {
@@ -205,19 +333,19 @@ function checkVersionCompatibility(targetDir, minOrbitVersion, confirmed, warnin
     if (!declared) return;
 
     const declaredStr = String(declared);
-    const installed = resolveInstalledOrbitVersion(targetDir);
-    const effective = installed ?? (parseSemver(declaredStr) ? declaredStr : null);
+    const installed = resolveInstalledOrbitVersion(targetDir, declaredStr);
+    const effective = installed ?? (parseSemver(declaredStr) || getMinimumVersionFromRange(declaredStr) ? declaredStr : null);
 
     if (effective) {
-      const ok = isCompatibleRangeOrVersion(effective, minOrbitVersion);
+      const ok = isCompatibleRangeOrVersion(effective, compatibleRange);
       if (ok === false) {
         confirmed.push({
           file: "package.json",
           line: 1,
           category: "incompatible_version",
           severity: "confirmed",
-          description: `Версия @lybkov/orbitui (${effective}) несовместима с контрактом >= ${minOrbitVersion}.`,
-          recommendation: `Обновить @lybkov/orbitui до совместимой версии >= ${minOrbitVersion}.`,
+          description: `Версия @lybkov/orbitui (${effective}) несовместима с контрактом ${compatibleRange}.`,
+          recommendation: `Обновить @lybkov/orbitui до версии, удовлетворяющей ${compatibleRange}.`,
         });
       } else if (ok === null) {
         warnings.push({
@@ -226,19 +354,19 @@ function checkVersionCompatibility(targetDir, minOrbitVersion, confirmed, warnin
           category: "incompatible_version",
           severity: "warning",
           description: `Диапазон @lybkov/orbitui (${effective}) требует проверки фактической установленной версии.`,
-          recommendation: `Убедиться, что установлена версия >= ${minOrbitVersion}.`,
+          recommendation: `Убедиться, что установлена версия из контракта ${compatibleRange}.`,
         });
       }
-      if (installed && parseSemver(declaredStr)) {
-        const declaredOk = isCompatibleRangeOrVersion(declaredStr, minOrbitVersion);
+      if (installed && (parseSemver(declaredStr) || getMinimumVersionFromRange(declaredStr))) {
+        const declaredOk = isCompatibleRangeOrVersion(declaredStr, compatibleRange);
         if (declaredOk === false && ok === true) {
           warnings.push({
             file: "package.json",
             line: 1,
             category: "incompatible_version",
             severity: "warning",
-            description: `Заявленная зависимость (${declaredStr}) ниже контракта >= ${minOrbitVersion}, хотя установлен ${installed}.`,
-            recommendation: `Обновить диапазон @lybkov/orbitui в package.json до ^${minOrbitVersion}.`,
+            description: `Заявленная зависимость (${declaredStr}) не соответствует ${compatibleRange}, хотя установлен ${installed}.`,
+            recommendation: `Обновить диапазон @lybkov/orbitui в package.json до ${compatibleRange}.`,
           });
         }
       }
@@ -249,7 +377,7 @@ function checkVersionCompatibility(targetDir, minOrbitVersion, confirmed, warnin
         category: "incompatible_version",
         severity: "warning",
         description: `Не удалось статически определить SemVer для зависимости ${declaredStr}.`,
-        recommendation: `Убедиться, что установлен пакет @lybkov/orbitui >= ${minOrbitVersion}.`,
+        recommendation: `Убедиться, что установлен пакет @lybkov/orbitui (${compatibleRange}).`,
       });
     }
   } catch {
@@ -259,7 +387,7 @@ function checkVersionCompatibility(targetDir, minOrbitVersion, confirmed, warnin
 
 export function runOrbitAudit(targetDir, options = {}) {
   const orbitRoot = options.orbitRoot ?? join(import.meta.dirname, "..");
-  const minOrbitVersion = options.minOrbitVersion ?? "0.20.0";
+  const compatibleRange = options.compatibleRange ?? options.minOrbitVersion ?? ">=0.20.0 <1.0.0";
   const confirmed = [];
   const warnings = [];
 
@@ -271,7 +399,7 @@ export function runOrbitAudit(targetDir, options = {}) {
   const knownVars = new Set([...orbitVars, ...appDefinedVars]);
   const orbitStylesNormalized = options.orbitStylesNormalized ?? loadOrbitStylesClasses(orbitRoot);
 
-  checkVersionCompatibility(targetDir, minOrbitVersion, confirmed, warnings);
+  checkVersionCompatibility(targetDir, compatibleRange, confirmed, warnings);
 
   for (const file of [...codeFiles, ...cssFiles]) {
     const rel = relative(targetDir, file);

@@ -52,16 +52,16 @@ describe("orbitui audit CLI core (M9.5.1)", () => {
     }
   });
 
-  it("checks SemVer ranges (^0.19.0, ~0.19.1, 1.0.0 fail; ^0.20.0, >=0.20.0 pass)", () => {
+  it("checks SemVer ranges, prereleases, OR branches (^0.19.0, 0.20.3-alpha.1, 1.0.0 fail; ^0.20.0 || ^0.21.0, 0.20.3 pass)", () => {
     const dir = mkdtempSync(join(tmpdir(), "orbit-ver-"));
     try {
       mkdirSync(join(dir, "src"), { recursive: true });
-      for (const bad of ["^0.19.0", "~0.19.1", "0.18.0", "1.0.0"]) {
+      for (const bad of ["^0.19.0", "~0.19.1", "0.18.0", "1.0.0", "0.20.0-alpha.1", ">=0.18.0 <0.19.0"]) {
         writeFileSync(join(dir, "package.json"), JSON.stringify({ dependencies: { "@lybkov/orbitui": bad } }));
         const res = runOrbitAudit(dir, { orbitRoot: process.cwd(), orbitStylesNormalized: ".orb:flex{}" });
         expect(res.confirmed.some((i) => i.category === "incompatible_version")).toBe(true);
       }
-      for (const good of ["^0.20.0", "~0.20.2", ">=0.20.0", "0.20.2"]) {
+      for (const good of ["^0.20.0", "~0.20.3", ">=0.20.0 <1.0.0", "0.20.3", "0.20.x", "^0.20.0 || ^0.21.0"]) {
         writeFileSync(join(dir, "package.json"), JSON.stringify({ dependencies: { "@lybkov/orbitui": good } }));
         const res = runOrbitAudit(dir, { orbitRoot: process.cwd(), orbitStylesNormalized: ".orb:flex{}" });
         expect(res.confirmed.some((i) => i.category === "incompatible_version")).toBe(false);

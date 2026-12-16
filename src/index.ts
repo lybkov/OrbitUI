@@ -403,6 +403,7 @@ export * from "./components/Wizard";
 export * from "./components/ChoiceList";
 export * from "./components/Layout";
 export * from "./components/PageSection";
+export * from "./components/PageTabs";
 export * from "./components/SectionCard";
 export * from "./components/ActionBar";
 export * from "./components/Typography";

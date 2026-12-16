@@ -4,7 +4,8 @@
 - `Grid` (`mode="uniform" | "bento" | "single"`, `columns?`, `minItemWidth?`, `gap?`), `GridItem` (`span`, `rowSpan`)
 - `Stack` (`gap`, `align`, `justify`), `Inline` (`gap`, `align`, `justify`, `wrap`)
 - `PageContainer` (`heading?`, `toolbar?`, `contentWidth?`, `padded?`, `loading?`, `error?`, `onRetry?`)
-- `PageHeading` (`breadcrumbs?`, `onBack?`, `eyebrow?`, `title`, `description?`, `actions?`, `divider?`)
+- `PageHeading` (`breadcrumbs?`, `onBack?`, `eyebrow?`, `title`, `description?`, `actions?`, `divider?`, `headingLevel?`)
+- `PageTabs` (`tabs: PageTabItem[]`, `value?`, `defaultValue?`, `onValueChange?`, `variant?: "underline" | "pill"`)
 - `PageSection` (`title?`, `description?`, `actions?`, `loading?`, `error?`, `onRetry?`)
 
 ## Cards, Metrics & Actions

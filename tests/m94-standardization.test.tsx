@@ -18,6 +18,7 @@ import {
   PageContainer,
   PageHeading,
   PageSection,
+  PageTabs,
   SectionCard,
   Stack,
   Text,
@@ -185,5 +186,31 @@ describe("M9.4 OrbitUI Standardization", () => {
     expect(ORBIT_TOKENS.radii.control).toBe(8);
     expect(ORBIT_TOKENS.radii.modal).toBe(24);
     expect(ORBIT_TOKENS.density.normal.cardPadding).toBe(16);
+  });
+
+  it("renders PageTabs with icons, count badges, hidden tabs, and controlled state", () => {
+    const onChange = vi.fn();
+    render(
+      <OrbitProvider>
+        <PageTabs
+          value="sessions"
+          onValueChange={onChange}
+          tabs={[
+            { id: "sessions", label: "Сессии", count: 4, content: <div>Список сессий</div> },
+            { id: "tokens", label: "API-токены", count: 2, content: <div>Список токенов</div> },
+            { id: "hidden-tab", label: "Скрытая", hidden: true, content: <div>Hidden</div> },
+          ]}
+        />
+      </OrbitProvider>,
+    );
+
+    expect(screen.getByRole("tab", { name: /Сессии/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("4")).toBeInTheDocument();
+    expect(screen.getByText("Список сессий")).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Скрытая" })).not.toBeInTheDocument();
+
+    fireEvent.mouseDown(screen.getByRole("tab", { name: /API-токены/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /API-токены/ }));
+    expect(onChange).toHaveBeenCalledWith("tokens", expect.objectContaining({ id: "tokens" }));
   });
 });
