@@ -35,16 +35,20 @@ export function PageContainer({
         className,
       )}
     >
-      {heading}
-      {toolbar}
       {loading ? (
         <div className="orb:flex-1 orb:min-h-[240px] orb:flex orb:items-center orb:justify-center">
           <PageLoader />
         </div>
-      ) : error ? (
-        <ErrorState message={error} onRetry={onRetry} />
       ) : (
-        <div className="orb:flex orb:flex-col orb:gap-[var(--section-gap)] orb:min-w-0">{children}</div>
+        <>
+          {heading}
+          {toolbar}
+          {error ? (
+            <ErrorState message={error} onRetry={onRetry} />
+          ) : (
+            <div className="orb:flex orb:flex-col orb:gap-[var(--section-gap)] orb:min-w-0">{children}</div>
+          )}
+        </>
       )}
     </div>
   );

@@ -104,6 +104,15 @@ Universal resource collections and operation/version slots, system status popove
 
 # Changelog
 
+## [0.20.1] - 2026-12-16
+### Fixed
+- `PageContainer`: при `loading={true}` в области страницы отображается исключительно `PageLoader` (Fluid Shape); `heading`, `toolbar`, `children` и `error` скрыты до завершения загрузки.
+- `orbitui audit`:
+  - допустимые адаптеры/обёртки, импортирующие компонент из `@lybkov/orbitui`, не вызывают ложных ошибок дублирования;
+  - проверка версий переведена на универсальный SemVer-контракт совместимости (учитываются `node_modules`, `package-lock.json` и `package.json`);
+  - расширена детекция CSS-переопределений (переопределение токенов OrbitUI, классов `.orb-card`/`.orb-dock`/`.glass`/`modal-panel`, `orb:!important`, inline-стили);
+  - проверка `orb:*` классов выполняется всегда, даже при наличии Tailwind CSS, а динамические выражения `orb:${...}` классифицируются как предупреждения.
+
 ## [0.20.0] - 2026-12-16
 ### Added
 - Layout System: `Grid` (`uniform`, `bento`, `single`), `GridItem`, `Stack`, `Inline`.

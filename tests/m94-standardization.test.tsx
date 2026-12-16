@@ -56,23 +56,43 @@ describe("M9.4 OrbitUI Standardization", () => {
     expect(container.querySelector('[data-grid-mode="single"]')).toBeInTheDocument();
   });
 
-  it("renders Classic PageContainer with Fluid Shape loader (no skeletons), PageHeading divider, and PageSection", () => {
+  it("renders Classic PageContainer with Fluid Shape only when loading and transitions cleanly", () => {
     const { container, rerender } = render(
       <OrbitProvider>
         <PageContainer
           loading
           heading={<PageHeading title="Пользователи" breadcrumbs={[{ label: "Главная", href: "/" }, { label: "Пользователи" }]} />}
+          toolbar={<ActionBar primaryAction={{ id: "add", label: "Добавить", onClick: () => {} }} />}
         >
           <div>Hidden while loading</div>
         </PageContainer>
       </OrbitProvider>,
     );
+    expect(screen.queryByText("Пользователи")).not.toBeInTheDocument();
+    expect(screen.queryByText("Главная")).not.toBeInTheDocument();
+    expect(screen.queryByRole("toolbar")).not.toBeInTheDocument();
     expect(screen.queryByText("Hidden while loading")).not.toBeInTheDocument();
     expect(container.querySelector('[role="status"]')).toBeInTheDocument();
 
     rerender(
       <OrbitProvider>
         <PageContainer
+          loading={false}
+          error="Ошибка сети"
+          heading={<PageHeading title="Пользователи" />}
+        >
+          <div>Loaded content</div>
+        </PageContainer>
+      </OrbitProvider>,
+    );
+    expect(screen.getByText("Пользователи")).toBeInTheDocument();
+    expect(screen.getByText("Ошибка сети")).toBeInTheDocument();
+    expect(screen.queryByText("Loaded content")).not.toBeInTheDocument();
+
+    rerender(
+      <OrbitProvider>
+        <PageContainer
+          loading={false}
           heading={<PageHeading title="Пользователи" description="Список учётных записей" />}
         >
           <PageSection title="Обзор" description="Основные метрики">

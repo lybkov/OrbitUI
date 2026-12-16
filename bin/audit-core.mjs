@@ -50,6 +50,15 @@ export const STANDARD_ORBIT_COMPONENTS = new Set([
   "Mono",
 ]);
 
+const ORBIT_OVERRIDE_SELECTORS = [
+  ".orb-card",
+  ".orb-dock",
+  ".orb-popover",
+  ".glass",
+  ".modal-panel",
+  ".checkbox-control",
+];
+
 function walkFiles(dir, exts) {
   const out = [];
   if (!existsSync(dir)) return out;
@@ -93,15 +102,115 @@ function parseSemver(version) {
   return [Number(m[1]), Number(m[2]), Number(m[3])];
 }
 
-function isVersionBelow(actual, minRequired) {
-  const a = parseSemver(actual);
-  const b = parseSemver(minRequired);
-  if (!a || !b) return false;
+function compareSemver(a, b) {
   for (let i = 0; i < 3; i++) {
-    if (a[i] < b[i]) return true;
-    if (a[i] > b[i]) return false;
+    if (a[i] < b[i]) return -1;
+    if (a[i] > b[i]) return 1;
   }
-  return false;
+  return 0;
+}
+
+function isCompatibleVersion(versionStr, minVersionStr) {
+  const actual = parseSemver(versionStr);
+  const min = parseSemver(minVersionStr);
+  if (!actual || !min) return null;
+  if (compareSemver(actual, min) < 0) return false;
+  if (min[0] === 0) {
+    return actual[0] === 0;
+  }
+  return actual[0] === min[0];
+}
+
+function resolveInstalledOrbitVersion(targetDir) {
+  const installedPkg = join(targetDir, "node_modules", "@lybkov", "orbitui", "package.json");
+  if (existsSync(installedPkg)) {
+    try {
+      const pkg = JSON.parse(readFileSync(installedPkg, "utf8"));
+      if (pkg.version) return String(pkg.version);
+    } catch {
+      return null;
+    }
+  }
+  const lockPath = join(targetDir, "package-lock.json");
+  if (existsSync(lockPath)) {
+    try {
+      const lock = JSON.parse(readFileSync(lockPath, "utf8"));
+      const lockEntry = lock.packages?.["node_modules/@lybkov/orbitui"];
+      if (lockEntry?.version) return String(lockEntry.version);
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function extractOrbitImports(content) {
+  const imported = new Set();
+  const importRe = /import\s*\{([^}]+)\}\s*from\s*["']@lybkov\/orbitui["']/gs;
+  let m;
+  while ((m = importRe.exec(content)) !== null) {
+    const specifiers = m[1].split(",");
+    for (const raw of specifiers) {
+      const cleaned = raw.trim().replace(/^type\s+/, "");
+      if (!cleaned) continue;
+      const parts = cleaned.split(/\s+as\s+/);
+      imported.add(parts[0].trim());
+    }
+  }
+  return imported;
+}
+
+function checkVersionCompatibility(targetDir, minOrbitVersion, confirmed, warnings) {
+  const pkgPath = join(targetDir, "package.json");
+  if (!existsSync(pkgPath)) return;
+  try {
+    const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+    const deps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
+    const declared = deps["@lybkov/orbitui"];
+    if (!declared) return;
+
+    const declaredStr = String(declared);
+    const installed = resolveInstalledOrbitVersion(targetDir);
+    const effectiveVersion = installed ?? (parseSemver(declaredStr) ? declaredStr : null);
+
+    if (effectiveVersion) {
+      const ok = isCompatibleVersion(effectiveVersion, minOrbitVersion);
+      if (ok === false) {
+        confirmed.push({
+          file: "package.json",
+          line: 1,
+          category: "incompatible_version",
+          severity: "confirmed",
+          description: `Версия @lybkov/orbitui (${effectiveVersion}) несовместима с контрактом >= ${minOrbitVersion}.`,
+          recommendation: `Обновить @lybkov/orbitui до совместимой версии >= ${minOrbitVersion}.`,
+        });
+      }
+      if (installed && parseSemver(declaredStr)) {
+        const declaredOk = isCompatibleVersion(declaredStr, minOrbitVersion);
+        if (declaredOk === false && ok === true) {
+          warnings.push({
+            file: "package.json",
+            line: 1,
+            category: "incompatible_version",
+            severity: "warning",
+            description: `Заявленная зависимость (${declaredStr}) ниже контракта >= ${minOrbitVersion}, хотя установлен ${installed}.`,
+            recommendation: `Обновить диапазон @lybkov/orbitui в package.json до ^${minOrbitVersion}.`,
+          });
+        }
+      }
+    } else if (declaredStr.startsWith("file:") || declaredStr.startsWith("github:")) {
+      warnings.push({
+        file: "package.json",
+        line: 1,
+        category: "incompatible_version",
+        severity: "warning",
+        description: `Не удалось статически определить SemVer для зависимости ${declaredStr}.`,
+        recommendation: `Убедиться, что установлен пакет @lybkov/orbitui >= ${minOrbitVersion}.`,
+      });
+    }
+  } catch {
+    return;
+  }
 }
 
 export function runOrbitAudit(targetDir, options = {}) {
@@ -120,49 +229,19 @@ export function runOrbitAudit(targetDir, options = {}) {
   const cssFiles = walkFiles(srcRoot, [".css"]);
   const appDefinedVars = collectDefinedCssVars(cssFiles);
   const knownVars = new Set([...orbitVars, ...appDefinedVars]);
-
   const orbitStylesNormalized = options.orbitStylesNormalized ?? loadOrbitStylesClasses(orbitRoot);
 
-  const pkgPath = join(targetDir, "package.json");
-  let hasTailwind = false;
-  if (existsSync(pkgPath)) {
-    try {
-      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
-      const deps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
-      hasTailwind = Boolean(deps.tailwindcss || deps["@tailwindcss/vite"]);
-      const orbitDep = deps["@lybkov/orbitui"];
-      if (orbitDep && !String(orbitDep).startsWith("file:")) {
-        if (isVersionBelow(orbitDep, minOrbitVersion)) {
-          confirmed.push({
-            file: "package.json",
-            line: 1,
-            category: "incompatible_version",
-            severity: "confirmed",
-            description: `Установлена устаревшая версия @lybkov/orbitui (${orbitDep}), требуется >= ${minOrbitVersion}.`,
-            recommendation: `Обновить @lybkov/orbitui до версии >= ${minOrbitVersion}.`,
-          });
-        }
-      } else if (orbitDep && String(orbitDep).includes("0.19.")) {
-        confirmed.push({
-          file: "package.json",
-          line: 1,
-          category: "incompatible_version",
-          severity: "confirmed",
-          description: `Обнаружен локальный пакет ${orbitDep} ниже целевой версии ${minOrbitVersion}.`,
-          recommendation: `Обновить vendor-пакет @lybkov/orbitui до >= ${minOrbitVersion}.`,
-        });
-      }
-    } catch {
-      // ignore invalid package.json
-    }
-  }
+  checkVersionCompatibility(targetDir, minOrbitVersion, confirmed, warnings);
 
   for (const file of [...codeFiles, ...cssFiles]) {
     const rel = relative(targetDir, file);
     if (rel.includes("test/") || rel.includes("__tests__") || rel.endsWith(".test.tsx") || rel.endsWith(".test.ts")) {
       continue;
     }
-    const lines = readFileSync(file, "utf8").split(/\r?\n/);
+    const content = readFileSync(file, "utf8");
+    const lines = content.split(/\r?\n/);
+    const isCss = file.endsWith(".css");
+    const orbitImports = isCss ? new Set() : extractOrbitImports(content);
 
     for (let idx = 0; idx < lines.length; idx++) {
       const lineNo = idx + 1;
@@ -194,6 +273,41 @@ export function runOrbitAudit(targetDir, options = {}) {
         }
       }
 
+      if (isCss) {
+        const defMatch = line.match(/^\s*(--[a-zA-Z0-9-]+)\s*:/);
+        if (defMatch && orbitVars.has(defMatch[1])) {
+          confirmed.push({
+            file: rel,
+            line: lineNo,
+            category: "unauthorized_override",
+            severity: "confirmed",
+            description: `Переопределение системного токена OrbitUI ${defMatch[1]}.`,
+            recommendation: "Удалить переопределение токена и использовать стандартную тему/плотность OrbitUI.",
+          });
+        }
+        if (ORBIT_OVERRIDE_SELECTORS.some((sel) => line.includes(sel))) {
+          confirmed.push({
+            file: rel,
+            line: lineNo,
+            category: "unauthorized_override",
+            severity: "confirmed",
+            description: "Переопределение стандартного класса компонента OrbitUI в CSS.",
+            recommendation: "Использовать публичные пропсы компонента вместо CSS-переопределений.",
+          });
+        }
+        if (/!important/.test(line) && (line.includes(".orb-") || /--[a-zA-Z0-9-]+/.test(line))) {
+          confirmed.push({
+            file: rel,
+            line: lineNo,
+            category: "unauthorized_override",
+            severity: "confirmed",
+            description: "Принудительное переопределение стилей/токенов OrbitUI через !important.",
+            recommendation: "Удалить !important и использовать пропсы/плотность OrbitUI.",
+          });
+        }
+        continue;
+      }
+
       if (/(?:sm|md|lg|xl|hover|focus):orb:/.test(line)) {
         confirmed.push({
           file: rel,
@@ -205,7 +319,29 @@ export function runOrbitAudit(targetDir, options = {}) {
         });
       }
 
-      if (!hasTailwind && orbitStylesNormalized) {
+      if (/\borb:![a-zA-Z0-9_\-[\]()/:.]+/.test(line)) {
+        confirmed.push({
+          file: rel,
+          line: lineNo,
+          category: "unauthorized_override",
+          severity: "confirmed",
+          description: "Несогласованное переопределение оформления через orb:!important.",
+          recommendation: "Использовать публичные пропсы компонента OrbitUI.",
+        });
+      }
+
+      if (/\borb:\$\{/.test(line)) {
+        warnings.push({
+          file: rel,
+          line: lineNo,
+          category: "nonexistent_class",
+          severity: "warning",
+          description: "Динамически формируемый класс orb: не поддаётся статической проверке.",
+          recommendation: "Использовать статические классы или компоненты OrbitUI.",
+        });
+      }
+
+      if (orbitStylesNormalized) {
         const orbRe = /\b(orb:[a-zA-Z0-9_\-[\]()/:.]+)/g;
         let om;
         while ((om = orbRe.exec(line)) !== null) {
@@ -217,43 +353,46 @@ export function runOrbitAudit(targetDir, options = {}) {
               category: "nonexistent_class",
               severity: "confirmed",
               description: `Класс ${cls} отсутствует в собранном @lybkov/orbitui/styles.css.`,
-              recommendation: "Использовать стандартный компонент OrbitUI вместо произвольного orb:* класса.",
+              recommendation: "Использовать стандартный компонент OrbitUI вместо несуществующего orb:* класса.",
             });
           }
         }
       }
 
-      if (file.endsWith(".css") && /!important/.test(line) && (line.includes(".orb-") || line.includes("--card-") || line.includes("--pad") || line.includes("--button-h"))) {
-        confirmed.push({
-          file: rel,
-          line: lineNo,
-          category: "unauthorized_override",
-          severity: "confirmed",
-          description: "Принудительное переопределение стилей/токенов OrbitUI через !important.",
-          recommendation: "Удалить переопределение и использовать пропсы/плотность OrbitUI.",
-        });
-      }
-
       const exportFnRe = /export\s+(?:function|const)\s+([A-Z][A-Za-z0-9_]*)\b/;
       const em = line.match(exportFnRe);
-      if (em && STANDARD_ORBIT_COMPONENTS.has(em[1]) && !rel.startsWith("src/components/")) {
-        warnings.push({
-          file: rel,
-          line: lineNo,
-          category: "duplicate_component",
-          severity: "warning",
-          description: `Экспортируется символ ${em[1]}, совпадающий со штатным компонентом OrbitUI.`,
-          recommendation: `Проверить необходимость локальной реализации и заменить на @lybkov/orbitui (${em[1]}).`,
-        });
-      } else if (em && STANDARD_ORBIT_COMPONENTS.has(em[1]) && rel.includes("components/ui/")) {
-        confirmed.push({
-          file: rel,
-          line: lineNo,
-          category: "duplicate_component",
-          severity: "confirmed",
-          description: `Локальная обёртка/дубликат штатного компонента OrbitUI: ${em[1]}.`,
-          recommendation: `Импортировать ${em[1]} напрямую из @lybkov/orbitui.`,
-        });
+      if (em && STANDARD_ORBIT_COMPONENTS.has(em[1])) {
+        const name = em[1];
+        const usesOrbit = orbitImports.has(name);
+        const rawHtmlRe = /<(?:button|table|select|input|dialog)\b/;
+        if (!usesOrbit && rel.includes("components/")) {
+          confirmed.push({
+            file: rel,
+            line: lineNo,
+            category: "duplicate_component",
+            severity: "confirmed",
+            description: `Локальный дубликат штатного компонента OrbitUI без использования @lybkov/orbitui: ${name}.`,
+            recommendation: `Импортировать ${name} напрямую из @lybkov/orbitui.`,
+          });
+        } else if (!usesOrbit) {
+          warnings.push({
+            file: rel,
+            line: lineNo,
+            category: "duplicate_component",
+            severity: "warning",
+            description: `Экспортируется символ ${name}, совпадающий со штатным компонентом OrbitUI.`,
+            recommendation: `Проверить необходимость локальной реализации и заменить на @lybkov/orbitui (${name}).`,
+          });
+        } else if (rawHtmlRe.test(content)) {
+          warnings.push({
+            file: rel,
+            line: lineNo,
+            category: "duplicate_component",
+            severity: "warning",
+            description: `Адаптер ${name} использует @lybkov/orbitui, но содержит нативные HTML-элементы.`,
+            recommendation: `Проверить, что ${name} не подменяет стандартный компонент OrbitUI.`,
+          });
+        }
       }
 
       if (/style=\{\{[^}]*(?:display:\s*["'](?:grid|flex)["']|gridTemplateColumns)/.test(line)) {
@@ -264,6 +403,17 @@ export function runOrbitAudit(targetDir, options = {}) {
           severity: "warning",
           description: "Ручная inline-компоновка (flex/grid) вместо примитивов Grid/Stack/Inline.",
           recommendation: "Заменить на Grid, Stack или Inline из @lybkov/orbitui.",
+        });
+      }
+
+      if (/style=\{\{[^}]*(?:borderRadius|boxShadow|backgroundColor|fontFamily)\s*:/.test(line)) {
+        warnings.push({
+          file: rel,
+          line: lineNo,
+          category: "unauthorized_override",
+          severity: "warning",
+          description: "Inline-переопределение визуальных параметров (borderRadius/boxShadow/backgroundColor/fontFamily).",
+          recommendation: "Использовать токены и пропсы OrbitUI.",
         });
       }
 
