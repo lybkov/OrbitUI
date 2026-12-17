@@ -1,5 +1,5 @@
 import { Search, X } from "lucide-react";
-import { useEffect, useRef, useState, type InputHTMLAttributes, type Ref } from "react";
+import { forwardRef, useEffect, useRef, useState, type InputHTMLAttributes } from "react";
 import { cn } from "../lib/cn";
 import { InlineLoader } from "./FluidLoader";
 
@@ -12,24 +12,25 @@ export interface SearchInputProps
   onClear?: () => void;
   debounceMs?: number;
   loading?: boolean;
-  ref?: Ref<HTMLInputElement>;
 }
 
-export function SearchInput({
-  value: controlledValue,
-  defaultValue = "",
-  onChange,
-  onDebouncedChange,
-  onClear,
-  debounceMs = 300,
-  loading = false,
-  placeholder = "Поиск...",
-  disabled = false,
-  className,
-  onKeyDown,
+export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(function SearchInput(
+  {
+    value: controlledValue,
+    defaultValue = "",
+    onChange,
+    onDebouncedChange,
+    onClear,
+    debounceMs = 300,
+    loading = false,
+    placeholder = "Поиск...",
+    disabled = false,
+    className,
+    onKeyDown,
+    ...rest
+  },
   ref,
-  ...rest
-}: SearchInputProps) {
+) {
   const [internal, setInternal] = useState(defaultValue);
   const value = controlledValue !== undefined ? controlledValue : internal;
   const isFirstRender = useRef(true);
@@ -109,4 +110,4 @@ export function SearchInput({
       )}
     </div>
   );
-}
+});

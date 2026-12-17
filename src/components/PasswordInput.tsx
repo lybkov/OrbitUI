@@ -1,5 +1,5 @@
 import { AlertTriangle, Check, Circle, Eye, EyeOff } from "lucide-react";
-import { useId, useState, type KeyboardEvent, type Ref } from "react";
+import { forwardRef, useId, useState, type KeyboardEvent } from "react";
 import { cn } from "../lib/cn";
 import { Input, type InputProps } from "./Input";
 
@@ -15,7 +15,6 @@ export interface PasswordInputProps extends Omit<InputProps, "type" | "suffix"> 
   requirements?: readonly PasswordRequirement[];
   confirmAgainst?: string;
   mismatchMessage?: string;
-  ref?: Ref<HTMLInputElement>;
 }
 
 const STRENGTH_LABELS = ["Очень слабый", "Слабый", "Средний", "Хороший", "Надёжный"] as const;
@@ -37,22 +36,25 @@ function defaultStrength(value: string): 0 | 1 | 2 | 3 | 4 {
   return Math.min(4, score) as 0 | 1 | 2 | 3 | 4;
 }
 
-export function PasswordInput({
-  showStrength = false,
-  strengthEvaluator = defaultStrength,
-  requirements,
-  confirmAgainst,
-  mismatchMessage = "Пароли не совпадают",
-  error,
-  value,
-  onKeyDown,
-  onKeyUp,
-  disabled,
-  readOnly,
-  className,
-  id,
-  ...rest
-}: PasswordInputProps) {
+export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(function PasswordInput(
+  {
+    showStrength = false,
+    strengthEvaluator = defaultStrength,
+    requirements,
+    confirmAgainst,
+    mismatchMessage = "Пароли не совпадают",
+    error,
+    value,
+    onKeyDown,
+    onKeyUp,
+    disabled,
+    readOnly,
+    className,
+    id,
+    ...rest
+  },
+  ref,
+) {
   const autoId = useId();
   const [visible, setVisible] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
@@ -73,6 +75,7 @@ export function PasswordInput({
     <div className="orb:flex orb:flex-col orb:gap-1.5">
       <Input
         {...rest}
+        ref={ref}
         id={id ?? autoId}
         type={visible ? "text" : "password"}
         value={value}
@@ -156,4 +159,4 @@ export function PasswordInput({
       )}
     </div>
   );
-}
+});

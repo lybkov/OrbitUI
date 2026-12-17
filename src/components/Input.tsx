@@ -1,4 +1,4 @@
-import { InputHTMLAttributes, ReactNode, Ref } from "react";
+import { forwardRef, InputHTMLAttributes, ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "prefix"> {
@@ -7,20 +7,21 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   hint?: string;
   prefix?: ReactNode;
   suffix?: ReactNode;
-  ref?: Ref<HTMLInputElement>;
 }
 
-export function Input({
-  className,
-  label,
-  error,
-  hint,
-  prefix,
-  suffix,
-  id,
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  {
+    className,
+    label,
+    error,
+    hint,
+    prefix,
+    suffix,
+    id,
+    ...props
+  },
   ref,
-  ...props
-}: InputProps) {
+) {
   const inputEl = (
     <div
       className={cn(
@@ -74,4 +75,4 @@ export function Input({
       )}
     </div>
   );
-}
+});

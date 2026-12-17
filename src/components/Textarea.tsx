@@ -1,13 +1,15 @@
-import { Ref, TextareaHTMLAttributes } from "react";
+import { forwardRef, TextareaHTMLAttributes } from "react";
 import { cn } from "../lib/cn";
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;
-  ref?: Ref<HTMLTextAreaElement>;
 }
 
-export function Textarea({ className, label, error, id, ref, ...props }: TextareaProps) {
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
+  { className, label, error, id, ...props },
+  ref,
+) {
   const el = (
     <textarea
       ref={ref}
@@ -42,4 +44,4 @@ export function Textarea({ className, label, error, id, ref, ...props }: Textare
       )}
     </div>
   );
-}
+});

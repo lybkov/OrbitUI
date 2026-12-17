@@ -1,4 +1,4 @@
-import { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
+import { CSSProperties, forwardRef, HTMLAttributes, ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 export type ScrollAreaOrientation = "vertical" | "horizontal" | "both";
@@ -8,7 +8,6 @@ export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
   maxHeight?: number | string;
   maxWidth?: number | string;
   scrollbarGutter?: boolean;
-  ref?: Ref<HTMLDivElement>;
   children: ReactNode;
 }
 
@@ -18,17 +17,19 @@ const ORIENTATION_CLASSES: Record<ScrollAreaOrientation, string> = {
   both: "orb:overflow-auto",
 };
 
-export function ScrollArea({
-  orientation = "vertical",
-  maxHeight,
-  maxWidth,
-  scrollbarGutter,
-  className,
-  style,
+export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function ScrollArea(
+  {
+    orientation = "vertical",
+    maxHeight,
+    maxWidth,
+    scrollbarGutter,
+    className,
+    style,
+    children,
+    ...props
+  },
   ref,
-  children,
-  ...props
-}: ScrollAreaProps) {
+) {
   const reserveGutter = scrollbarGutter ?? orientation !== "horizontal";
   const mergedStyle: CSSProperties = {
     ...(maxHeight !== undefined ? { maxHeight } : {}),
@@ -51,4 +52,4 @@ export function ScrollArea({
       {children}
     </div>
   );
-}
+});

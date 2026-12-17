@@ -236,17 +236,20 @@ export function GlobalSearchProvider({
 
   useEffect(() => {
     if (!open) {
-      setQuery("");
-      setScope("all");
       setRemoteLimit(8);
-      setRemoteEntries([]);
-      setProviderErrors([]);
-      setRemoteHasMore(false);
       setActiveIndex(0);
     } else {
       setRecentIds(readRecentSearchIds(accountKey));
     }
   }, [open, accountKey]);
+
+  useEffect(() => {
+    if (!open) return;
+    const el = document.querySelector(`[data-orb-search-idx="${activeIndex}"]`);
+    if (el && typeof (el as HTMLElement).scrollIntoView === "function") {
+      (el as HTMLElement).scrollIntoView({ block: "nearest" });
+    }
+  }, [activeIndex, open]);
 
   const isMobileOverlayOpen = open && isMobile;
   useScrollLock(open);
@@ -600,6 +603,7 @@ export function GlobalSearchProvider({
                   <div key={entry.id} className="orb:flex orb:items-center orb:gap-1">
                     <button
                       type="button"
+                      data-orb-search-idx={idx}
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => executeEntry(entry)}
                       className={cn(

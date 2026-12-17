@@ -21,6 +21,7 @@ describe("Central settings standard", () => {
       "appearance",
       "general",
       "system",
+      "about",
     ]);
     expect(
       new SettingsRegistry({
@@ -35,6 +36,7 @@ describe("Central settings standard", () => {
       "auth",
       "notifications",
       "system",
+      "about",
     ]);
     expect(
       () =>

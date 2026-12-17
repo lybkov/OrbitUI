@@ -2,6 +2,7 @@ import { AppWindow, KeyRound, MonitorSmartphone, Plus, ShieldAlert, Trash2, User
 import { useState } from "react";
 import {
   ActionBar,
+  AppIcon,
   Badge,
   Button,
   Caption,
@@ -211,6 +212,34 @@ export function StandardsDemo() {
             </Card>
           </Grid>
         )}
+      </PageSection>
+
+      <PageSection
+        title="App Identity (M18)"
+        description="Детерминированная палитра, каталог Lucide-символов, монограмма и варианты для светлой и тёмной темы"
+      >
+        <Grid mode="uniform" columns={2}>
+          <SectionCard title="Символ, монограмма и варианты">
+            <Inline gap="md" wrap>
+              <AppIcon appId="notify" name="Notify" icon="bell" color="#D99A50" size="lg" />
+              <AppIcon appId="auth" name="Auth" icon="shield" size="lg" />
+              <AppIcon appId="music" name="Музыка" size="lg" />
+              <AppIcon appId="deploy" name="Deploy" icon="terminal" variant="solid" size="lg" />
+              <AppIcon appId="docs" name="Docs" icon="book" variant="monochrome" appearance="light" size="lg" />
+              <AppIcon appId="docs" name="Docs" icon="book" variant="monochrome" appearance="dark" size="lg" />
+            </Inline>
+          </SectionCard>
+          <SectionCard title="Масштабы и формы (xs → 2xl, maskable)">
+            <Inline gap="sm" wrap>
+              <AppIcon appId="foundation" name="Foundation" icon="layers" size="xs" />
+              <AppIcon appId="foundation" name="Foundation" icon="layers" size="sm" />
+              <AppIcon appId="foundation" name="Foundation" icon="layers" size="md" />
+              <AppIcon appId="foundation" name="Foundation" icon="layers" size="lg" />
+              <AppIcon appId="foundation" name="Foundation" icon="layers" size="xl" />
+              <AppIcon appId="foundation" name="Foundation" icon="layers" size="lg" shape="maskable" />
+            </Inline>
+          </SectionCard>
+        </Grid>
       </PageSection>
     </PageContainer>
   );

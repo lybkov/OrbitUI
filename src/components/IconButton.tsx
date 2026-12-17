@@ -1,4 +1,4 @@
-import { ButtonHTMLAttributes, ReactNode, Ref } from "react";
+import { ButtonHTMLAttributes, forwardRef, ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -6,7 +6,6 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   size?: "sm" | "md" | "lg";
   shape?: "square" | "circle";
   active?: boolean;
-  ref?: Ref<HTMLButtonElement>;
   children: ReactNode;
 }
 
@@ -16,16 +15,18 @@ const SIZE_CLASSES = {
   lg: "orb:w-11 orb:h-11 orb:min-w-[44px] orb:min-h-[44px]",
 };
 
-export function IconButton({
-  size = "md",
-  shape = "square",
-  active = false,
-  className,
-  type = "button",
+export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
+  {
+    size = "md",
+    shape = "square",
+    active = false,
+    className,
+    type = "button",
+    children,
+    ...props
+  },
   ref,
-  children,
-  ...props
-}: IconButtonProps) {
+) {
   return (
     <button
       ref={ref}
@@ -44,4 +45,4 @@ export function IconButton({
       {children}
     </button>
   );
-}
+});

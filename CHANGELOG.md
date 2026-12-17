@@ -1,3 +1,18 @@
+# 0.21.0
+
+- **React 18 & 19 Compatibility & Packaging (R00.2):**
+  - Converted `Button`, `Input`, `Select`, `PasswordInput`, `SearchInput`, `Textarea`, `IconButton`, and `ScrollArea` to `React.forwardRef` so refs work identically in React 18 and React 19.
+  - Moved externalized libraries (`@radix-ui/*`, `@dnd-kit/*`, `@tanstack/react-query`, `echarts`, `ipaddr.js`, `lucide-react`) from `dependencies` to `peerDependencies` to prevent duplicate React/context instances in consumer builds.
+- **AppShell Standardization (M01):**
+  - Added navigation section grouping (`AppNavItem.group`), nested collapsible sub-sections (`AppNavItem.children`, `defaultExpanded`, `expandedNavIds`, `onExpandedNavIdsChange`), `layoutMode` (`"default" | "wide" | "fullscreen" | "shell-less"`), and scroll position preservation (`preserveScroll`).
+- **Settings, GlobalSearch & LogViewer (M05, M06, M08):**
+  - Added standard `"about"` section to `SettingsRegistry`, `AboutSettings`, `AppVersionBadge`, and `formatAppVersion`.
+  - Expanded `GeneralSettings` (language, date format, time format, first day of week, reset) and `AppearanceSettings` (default sidebar state, default collection view, reset).
+  - Updated `GlobalSearchProvider` to preserve query/scope within the session and call `scrollIntoView` on keyboard navigation.
+  - Updated `LogViewer` per M08: added `"critical"` level, `"debug"` filter, `"compact" | "table"` view toggle, and entry detail panel with JSON copy.
+- **App Identity (M18):**
+  - Added `AppIcon`, `APP_IDENTITY_ICONS`, `APP_IDENTITY_ICON_NAMES`, `APP_IDENTITY_PALETTE`, `APP_IDENTITY_GEOMETRY`, `pickAppIdentityColor`, `getAppIdentityIcon`, `isAppIdentityIconName`, and `getAppIdentityMonogram` with gradient/solid/monochrome variants, Cyrillic & Latin monogram fallback, maskable geometry, and light/dark appearance support.
+
 # 0.19.1
 
 - **Security & Stability (M9.2):** `CodeBlock` and `KeyValueList` forbid copying hidden secrets and handle Clipboard API errors; `KeyValueList` prioritizes secret masking over `Badge` and custom elements and adds `embedded` mode; `Breadcrumbs` supports width-aware collapsing via `ResizeObserver`; `SearchInput` stabilizes debounce callbacks; `Badge` prevents full-width stretching inside flex columns.

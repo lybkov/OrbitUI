@@ -1,4 +1,4 @@
-import { ButtonHTMLAttributes, ReactNode, Ref } from "react";
+import { ButtonHTMLAttributes, forwardRef, ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { InlineLoader } from "./FluidLoader";
 
@@ -14,7 +14,6 @@ export type ButtonVariant =
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   loading?: boolean;
-  ref?: Ref<HTMLButtonElement>;
   children: ReactNode;
 }
 
@@ -35,16 +34,18 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:font-medium orb:hover:brightness-95",
 };
 
-export function Button({
-  variant = "secondary",
-  loading = false,
-  disabled,
-  className,
-  type = "button",
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  {
+    variant = "secondary",
+    loading = false,
+    disabled,
+    className,
+    type = "button",
+    children,
+    ...props
+  },
   ref,
-  children,
-  ...props
-}: ButtonProps) {
+) {
   const isDisabled = disabled || loading;
   return (
     <button
@@ -67,4 +68,4 @@ export function Button({
       {children}
     </button>
   );
-}
+});

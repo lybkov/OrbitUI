@@ -1,4 +1,6 @@
 import {
+  ChevronDown,
+  ChevronRight,
   LogOut,
   LucideIcon,
   Monitor,
@@ -11,7 +13,7 @@ import {
   Settings,
   Sun,
 } from "lucide-react";
-import { ReactNode, useMemo, useState } from "react";
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../lib/cn";
 import { OrbitNavigationContext } from "../lib/navigation";
 import { ThemeMode, useOptionalTheme, useTheme } from "../theme/ThemeProvider";
@@ -37,6 +39,9 @@ export interface AppNavItem {
   icon: LucideIcon;
   badge?: number;
   pinned?: "bottom";
+  group?: string;
+  children?: AppNavItem[];
+  defaultExpanded?: boolean;
   keywords?: string[];
   onClick?: () => void;
 }
@@ -83,6 +88,10 @@ export interface AppShellProps {
   settingsLabel?: string;
   settingsBadge?: number;
   settingsKeywords?: string[];
+  layoutMode?: "default" | "wide" | "fullscreen" | "shell-less";
+  expandedNavIds?: string[];
+  onExpandedNavIdsChange?: (ids: string[]) => void;
+  preserveScroll?: boolean;
   children: ReactNode;
 }
 
@@ -129,13 +138,23 @@ export function normalizeAppNavigation({
     };
   }
 
+  const flattenItems = (items: AppNavItem[]): AppNavItem[] =>
+    items.flatMap((item) => (item.children?.length ? [item, ...flattenItems(item.children)] : [item]));
+
   const allItems = [
-    ...mainItems,
-    ...customBottomItems,
+    ...flattenItems(mainItems),
+    ...flattenItems(customBottomItems),
     ...(settingsItem ? [settingsItem] : []),
   ];
 
   return { mainItems, customBottomItems, settingsItem, allItems };
+}
+
+function hasActiveDescendant(item: AppNavItem, currentPath: string): boolean {
+  if (!item.children?.length) return false;
+  return item.children.some(
+    (child) => isNavItemActive(child, currentPath) || hasActiveDescendant(child, currentPath),
+  );
 }
 
 function isNavItemActive(item: AppNavItem, currentPath: string): boolean {
@@ -199,6 +218,8 @@ function OrbitSidebar({
   nav,
   currentPath,
   onSelect,
+  expandedIds,
+  onToggleExpand,
   userName,
   roleLabel,
   avatarUrl,
@@ -208,6 +229,8 @@ function OrbitSidebar({
   nav: NormalizedAppNavigation;
   currentPath: string;
   onSelect: (item: AppNavItem) => void;
+  expandedIds: Set<string>;
+  onToggleExpand: (id: string) => void;
   userName: string;
   roleLabel: string;
   avatarUrl?: string | null;
@@ -217,9 +240,11 @@ function OrbitSidebar({
   const { sidebarCollapsed, setSidebarCollapsed } = useTheme();
   const { mainItems, customBottomItems, settingsItem } = nav;
 
-  const renderItem = (item: AppNavItem) => {
+  const renderItem = (item: AppNavItem, depth = 0) => {
     const Icon = item.icon;
-    const isActive = isNavItemActive(item, currentPath);
+    const hasChildren = Boolean(item.children?.length);
+    const isExpanded = hasChildren && (expandedIds.has(item.id) || hasActiveDescendant(item, currentPath));
+    const isActive = isNavItemActive(item, currentPath) || (sidebarCollapsed && hasActiveDescendant(item, currentPath));
     const badgeCount = item.badge ?? 0;
     const badge =
       badgeCount > 0 ? (
@@ -240,39 +265,109 @@ function OrbitSidebar({
       <button
         key={item.id}
         type="button"
-        onClick={() => onSelect(item)}
-        aria-current={isActive ? "page" : undefined}
+        onClick={() => {
+          if (hasChildren && !sidebarCollapsed) {
+            onToggleExpand(item.id);
+          }
+          if (!hasChildren || item.to || item.href || item.onClick || sidebarCollapsed) {
+            onSelect(item);
+          }
+        }}
+        aria-current={isNavItemActive(item, currentPath) ? "page" : undefined}
+        aria-expanded={hasChildren && !sidebarCollapsed ? isExpanded : undefined}
         aria-label={sidebarCollapsed ? item.label : undefined}
         className={cn(
           "orb:relative orb:flex orb:items-center orb:text-left orb:transition-[background-color,color] orb:duration-[120ms] orb:ease-[var(--ease)] orb:cursor-pointer",
           sidebarCollapsed
             ? "orb:w-[52px] orb:h-[54px] orb:mx-auto orb:justify-center orb:rounded-[16px]"
-            : "orb:w-full orb:h-[48px] orb:px-3.5 orb:gap-3 orb:rounded-[14px]",
+            : cn(
+                "orb:w-full orb:rounded-[14px]",
+                depth > 0 ? "orb:h-[40px] orb:pl-9 orb:pr-3 orb:gap-2.5" : "orb:h-[48px] orb:px-3.5 orb:gap-3",
+              ),
           isActive
             ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
             : "orb:bg-transparent orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)]",
         )}
       >
         <span className="orb:relative orb:inline-flex orb:items-center orb:justify-center orb:shrink-0">
-          <Icon className="orb:w-[24px] orb:h-[24px] orb:shrink-0" strokeWidth={1.85} aria-hidden="true" />
+          <Icon
+            className={cn("orb:shrink-0", depth > 0 ? "orb:w-[18px] orb:h-[18px]" : "orb:w-[24px] orb:h-[24px]")}
+            strokeWidth={1.85}
+            aria-hidden="true"
+          />
           {sidebarCollapsed && badge}
         </span>
         {!sidebarCollapsed && (
-          <span className="orb:truncate orb:flex-1 orb:text-[14px] orb:leading-[20px] orb:font-medium">
+          <span className={cn("orb:truncate orb:flex-1 orb:leading-[20px] orb:font-medium", depth > 0 ? "orb:text-[13px]" : "orb:text-[14px]")}>
             {item.label}
           </span>
         )}
         {!sidebarCollapsed && badge}
+        {!sidebarCollapsed && hasChildren && (
+          isExpanded ? (
+            <ChevronDown className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          ) : (
+            <ChevronRight className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          )
+        )}
       </button>
     );
 
-    return sidebarCollapsed ? (
+    const node = sidebarCollapsed ? (
       <Tooltip key={item.id} content={item.label} side="right">
         {btn}
       </Tooltip>
     ) : (
       btn
     );
+
+    if (!hasChildren || sidebarCollapsed || !isExpanded) {
+      return node;
+    }
+
+    return (
+      <div key={item.id} className="orb:flex orb:flex-col orb:gap-1">
+        {node}
+        <div className="orb:flex orb:flex-col orb:gap-0.5">
+          {item.children!.map((child) => renderItem(child, depth + 1))}
+        </div>
+      </div>
+    );
+  };
+
+  const renderGroupedMainItems = () => {
+    const nodes: ReactNode[] = [];
+    let lastGroup: string | undefined;
+
+    for (let i = 0; i < mainItems.length; i += 1) {
+      const item = mainItems[i];
+      if (!item) continue;
+      if (item.group && item.group !== lastGroup) {
+        if (sidebarCollapsed) {
+          if (i > 0) {
+            nodes.push(<div key={`sep-${item.group}-${i}`} className="orb:h-px orb:w-8 orb:mx-auto orb:bg-[var(--divider)] orb:my-0.5" aria-hidden="true" />);
+          }
+        } else {
+          nodes.push(
+            <div
+              key={`grp-${item.group}-${i}`}
+              className={cn(
+                "orb:px-3.5 orb:text-[11px] orb:leading-[16px] orb:font-semibold orb:uppercase orb:tracking-[0.06em] orb:text-[var(--muted)]",
+                i > 0 ? "orb:pt-2.5 orb:pb-1" : "orb:pb-1",
+              )}
+            >
+              {item.group}
+            </div>,
+          );
+        }
+        lastGroup = item.group;
+      } else if (!item.group && lastGroup) {
+        lastGroup = undefined;
+      }
+      nodes.push(renderItem(item));
+    }
+
+    return nodes;
   };
 
   return (
@@ -289,7 +384,7 @@ function OrbitSidebar({
           sidebarCollapsed ? "orb:gap-[14px] orb:px-2" : "orb:gap-1.5 orb:px-3",
         )}
       >
-        {mainItems.map(renderItem)}
+        {renderGroupedMainItems()}
       </nav>
 
       <div
@@ -371,13 +466,20 @@ function OrbitMobileNav({
   if (hidden) return null;
 
   const dockItems = nav.mainItems.slice(0, 4);
+  const flattenOverflow = (items: AppNavItem[], depth = 0): { item: AppNavItem; depth: number }[] =>
+    items.flatMap((item) => [
+      { item, depth },
+      ...(item.children?.length ? flattenOverflow(item.children, depth + 1) : []),
+    ]);
   const overflowItems = [
-    ...nav.mainItems.slice(4),
-    ...nav.customBottomItems,
-    ...(nav.settingsItem ? [nav.settingsItem] : []),
+    ...flattenOverflow(nav.mainItems.slice(4)),
+    ...flattenOverflow(nav.customBottomItems),
+    ...(nav.settingsItem ? [{ item: nav.settingsItem, depth: 0 }] : []),
   ];
-  const overflowBadge = overflowItems.reduce((sum, item) => sum + (item.badge ?? 0), 0);
-  const isMoreActive = overflowItems.some((item) => isNavItemActive(item, currentPath));
+  const overflowBadge = overflowItems.reduce((sum, entry) => sum + (entry.item.badge ?? 0), 0);
+  const isMoreActive =
+    overflowItems.some((entry) => isNavItemActive(entry.item, currentPath)) ||
+    dockItems.some((item) => hasActiveDescendant(item, currentPath));
 
   const themeOptions: { id: ThemeMode; label: string; icon: typeof Sun }[] = [
     { id: "light", label: "Светлая", icon: Sun },
@@ -450,7 +552,7 @@ function OrbitMobileNav({
           {overflowItems.length > 0 && (
             <>
               <div className="orb:space-y-1">
-                {overflowItems.map((item) => {
+                {overflowItems.map(({ item, depth }) => {
                   const Icon = item.icon;
                   const badgeCount = item.badge ?? 0;
                   const active = isNavItemActive(item, currentPath);
@@ -463,6 +565,7 @@ function OrbitMobileNav({
                         setMoreOpen(false);
                         onSelect(item);
                       }}
+                      style={depth > 0 ? { paddingLeft: `${12 + depth * 20}px` } : undefined}
                       className={cn(
                         "orb:w-full orb:min-h-[48px] orb:px-3 orb:rounded-[12px] orb:flex orb:items-center orb:gap-3 orb:text-[14px] orb:font-medium orb:transition-colors orb:cursor-pointer",
                         active
@@ -566,6 +669,9 @@ function AppShellFrame({
   nav,
   currentPath,
   onSelectNav,
+  expandedIds,
+  onToggleExpand,
+  layoutMode = "default",
   serviceSwitcherUrl,
   currentServiceUrl,
   serviceStatus,
@@ -583,6 +689,9 @@ function AppShellFrame({
   nav: NormalizedAppNavigation;
   currentPath: string;
   onSelectNav: (item: AppNavItem) => void;
+  expandedIds: Set<string>;
+  onToggleExpand: (id: string) => void;
+  layoutMode?: "default" | "wide" | "fullscreen" | "shell-less";
   serviceSwitcherUrl: string;
   currentServiceUrl?: string;
   serviceStatus?: AppShellServiceStatus;
@@ -597,6 +706,14 @@ function AppShellFrame({
   const { sidebarCollapsed } = useTheme();
   const { isMobileOverlayOpen } = useGlobalSearch();
   const homeItem = nav.mainItems[0] ?? nav.allItems[0];
+
+  if (layoutMode === "shell-less") {
+    return (
+      <div className="orb:min-h-[100dvh] orb:w-full orb-canvas orb:text-[var(--text)]">
+        {children}
+      </div>
+    );
+  }
 
   const brandNode = appLogo ?? (
     <>
@@ -677,6 +794,8 @@ function AppShellFrame({
         nav={nav}
         currentPath={currentPath}
         onSelect={onSelectNav}
+        expandedIds={expandedIds}
+        onToggleExpand={onToggleExpand}
         userName={userName}
         roleLabel={roleLabel}
         avatarUrl={avatarUrl}
@@ -691,7 +810,16 @@ function AppShellFrame({
         )}
       >
         <main className="orb:flex-1 orb:flex orb:flex-col orb:w-full orb:min-w-0 orb:md:pt-[80px] orb:pb-[calc(88px+env(safe-area-inset-bottom,0px))] orb:md:pb-8">
-          <div className="orb:flex-1 orb:flex orb:flex-col orb:w-full orb:max-w-[1360px] orb:mx-auto orb:px-3 orb:min-[375px]:px-4 orb:md:px-[var(--page-padding-inline)] orb:pt-4 orb:md:pt-[var(--page-padding-top)]">
+          <div
+            className={cn(
+              "orb:flex-1 orb:flex orb:flex-col orb:w-full orb:mx-auto",
+              layoutMode === "fullscreen"
+                ? "orb:max-w-none orb:px-0 orb:pt-0"
+                : layoutMode === "wide"
+                  ? "orb:max-w-none orb:px-3 orb:min-[375px]:px-4 orb:md:px-[var(--page-padding-inline)] orb:pt-4 orb:md:pt-[var(--page-padding-top)]"
+                  : "orb:max-w-[1360px] orb:px-3 orb:min-[375px]:px-4 orb:md:px-[var(--page-padding-inline)] orb:pt-4 orb:md:pt-[var(--page-padding-top)]",
+            )}
+          >
             {children}
           </div>
         </main>
@@ -735,6 +863,10 @@ export function AppShell({
   settingsLabel,
   settingsBadge,
   settingsKeywords,
+  layoutMode = "default",
+  expandedNavIds,
+  onExpandedNavIdsChange,
+  preserveScroll = true,
   children,
 }: AppShellProps) {
   const { setThemeMode } = useTheme();
@@ -753,8 +885,38 @@ export function AppShell({
   const [internalPath, setInternalPath] = useState<string>(
     () => nav.allItems[0]?.to ?? nav.allItems[0]?.id ?? "/",
   );
+  const [internalExpandedIds, setInternalExpandedIds] = useState<string[]>(() =>
+    nav.allItems.filter((item) => item.defaultExpanded).map((item) => item.id),
+  );
+  const resolvedExpandedIds = useMemo(
+    () => new Set(expandedNavIds ?? internalExpandedIds),
+    [expandedNavIds, internalExpandedIds],
+  );
+
+  const toggleExpandNav = (id: string) => {
+    const next = new Set(resolvedExpandedIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    const list = Array.from(next);
+    if (expandedNavIds === undefined) {
+      setInternalExpandedIds(list);
+    }
+    onExpandedNavIdsChange?.(list);
+  };
 
   const currentPath = activePath ?? internalPath;
+  const scrollPositionsRef = useRef<Map<string, number>>(new Map());
+  const prevPathRef = useRef<string>(currentPath);
+
+  useEffect(() => {
+    if (!preserveScroll || typeof window === "undefined") return;
+    if (prevPathRef.current !== currentPath) {
+      scrollPositionsRef.current.set(prevPathRef.current, window.scrollY);
+      prevPathRef.current = currentPath;
+      const saved = scrollPositionsRef.current.get(currentPath) ?? 0;
+      window.scrollTo?.({ top: saved });
+    }
+  }, [currentPath, preserveScroll]);
   const activeNav = nav.allItems.find((item) => isNavItemActive(item, currentPath));
   const sectionTitle = pageTitle ?? activeNav?.label ?? "Главная";
 
@@ -856,6 +1018,9 @@ export function AppShell({
             nav={nav}
             currentPath={currentPath}
             onSelectNav={handleSelectNav}
+            expandedIds={resolvedExpandedIds}
+            onToggleExpand={toggleExpandNav}
+            layoutMode={layoutMode}
             serviceSwitcherUrl={serviceSwitcherUrl}
             currentServiceUrl={currentServiceUrl}
             serviceStatus={serviceStatus}

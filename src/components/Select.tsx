@@ -1,6 +1,6 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown } from "lucide-react";
-import { Children, isValidElement, ReactNode, Ref, useId, useState } from "react";
+import { Children, forwardRef, isValidElement, ReactNode, useId, useState } from "react";
 import { InlineLoader } from "./FluidLoader";
 import { cn } from "../lib/cn";
 import { useOverlayLayer } from "../lib/overlayLayer";
@@ -37,7 +37,6 @@ export interface SelectProps {
   children?: ReactNode;
   onValueChange?: (value: string) => void;
   onChange?: (event: { target: { value: string; name?: string } }) => void;
-  ref?: Ref<HTMLButtonElement>;
 }
 
 function extractOptionsFromChildren(children: ReactNode): SelectOption[] {
@@ -71,27 +70,29 @@ function fromInternalValue(val: string): string {
   return val === EMPTY_SENTINEL ? "" : val;
 }
 
-export function Select({
-  variant = "field",
-  width,
-  loading = false,
-  id,
-  label,
-  error,
-  value,
-  defaultValue,
-  placeholder,
-  disabled,
-  required,
-  name,
-  "aria-label": ariaLabel,
-  className,
-  options,
-  children,
-  onValueChange,
-  onChange,
+export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select(
+  {
+    variant = "field",
+    width,
+    loading = false,
+    id,
+    label,
+    error,
+    value,
+    defaultValue,
+    placeholder,
+    disabled,
+    required,
+    name,
+    "aria-label": ariaLabel,
+    className,
+    options,
+    children,
+    onValueChange,
+    onChange,
+  },
   ref,
-}: SelectProps) {
+) {
   const generatedId = useId();
   const selectId = id ?? generatedId;
   const errorId = selectId + "-error";
@@ -211,4 +212,4 @@ export function Select({
       )}
     </div>
   );
-}
+});

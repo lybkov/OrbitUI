@@ -4,11 +4,18 @@ import {
   Activity,
   ArrowLeft,
   Bell,
+  Calendar,
   ChevronRight,
+  Clock,
   Eye,
   EyeOff,
+  Globe,
+  Info,
+  LayoutGrid,
   Lock,
   Palette,
+  PanelLeft,
+  RotateCcw,
   Settings,
   ShieldCheck,
   SlidersHorizontal,
@@ -28,7 +35,9 @@ import { PageSkeleton } from "./PageSkeleton";
 import { ThemeSelector } from "./ThemeSelector";
 import { AccentColorPicker } from "./AccentColorPicker";
 import { SegmentedControl } from "./SegmentedControl";
+import { Select, type SelectOption } from "./Select";
 import { Switch } from "./Switch";
+import { Badge } from "./Badge";
 import { useTheme, type Density } from "../theme/ThemeProvider";
 import type { SearchEntry } from "./GlobalSearch";
 
@@ -111,6 +120,15 @@ const STANDARD = [
     tone: "success",
     order: 100,
   },
+  {
+    id: "about",
+    title: "О приложении",
+    description: "Версия, сборка и сведения о системе",
+    group: "maintenance",
+    icon: Info,
+    tone: "neutral",
+    order: 110,
+  },
 ] satisfies SettingsSectionDefinition[];
 export const STANDARD_SETTINGS_SECTIONS: readonly Readonly<SettingsSectionDefinition>[] =
   Object.freeze(STANDARD.map((s) => Object.freeze(s)));
@@ -132,7 +150,13 @@ export const STANDARD_SETTINGS_PARAMETERS: readonly SettingsParameter[] = [
   { id: "density", sectionId: "appearance", title: "Плотность интерфейса" },
   { id: "glass", sectionId: "appearance", title: "Эффект матового стекла" },
   { id: "animations", sectionId: "appearance", title: "Плавные переходы" },
+  { id: "sidebar-default", sectionId: "appearance", title: "Боковая панель по умолчанию" },
+  { id: "collection-view", sectionId: "appearance", title: "Вид списков по умолчанию" },
   { id: "timezone", sectionId: "general", title: "Часовой пояс" },
+  { id: "language", sectionId: "general", title: "Язык интерфейса" },
+  { id: "date-format", sectionId: "general", title: "Формат даты" },
+  { id: "time-format", sectionId: "general", title: "Формат времени" },
+  { id: "first-day-of-week", sectionId: "general", title: "Первый день недели" },
   { id: "session", sectionId: "security", title: "Текущая сессия" },
   { id: "issuer", sectionId: "auth", title: "Issuer Auth" },
   {
@@ -141,6 +165,12 @@ export const STANDARD_SETTINGS_PARAMETERS: readonly SettingsParameter[] = [
     title: "Токен уведомлений",
   },
   { id: "versions", sectionId: "system", title: "Версии компонентов" },
+  {
+    id: "app-version",
+    sectionId: "about",
+    title: "Версия приложения",
+    keywords: ["version", "about", "версия", "сборка"],
+  },
 ];
 export class SettingsRegistry {
   readonly groups: readonly { id: string; title: string }[];
@@ -442,12 +472,17 @@ export interface AppearancePreferences {
   density: Density;
   glassEffects: boolean;
   animations: boolean;
+  sidebarCollapsed?: boolean;
+  defaultCollectionView?: "grid" | "list";
 }
 export interface AppearanceSettingsProps {
   onChange?: (value: AppearancePreferences) => void;
   value?: Partial<AppearancePreferences>;
   disabled?: boolean;
   syncNote?: string | false;
+  showSidebarDefault?: boolean;
+  showCollectionViewDefault?: boolean;
+  onReset?: () => void;
 }
 
 export function AppearanceSettings({
@@ -455,11 +490,16 @@ export function AppearanceSettings({
   value,
   disabled = false,
   syncNote = false,
+  showSidebarDefault = false,
+  showCollectionViewDefault = false,
+  onReset,
 }: AppearanceSettingsProps) {
   const t = useTheme();
   const effectiveDensity = value?.density ?? t.density;
   const effectiveGlass = value?.glassEffects ?? t.glassEffects;
   const effectiveAnimations = value?.animations ?? t.animations;
+  const effectiveSidebarCollapsed = value?.sidebarCollapsed ?? t.sidebarCollapsed;
+  const effectiveCollectionView = value?.defaultCollectionView ?? "grid";
   const changed = (patch: Partial<AppearancePreferences>) =>
     onChange?.({
       theme: value?.theme ?? t.theme,
@@ -467,6 +507,12 @@ export function AppearanceSettings({
       density: effectiveDensity,
       glassEffects: effectiveGlass,
       animations: effectiveAnimations,
+      ...(value?.sidebarCollapsed !== undefined || showSidebarDefault
+        ? { sidebarCollapsed: effectiveSidebarCollapsed }
+        : {}),
+      ...(value?.defaultCollectionView !== undefined || showCollectionViewDefault
+        ? { defaultCollectionView: effectiveCollectionView }
+        : {}),
       ...patch,
     });
   return (
@@ -475,6 +521,26 @@ export function AppearanceSettings({
       description="Тема, акцентный цвет, плотность и визуальные эффекты"
       icon={Palette}
       iconTone="accent"
+      end={
+        onReset && (
+          <Button
+            variant="ghost"
+            disabled={disabled}
+            onClick={() => {
+              t.setThemeMode("system");
+              t.setAccentColor(null);
+              t.setDensity("normal");
+              t.setGlassEffects(true);
+              t.setAnimations(true);
+              t.setSidebarCollapsed(false);
+              onReset();
+            }}
+          >
+            <RotateCcw className="orb:w-4 orb:h-4" aria-hidden="true" />
+            <span>Сбросить</span>
+          </Button>
+        )
+      }
     >
       <div className="orb:px-4 orb:md:px-6 orb:py-4">
         <ThemeSelector
@@ -543,28 +609,194 @@ export function AppearanceSettings({
           />
         }
       />
+      {(showSidebarDefault || value?.sidebarCollapsed !== undefined) && (
+        <SettingRow
+          icon={PanelLeft}
+          title="Боковая панель по умолчанию"
+          subtitle="Состояние бокового меню при открытии"
+          control={
+            <SegmentedControl
+              aria-label="Боковая панель по умолчанию"
+              value={effectiveSidebarCollapsed ? "collapsed" : "expanded"}
+              onChange={(v) => {
+                if (disabled) return;
+                const collapsed = v === "collapsed";
+                t.setSidebarCollapsed(collapsed);
+                changed({ sidebarCollapsed: collapsed });
+              }}
+              options={[
+                { id: "expanded", label: "Развёрнута", disabled },
+                { id: "collapsed", label: "Свёрнута", disabled },
+              ]}
+            />
+          }
+        />
+      )}
+      {(showCollectionViewDefault || value?.defaultCollectionView !== undefined) && (
+        <SettingRow
+          icon={LayoutGrid}
+          title="Вид списков по умолчанию"
+          subtitle="Отображение карточек и таблиц"
+          control={
+            <SegmentedControl
+              aria-label="Вид списков по умолчанию"
+              value={effectiveCollectionView}
+              onChange={(v) => {
+                if (disabled) return;
+                changed({ defaultCollectionView: v as "grid" | "list" });
+              }}
+              options={[
+                { id: "grid", label: "Плитка", disabled },
+                { id: "list", label: "Список", disabled },
+              ]}
+            />
+          }
+        />
+      )}
     </SettingsCard>
   );
 }
+
+const DEFAULT_LANGUAGE_OPTIONS: readonly SelectOption[] = [
+  { value: "ru", label: "Русский" },
+  { value: "en", label: "English" },
+];
+
+const DEFAULT_DATE_FORMAT_OPTIONS: readonly SelectOption[] = [
+  { value: "DD.MM.YYYY", label: "31.12.2026" },
+  { value: "YYYY-MM-DD", label: "2026-12-31" },
+  { value: "MM/DD/YYYY", label: "12/31/2026" },
+];
+
+export interface GeneralSettingsProps {
+  timezone: string;
+  onTimezoneChange: (value: string) => void;
+  language?: string;
+  onLanguageChange?: (value: string) => void;
+  languageOptions?: readonly SelectOption[];
+  dateFormat?: string;
+  onDateFormatChange?: (value: string) => void;
+  dateFormatOptions?: readonly SelectOption[];
+  timeFormat?: "12h" | "24h";
+  onTimeFormatChange?: (value: "12h" | "24h") => void;
+  firstDayOfWeek?: "monday" | "sunday";
+  onFirstDayOfWeekChange?: (value: "monday" | "sunday") => void;
+  onReset?: () => void;
+  disabled?: boolean;
+  children?: ReactNode;
+}
+
 export function GeneralSettings({
   timezone,
   onTimezoneChange,
+  language,
+  onLanguageChange,
+  languageOptions = DEFAULT_LANGUAGE_OPTIONS,
+  dateFormat,
+  onDateFormatChange,
+  dateFormatOptions = DEFAULT_DATE_FORMAT_OPTIONS,
+  timeFormat,
+  onTimeFormatChange,
+  firstDayOfWeek,
+  onFirstDayOfWeekChange,
+  onReset,
+  disabled = false,
   children,
-}: {
-  timezone: string;
-  onTimezoneChange: (value: string) => void;
-  children?: ReactNode;
-}) {
+}: GeneralSettingsProps) {
   return (
-    <SettingsCard title="Основные">
+    <SettingsCard
+      title="Основные"
+      description="Региональные параметры, формат даты и времени"
+      icon={Settings}
+      iconTone="neutral"
+      end={
+        onReset && (
+          <Button variant="ghost" disabled={disabled} onClick={onReset}>
+            <RotateCcw className="orb:w-4 orb:h-4" aria-hidden="true" />
+            <span>Сбросить</span>
+          </Button>
+        )
+      }
+    >
       <SettingRow title="Часовой пояс">
         <Input
           id="settings-timezone"
           aria-label="Часовой пояс"
           value={timezone}
+          disabled={disabled}
           onChange={(e) => onTimezoneChange(e.target.value)}
         />
       </SettingRow>
+      {(language !== undefined || onLanguageChange) && (
+        <SettingRow
+          icon={Globe}
+          title="Язык интерфейса"
+          control={
+            <Select
+              aria-label="Язык интерфейса"
+              variant="compact"
+              value={language ?? "ru"}
+              disabled={disabled}
+              options={languageOptions}
+              onValueChange={(v) => onLanguageChange?.(v)}
+            />
+          }
+        />
+      )}
+      {(dateFormat !== undefined || onDateFormatChange) && (
+        <SettingRow
+          icon={Calendar}
+          title="Формат даты"
+          control={
+            <Select
+              aria-label="Формат даты"
+              variant="compact"
+              value={dateFormat ?? "DD.MM.YYYY"}
+              disabled={disabled}
+              options={dateFormatOptions}
+              onValueChange={(v) => onDateFormatChange?.(v)}
+            />
+          }
+        />
+      )}
+      {(timeFormat !== undefined || onTimeFormatChange) && (
+        <SettingRow
+          icon={Clock}
+          title="Формат времени"
+          control={
+            <SegmentedControl
+              aria-label="Формат времени"
+              value={timeFormat ?? "24h"}
+              onChange={(v) => {
+                if (!disabled) onTimeFormatChange?.(v as "12h" | "24h");
+              }}
+              options={[
+                { id: "24h", label: "24 часа", disabled },
+                { id: "12h", label: "12 часов", disabled },
+              ]}
+            />
+          }
+        />
+      )}
+      {(firstDayOfWeek !== undefined || onFirstDayOfWeekChange) && (
+        <SettingRow
+          icon={Calendar}
+          title="Первый день недели"
+          control={
+            <SegmentedControl
+              aria-label="Первый день недели"
+              value={firstDayOfWeek ?? "monday"}
+              onChange={(v) => {
+                if (!disabled) onFirstDayOfWeekChange?.(v as "monday" | "sunday");
+              }}
+              options={[
+                { id: "monday", label: "Понедельник", disabled },
+                { id: "sunday", label: "Воскресенье", disabled },
+              ]}
+            />
+          }
+        />
+      )}
       {children}
     </SettingsCard>
   );
@@ -632,6 +864,93 @@ export function SessionSettings({
     </SettingsCard>
   );
 }
+export function formatAppVersion(version: string, build?: string): string {
+  const normalized = version.startsWith("v") ? version : `v${version}`;
+  return build ? `${normalized} (${build})` : normalized;
+}
+
+export function AppVersionBadge({
+  version,
+  build,
+  environment,
+}: {
+  version: string;
+  build?: string;
+  environment?: string;
+}) {
+  return (
+    <span className="orb:inline-flex orb:items-center orb:gap-1.5">
+      <Badge tone="neutral" className="tabular-nums">
+        {formatAppVersion(version, build)}
+      </Badge>
+      {environment && <Badge tone="accent">{environment}</Badge>}
+    </span>
+  );
+}
+
+export interface AboutSettingsProps {
+  appName: string;
+  version: string;
+  build?: string;
+  environment?: string;
+  commit?: string;
+  description?: string;
+  extraRows?: readonly { label: string; value: string }[];
+  links?: readonly { label: string; href: string }[];
+  children?: ReactNode;
+}
+
+export function AboutSettings({
+  appName,
+  version,
+  build,
+  environment,
+  commit,
+  description,
+  extraRows = [],
+  links = [],
+  children,
+}: AboutSettingsProps) {
+  return (
+    <SettingsCard
+      title="О приложении"
+      description={description ?? "Версия, сборка и сведения о системе"}
+      icon={Info}
+      iconTone="neutral"
+      end={<AppVersionBadge version={version} build={build} environment={environment} />}
+    >
+      <SettingRow title="Приложение" subtitle={appName} />
+      <SettingRow title="Версия" subtitle={formatAppVersion(version, build)} />
+      {commit && <SettingRow title="Коммит" subtitle={commit} />}
+      {environment && <SettingRow title="Окружение" subtitle={environment} />}
+      {extraRows.map((row) => (
+        <SettingRow key={row.label} title={row.label} subtitle={row.value} />
+      ))}
+      {links.length > 0 && (
+        <SettingRow
+          title="Ссылки"
+          control={
+            <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-2">
+              {links.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="orb:text-[13px] orb:font-medium orb:text-[var(--accent-ink)] orb:hover:underline"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          }
+        />
+      )}
+      {children}
+    </SettingsCard>
+  );
+}
+
 export function SystemStatusSettings({
   versions,
   statuses,
