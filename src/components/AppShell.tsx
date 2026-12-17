@@ -91,6 +91,8 @@ export interface AppShellProps {
   layoutMode?: "default" | "wide" | "fullscreen" | "shell-less";
   expandedNavIds?: string[];
   onExpandedNavIdsChange?: (ids: string[]) => void;
+  sidebarCollapsed?: boolean;
+  onSidebarCollapsedChange?: (collapsed: boolean) => void;
   preserveScroll?: boolean;
   children: ReactNode;
 }
@@ -225,6 +227,8 @@ function OrbitSidebar({
   avatarUrl,
   onLogout,
   onEditProfile,
+  sidebarCollapsed,
+  onSidebarCollapsedChange,
 }: {
   nav: NormalizedAppNavigation;
   currentPath: string;
@@ -236,8 +240,9 @@ function OrbitSidebar({
   avatarUrl?: string | null;
   onLogout?: () => void;
   onEditProfile?: () => void;
+  sidebarCollapsed: boolean;
+  onSidebarCollapsedChange: (collapsed: boolean) => void;
 }) {
-  const { sidebarCollapsed, setSidebarCollapsed } = useTheme();
   const { mainItems, customBottomItems, settingsItem } = nav;
 
   const renderItem = (item: AppNavItem, depth = 0) => {
@@ -413,7 +418,7 @@ function OrbitSidebar({
         >
           <button
             type="button"
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            onClick={() => onSidebarCollapsedChange(!sidebarCollapsed)}
             aria-label={sidebarCollapsed ? "Развернуть меню" : "Свернуть меню"}
             className={cn(
               "orb:flex orb:items-center orb:text-[var(--muted)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer",
@@ -681,6 +686,8 @@ function AppShellFrame({
   avatarUrl,
   onLogout,
   onEditProfile,
+  sidebarCollapsed,
+  onSidebarCollapsedChange,
   children,
 }: {
   appName: string;
@@ -701,9 +708,10 @@ function AppShellFrame({
   avatarUrl?: string | null;
   onLogout?: () => void;
   onEditProfile?: () => void;
+  sidebarCollapsed: boolean;
+  onSidebarCollapsedChange: (collapsed: boolean) => void;
   children: ReactNode;
 }) {
-  const { sidebarCollapsed } = useTheme();
   const { isMobileOverlayOpen } = useGlobalSearch();
   const homeItem = nav.mainItems[0] ?? nav.allItems[0];
 
@@ -801,6 +809,8 @@ function AppShellFrame({
         avatarUrl={avatarUrl}
         onLogout={onLogout}
         onEditProfile={onEditProfile}
+        sidebarCollapsed={sidebarCollapsed}
+        onSidebarCollapsedChange={onSidebarCollapsedChange}
       />
 
       <div
@@ -866,10 +876,23 @@ export function AppShell({
   layoutMode = "default",
   expandedNavIds,
   onExpandedNavIdsChange,
+  sidebarCollapsed: sidebarCollapsedProp,
+  onSidebarCollapsedChange,
   preserveScroll = true,
   children,
 }: AppShellProps) {
-  const { setThemeMode } = useTheme();
+  const {
+    setThemeMode,
+    sidebarCollapsed: themeSidebarCollapsed,
+    setSidebarCollapsed: setThemeSidebarCollapsed,
+  } = useTheme();
+  const resolvedSidebarCollapsed = sidebarCollapsedProp ?? themeSidebarCollapsed;
+  const handleSidebarCollapsedChange = (next: boolean) => {
+    if (sidebarCollapsedProp === undefined) {
+      setThemeSidebarCollapsed(next);
+    }
+    onSidebarCollapsedChange?.(next);
+  };
   const nav = useMemo(
     () =>
       normalizeAppNavigation({
@@ -1030,6 +1053,8 @@ export function AppShell({
             avatarUrl={user?.avatarUrl}
             onLogout={onLogout}
             onEditProfile={onEditProfile}
+            sidebarCollapsed={resolvedSidebarCollapsed}
+            onSidebarCollapsedChange={handleSidebarCollapsedChange}
           >
             {children}
           </AppShellFrame>

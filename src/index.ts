@@ -12,6 +12,14 @@ export {
 } from "./components/ActionMenu";
 export { OrbitProvider, type OrbitProviderProps } from "./components/OrbitProvider";
 export {
+  AppIcon,
+  type AppIconAppearance,
+  type AppIconProps,
+  type AppIconShape,
+  type AppIconSize,
+  type AppIconVariant,
+} from "./components/AppIdentity";
+export {
   AppShell,
   normalizeAppNavigation,
   type AppNavItem,

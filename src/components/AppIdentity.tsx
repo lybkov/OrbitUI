@@ -45,7 +45,29 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { CSSProperties, ReactNode } from "react";
+import { CSSProperties, ReactNode, createElement, useEffect, useMemo, useState } from "react";
+import { parseSafeSvg, type SafeSvgNode } from "./serviceMenuUtils";
+
+function isSafeImageSrc(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+  if (trimmed.startsWith("data:image/")) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function renderSafeSvgNode(node: SafeSvgNode, key: number): React.ReactElement {
+  return createElement(
+    node.tag,
+    { ...node.props, key },
+    ...node.children.map((child, idx) => renderSafeSvgNode(child, idx)),
+  );
+}
 import { cn } from "../lib/cn";
 import { normalizeHexColor, pickContrastingText } from "../theme/accent";
 
@@ -232,6 +254,8 @@ export function pickAppIdentityColor(
 export interface AppIconProps {
   appId: string;
   name: string;
+  src?: string | null;
+  svg?: string | null;
   icon?: AppIdentityIconName | string | LucideIcon;
   color?: string;
   customSvg?: ReactNode;
@@ -250,6 +274,8 @@ export interface AppIconProps {
 export function AppIcon({
   appId,
   name,
+  src,
+  svg,
   icon,
   color,
   customSvg,
@@ -260,6 +286,12 @@ export function AppIcon({
   decorative = true,
   className,
 }: AppIconProps) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [src]);
+
   const px = typeof size === "number" ? size : APP_IDENTITY_GEOMETRY.sizes[size];
   const radiusPx = shape === "rounded" ? Math.round(px * APP_IDENTITY_GEOMETRY.radiusRatio) : 0;
   const symbolScale =
@@ -270,6 +302,8 @@ export function AppIcon({
   const strokeWidth = px <= 24 ? 2.1 : px <= 40 ? 1.85 : 1.75;
 
   const colors = pickAppIdentityColor(appId, color);
+  const safeSvg = useMemo(() => (svg ? parseSafeSvg(svg) : null), [svg]);
+  const validSrc = src && !imgFailed && isSafeImageSrc(src) ? src.trim() : null;
 
   const IconComponent: LucideIcon | null =
     typeof icon === "string"
@@ -318,7 +352,34 @@ export function AppIcon({
         className,
       )}
     >
-      {customSvg ? (
+      {validSrc ? (
+        <img
+          src={validSrc}
+          alt={decorative ? "" : name}
+          width={px}
+          height={px}
+          onError={() => setImgFailed(true)}
+          className="orb:w-full orb:h-full orb:object-cover"
+        />
+      ) : safeSvg ? (
+        <span
+          className="orb:inline-flex orb:items-center orb:justify-center"
+          style={{ width: symbolPx, height: symbolPx }}
+        >
+          {renderSafeSvgNode(
+            {
+              ...safeSvg,
+              props: {
+                ...safeSvg.props,
+                width: String(symbolPx),
+                height: String(symbolPx),
+                "aria-hidden": "true",
+              },
+            },
+            0,
+          )}
+        </span>
+      ) : customSvg ? (
         <span
           className="orb:inline-flex orb:items-center orb:justify-center"
           style={{ width: symbolPx, height: symbolPx }}

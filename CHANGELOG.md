@@ -1,3 +1,11 @@
+# 0.22.0
+
+- **Controlled AppShell Sidebar (O01):**
+  - Added `sidebarCollapsed?: boolean` and `onSidebarCollapsedChange?: (collapsed: boolean) => void` to `AppShellProps` with full controlled and uncontrolled mode support, preserving `useTheme()` fallback for existing consumers.
+- **Public AppIcon & Safe Image/SVG Support (O02, O05):**
+  - Exported `AppIcon`, `AppIconProps`, `AppIconSize`, `AppIconVariant`, `AppIconShape`, and `AppIconAppearance` from `@lybkov/orbitui`.
+  - Added `src?: string | null` (validated `http:`/`https:`/`data:image/`/relative URLs with `onError` fallback) and `svg?: string | null` (sanitized via `parseSafeSvg`) to `AppIconProps`.
+
 # 0.21.0
 
 - **React 18 & 19 Compatibility & Packaging (R00.2):**
