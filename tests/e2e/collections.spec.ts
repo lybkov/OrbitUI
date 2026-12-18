@@ -1,14 +1,14 @@
 import { test, expect } from "@playwright/test";
 test("resource layouts, status, wizard and diagnostics", async ({page})=>{
   await page.goto('/?collectionsDemo=1');
-  await expect(page.getByText('Not deployed')).toBeVisible();
+  await expect(page.getByText('Не развёртывался')).toBeVisible();
   for (const [label, mode] of [['Светлая','light'],['Тёмная','dark']]) {
     await page.getByRole('button',{name:label,exact:true}).click();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect(page).toHaveScreenshot(`resources-${mode}.png`,{fullPage:true,animations:'disabled'});
   }
   await page.getByRole('button',{name:'Список',exact:true}).click();
-  await expect(page.getByText('Not deployed')).toBeVisible();
+  await expect(page.getByText('Не развёртывался')).toBeVisible();
   const trigger=page.getByRole('button',{name:'Состояние системы: 1'});
   const before=await trigger.boundingBox();
   await trigger.click();
@@ -19,7 +19,7 @@ test("resource layouts, status, wizard and diagnostics", async ({page})=>{
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('button',{name:'Далее',exact:true}).click();
   await expect(page.getByText('Review resource')).toBeVisible();
-  await page.getByRole('button',{name:'Отмена',exact:true}).click();
+  await page.getByRole('button',{name:(await page.viewportSize())!.width < 768 ? 'Закрыть' : 'Отмена',exact:true}).click();
   await trigger.click();
   await page.getByRole('button',{name:'Открыть диагностику'}).click();
   await expect(page.getByRole('heading',{name:'Диагностика',exact:true})).toBeVisible();

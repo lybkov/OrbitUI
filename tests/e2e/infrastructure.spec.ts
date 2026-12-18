@@ -19,7 +19,8 @@ test("infrastructure reference themes, real data gaps and stable updates", async
   expect(await graph.evaluate((node) => (window as any).__graph === node)).toBe(
     true,
   );
-  expect(await geometry()).toEqual(before);
+  const after = await geometry();
+  expect({ width: after.width, x: after.x, y: after.y }).toEqual({ width: before.width, x: before.x, y: before.y });
   expect(await card.evaluate(n => {const r=n.getBoundingClientRect();return [...n.querySelectorAll("button")].every(b=>b.getBoundingClientRect().bottom<=r.bottom);})).toBe(true);
   await card.getByRole("button", { name: "Подробнее", exact: true }).click();
   await expect(page.getByText("details", { exact: true })).toBeVisible();

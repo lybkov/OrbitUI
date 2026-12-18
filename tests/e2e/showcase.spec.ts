@@ -55,7 +55,7 @@ test.describe("OrbitUI Showcase Browser Audit", () => {
     });
     expect(tokens.bg).toBe("#e8ebf0");
     expect(tokens.accent).toBe("#1677ff");
-    expect(tokens.cardRadius).toBe("24px");
+    expect(tokens.cardRadius).toBe("12px");
     expect(tokens.overflow).toBe(false);
 
     // Test ServiceSwitcher
@@ -104,7 +104,8 @@ test.describe("OrbitUI Showcase Browser Audit", () => {
 
     // Navigate to AuthScreen
     if (isMobile) {
-      await page.getByRole("navigation", { name: "Мобильная навигация" }).getByRole("button", { name: "Вход" }).click();
+      await page.getByRole("navigation", { name: "Мобильная навигация" }).getByRole("button", { name: "Ещё" }).click();
+      await page.getByRole("dialog", { name: "Меню и профиль" }).getByRole("button", { name: "Авторизация" }).click();
     } else {
       await page.locator('aside[aria-label="Основная навигация"]').getByRole("button", { name: "Авторизация" }).click();
     }
