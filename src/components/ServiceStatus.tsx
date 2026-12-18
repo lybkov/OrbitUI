@@ -166,7 +166,7 @@ export function SystemStatusPopover({ items, title = "Состояние сис�
   return <section aria-label={title} className="orb:space-y-3"><h2 className="orb:font-semibold">{title}</h2>
     {items.map(item => <div key={item.id} className="orb:flex orb:items-start orb:justify-between orb:gap-2">
       <div className="orb:min-w-0"><button type="button" className="orb:text-sm orb:font-medium orb:text-left orb:cursor-pointer orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)]" onClick={() => onDiagnostics?.(item.id)}>{item.name}</button><p className="orb:text-xs orb:text-[var(--secondary)]">{item.message}</p></div>
-      <StatusIndicator status={item.status} label={item.status === "healthy" ? "✓" : item.status === "unknown" ? "—" : "!"} />
+      <StatusIndicator status={item.status} label={item.status === "healthy" ? "✓" : item.status === "unknown" || item.status === "disabled" ? "—" : "!"} />
     </div>)}{onDiagnostics && <Button variant="secondary" onClick={() => onDiagnostics()}>{diagnosticsLabel}</Button>}
   </section>;
 }
@@ -175,7 +175,7 @@ export function ServiceStatus(props: ServiceStatusProps) {
   const mobile = useIsMobileViewport();
   if (!props.problems) return <ServiceStatusValue {...props} />;
   const items = [...new Map(props.problems.map(item => [item.id, item])).values()];
-  const active = items.filter(item => item.status !== "healthy");
+  const active = items.filter(item => item.status !== "healthy" && item.status !== "disabled");
   const state: ServiceState = active.some(item => item.status === "error") ? "error"
     : active.some(item => item.status === "warning") ? "degraded"
     : active.length ? "unknown" : items.length ? "healthy" : "unknown";

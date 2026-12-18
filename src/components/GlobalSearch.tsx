@@ -185,8 +185,14 @@ export function GlobalSearchProvider({
   const { theme } = useTheme();
   const inputRef = useRef<HTMLInputElement>(null);
   const mobileInputRef = useRef<HTMLInputElement>(null);
+  const dialogContentRef = useRef<HTMLDivElement>(null);
   const prevAccountRef = useRef<string | null>(accountKey);
   const prevFocusRef = useRef<HTMLElement | null>(null);
+  const openRef = useRef(open);
+  openRef.current = open;
+  const wasOpenRef = useRef(false);
+  const skipRestoreFocusRef = useRef(false);
+  const routeAtOpenRef = useRef<string | null>(null);
 
   const enabledProviders = useMemo(
     () => providers.filter((p) => p.enabled !== false),
@@ -215,32 +221,82 @@ export function GlobalSearchProvider({
     }
   }, [accountKey]);
 
-  const openSearch = useCallback(() => {
-    prevFocusRef.current = document.activeElement as HTMLElement | null;
-    setOpen(true);
+  const captureFocusOrigin = useCallback(() => {
+    if (typeof document === "undefined") {
+      prevFocusRef.current = null;
+    } else {
+      const active = document.activeElement;
+      prevFocusRef.current =
+        active instanceof HTMLElement && active !== document.body && active !== document.documentElement
+          ? active
+          : null;
+    }
+    routeAtOpenRef.current = typeof window !== "undefined" ? window.location.href : null;
+    skipRestoreFocusRef.current = false;
   }, []);
+
+  const setSearchOpen = useCallback(
+    (nextOpen: boolean) => {
+      if (nextOpen && !openRef.current) {
+        captureFocusOrigin();
+      }
+      setOpen(nextOpen);
+    },
+    [captureFocusOrigin],
+  );
+
+  const openSearch = useCallback(() => {
+    setSearchOpen(true);
+  }, [setSearchOpen]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen((prev) => {
-          if (!prev) prevFocusRef.current = document.activeElement as HTMLElement | null;
-          return !prev;
-        });
+        setSearchOpen(!openRef.current);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [setSearchOpen]);
 
   useEffect(() => {
-    if (!open) {
-      setRemoteLimit(8);
-      setActiveIndex(0);
-    } else {
+    if (open) {
+      wasOpenRef.current = true;
       setRecentIds(readRecentSearchIds(accountKey));
+      return;
     }
+    setRemoteLimit(8);
+    setActiveIndex(0);
+    if (!wasOpenRef.current) return;
+    wasOpenRef.current = false;
+
+    const target = prevFocusRef.current;
+    const shouldSkip = skipRestoreFocusRef.current;
+    const routeChanged =
+      typeof window !== "undefined" &&
+      routeAtOpenRef.current !== null &&
+      window.location.href !== routeAtOpenRef.current;
+
+    prevFocusRef.current = null;
+    routeAtOpenRef.current = null;
+    skipRestoreFocusRef.current = false;
+
+    if (shouldSkip || routeChanged || !target || !target.isConnected) {
+      return;
+    }
+    const active = typeof document !== "undefined" ? document.activeElement : null;
+    if (
+      active instanceof HTMLElement &&
+      active !== document.body &&
+      active !== document.documentElement &&
+      active !== target &&
+      !dialogContentRef.current?.contains(active)
+    ) {
+      return;
+    }
+    target.focus();
   }, [open, accountKey]);
 
   useEffect(() => {
@@ -281,7 +337,6 @@ export function GlobalSearchProvider({
       window.removeEventListener("resize", syncViewport);
       setVvHeight(null);
       setVvTop(0);
-      prevFocusRef.current?.focus?.();
     };
   }, [isMobileOverlayOpen]);
 
@@ -474,17 +529,18 @@ export function GlobalSearchProvider({
       if (entry.onSelect) {
         entry.onSelect();
       } else if (entry.route) {
+        skipRestoreFocusRef.current = true;
         onNavigate(entry.route, entry.external);
       }
-      setOpen(false);
+      setSearchOpen(false);
     },
-    [onNavigate, accountKey],
+    [onNavigate, accountKey, setSearchOpen],
   );
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
       e.preventDefault();
-      setOpen(false);
+      setSearchOpen(false);
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
       if (flatItems.length > 0) {
@@ -639,7 +695,7 @@ export function GlobalSearchProvider({
                         title={entry.secondaryAction.label}
                         onClick={() => {
                           entry.secondaryAction?.onSelect();
-                          setOpen(false);
+                          setSearchOpen(false);
                         }}
                         className="orb:w-9 orb:h-9 orb:rounded-[10px] orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--accent-ink)] orb:cursor-pointer orb:shrink-0"
                       >
@@ -669,13 +725,14 @@ export function GlobalSearchProvider({
   );
 
   return (
-    <GlobalSearchContext.Provider value={{ open, isMobileOverlayOpen, setOpen, openSearch }}>
+    <GlobalSearchContext.Provider value={{ open, isMobileOverlayOpen, setOpen: setSearchOpen, openSearch }}>
       {children}
 
       {isMobileOverlayOpen &&
         typeof document !== "undefined" &&
         createPortal(
           <div
+            ref={dialogContentRef}
             role="dialog"
             aria-modal="true"
             aria-label="Глобальный поиск"
@@ -713,7 +770,7 @@ export function GlobalSearchProvider({
               </div>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={() => setSearchOpen(false)}
                 className="orb:min-h-[44px] orb:px-2.5 orb:text-[14px] orb:font-medium orb:text-[var(--accent-ink)] orb:cursor-pointer orb:shrink-0"
               >
                 Отмена
@@ -729,16 +786,20 @@ export function GlobalSearchProvider({
           document.body,
         )}
 
-      <DialogPrimitive.Root open={open && !isMobile} onOpenChange={setOpen}>
+      <DialogPrimitive.Root open={open && !isMobile} onOpenChange={setSearchOpen}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="modal-overlay" />
           <div className="modal-positioner orb:!items-start orb:pt-[5vh] orb:md:pt-[10vh]">
             <DialogPrimitive.Content
+              ref={dialogContentRef}
               aria-label="Глобальный поиск"
               onKeyDown={handleKeyDown}
               onOpenAutoFocus={(e) => {
                 e.preventDefault();
                 inputRef.current?.focus();
+              }}
+              onCloseAutoFocus={(e) => {
+                e.preventDefault();
               }}
               className="modal-panel orb:!w-[min(600px,calc(100vw-24px))] orb:!p-4 orb:!max-h-[min(620px,80dvh)]"
             >

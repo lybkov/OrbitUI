@@ -10,7 +10,7 @@ import { PageHeading } from "./PageHeading";
 import { ResourceSummary } from "./ResourceCollection";
 import { formatDateTime } from "../lib/metrics";
 
-export type DiagnosticStatus = "healthy" | "warning" | "error" | "unknown";
+export type DiagnosticStatus = "healthy" | "warning" | "error" | "unknown" | "disabled";
 export interface DiagnosticHistoryEntry { at: string; status: DiagnosticStatus; message: string }
 export interface DiagnosticRecord {
   id: string; name: string; icon?: LucideIcon; status: DiagnosticStatus; message: string;
@@ -26,22 +26,25 @@ export interface DiagnosticLabels {
   details: string; history: string; checked: string; lastSuccess: string; response: string; code: string;
   occurrences: string; firstOccurrence: string; lastOccurrence: string;
   healthy: string; warning: string; error: string; unknown: string;
+  disabled?: string;
 }
 export const diagnosticLabels: DiagnosticLabels = {
-  states: { healthy: "Работает", warning: "Предупреждение", error: "Ошибка", unknown: "Неизвестно" },
+  states: { healthy: "Работает", warning: "Предупреждение", error: "Ошибка", unknown: "Неизвестно", disabled: "Отключён" },
   title: "Диагностика", description: "Состояние компонентов приложения", checkAll: "Проверить все",
   check: "Повторить проверку", export: "Экспорт диагностики", copy: "Копировать", details: "Технические подробности",
   history: "История", checked: "Последняя проверка", lastSuccess: "Последний успех", response: "Время ответа, мс",
   code: "Технический код", occurrences: "Повторений", firstOccurrence: "Первое возникновение", lastOccurrence: "Последнее возникновение",
-  healthy: "Работают", warning: "Предупреждения", error: "Ошибки", unknown: "Неизвестно",
+  healthy: "Работают", warning: "Предупреждения", error: "Ошибки", unknown: "Неизвестно", disabled: "Отключены",
 };
-const tone = { healthy: "success", warning: "warning", error: "danger", unknown: "neutral" } as const;
+const tone = { healthy: "success", warning: "warning", error: "danger", unknown: "neutral", disabled: "neutral" } as const;
+const statusLabel = (labels: DiagnosticLabels, status: DiagnosticStatus, kind: "state" | "summary" = "state") =>
+  (kind === "state" ? labels.states?.[status] : undefined) ?? labels[status] ?? (kind === "state" ? diagnosticLabels.states?.[status] : undefined) ?? diagnosticLabels[status] ?? "Отключён";
 export function StatusIndicator({ status, label }: { status: DiagnosticStatus; label: string }) {
-  return <Badge tone={tone[status]}>{label}</Badge>;
+  return <Badge tone={tone[status]} className={status === "disabled" ? "orb:border orb:border-dashed orb:border-[var(--border)] orb:bg-transparent orb:text-[var(--muted)]" : undefined}>{label}</Badge>;
 }
 export function DiagnosticSummary({ items, labels = diagnosticLabels, filter, onSelect }: { items: readonly DiagnosticRecord[]; labels?: DiagnosticLabels; filter?: DiagnosticStatus | null; onSelect?: (status: DiagnosticStatus | null) => void }) {
-  return <ResourceSummary items={(["healthy", "warning", "error", "unknown"] as const).map(status => ({
-    id: status, label: labels[status], value: items.filter(item => item.status === status).length,
+  return <ResourceSummary items={(["healthy", "warning", "error", "unknown", "disabled"] as const).map(status => ({
+    id: status, label: statusLabel(labels, status, "summary"), value: items.filter(item => item.status === status).length,
     tone: tone[status], active: filter === status, onSelect: onSelect ? () => onSelect(filter === status ? null : status) : undefined,
   }))} />;
 }
@@ -50,14 +53,14 @@ export function DiagnosticHistory({ entries, label = diagnosticLabels.history, l
   return <section className="orb:space-y-3"><h3 className="orb:text-sm orb:font-semibold">{label}</h3><ol className="orb:max-h-64 orb:overflow-y-auto orb-scrollbar orb:space-y-3 orb:text-xs">{entries.map((entry, index) =>
     <li key={`${entry.at}-${index}`} className="orb:flex orb:gap-3"><span aria-hidden="true" className={`orb:mt-1 orb:size-2 orb:rounded-full orb:shrink-0 ${statusDot[entry.status]}`} /><div><p>{entry.message}</p><time dateTime={entry.at} className="orb:text-[var(--muted)]">{formatDateTime(entry.at, locale)}</time></div></li>)}</ol></section>;
 }
-const statusDot = { healthy: "orb:bg-[var(--success)]", warning: "orb:bg-[var(--warning)]", error: "orb:bg-[var(--danger)]", unknown: "orb:bg-[var(--muted)]" };
+const statusDot = { healthy: "orb:bg-[var(--success)]", warning: "orb:bg-[var(--warning)]", error: "orb:bg-[var(--danger)]", unknown: "orb:bg-[var(--muted)]", disabled: "orb:border orb:border-[var(--muted)] orb:bg-transparent" };
 export function DiagnosticDetails({ item, labels = diagnosticLabels, locale = "ru-RU", onCopy }: { item: DiagnosticRecord; labels?: DiagnosticLabels; locale?: string; onCopy?: () => void }) {
   const date = (value?: string | null) => value ? formatDateTime(value, locale) : "—";
   const Icon = item.icon;
   return <section aria-label={item.name} className="orb-card orb:min-w-0 orb:space-y-5">
     <div className="orb:flex orb:flex-wrap orb:items-start orb:justify-between orb:gap-3"><h2 className="orb:flex orb:items-center orb:gap-2 orb:text-lg orb:font-semibold">{Icon && <Icon size={20} aria-hidden="true" />}{item.name}</h2>
     {item.onCheck && <Button variant="secondary" loading={item.checking} disabled={item.checking} onClick={item.onCheck}>{labels.check}</Button>}</div>
-    <StatusIndicator status={item.status} label={labels.states?.[item.status] ?? labels[item.status]} /><p className="orb:text-sm orb:text-[var(--secondary)]">{item.message}</p>
+    <StatusIndicator status={item.status} label={statusLabel(labels, item.status, "state")} /><p className="orb:text-sm orb:text-[var(--secondary)]">{item.message}</p>
     <dl className="orb:grid orb:grid-cols-2 orb:lg:grid-cols-3 orb:gap-4 orb:text-xs">
       {[[labels.checked, date(item.checked_at)], [labels.lastSuccess, date(item.last_success)],
         [labels.response, item.response_ms ?? "—"], [labels.occurrences, item.occurrences ?? "—"],
@@ -75,10 +78,10 @@ export function DiagnosticItem({ item, labels = diagnosticLabels, selected = fal
   const Icon = item.icon;
   if (!onSelect) return <DiagnosticDetails item={item} labels={labels} locale={locale} onCopy={onCopy} />;
   return <button type="button" aria-pressed={selected} onClick={onSelect} className={cn("orb:w-full orb:min-h-12 orb:flex orb:items-center orb:gap-3 orb:px-3 orb:py-3 orb:rounded-[var(--r-md)] orb:text-left orb:text-sm orb:cursor-pointer orb:transition-colors orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)]", selected ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]" : "orb:hover:bg-[var(--input)]")}>
-    {Icon && <Icon size={18} aria-hidden="true" className="orb:shrink-0" />}<span className="orb:flex-1 orb:min-w-0 orb:break-words">{item.name}</span><span title={labels[item.status]} aria-label={labels.states?.[item.status] ?? labels[item.status]} className={cn("orb:size-2 orb:rounded-full orb:shrink-0", statusDot[item.status])} />
+    {Icon && <Icon size={18} aria-hidden="true" className="orb:shrink-0" />}<span className="orb:flex-1 orb:min-w-0 orb:break-words">{item.name}</span><span title={statusLabel(labels, item.status, "summary")} aria-label={statusLabel(labels, item.status, "state")} className={cn("orb:size-2 orb:rounded-full orb:shrink-0", statusDot[item.status])} />
   </button>;
 }
-const priority = { error: 0, warning: 1, unknown: 2, healthy: 3 };
+const priority = { error: 0, warning: 1, unknown: 2, healthy: 3, disabled: 4 };
 export function DiagnosticsPage({ items, labels = diagnosticLabels, locale = "ru-RU", checking, onCheckAll, onExport, onCopy, heading = true, children, initialSelectedId, selectedId, onSelectionChange, onBack, backLabel = "Назад", loading = false }: {
   items: readonly DiagnosticRecord[]; labels?: DiagnosticLabels; locale?: string; checking?: boolean;
   onCheckAll?: () => void; onExport?: () => void; onCopy?: (item: DiagnosticRecord) => void; heading?: boolean; children?: ReactNode;

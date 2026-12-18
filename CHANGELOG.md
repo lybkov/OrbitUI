@@ -1,3 +1,12 @@
+# 0.22.1
+
+- **GlobalSearch Desktop Focus Restoration (O01, F07):**
+  - Replaced reliance on Radix `FocusScope` unmount auto-focus (which failed under React StrictMode, keyboard Escape interception, and programmatic `setOpen` calls) with deterministic `GlobalSearchProvider` focus origin capture and restoration across Escape, close button, programmatic close, and non-navigating result selection.
+  - Safely skips focus restoration when the trigger element is unmounted, the route changes, or focus was explicitly moved outside the dialog.
+- **DiagnosticsPage `disabled` Status Support (O02, F14):**
+  - Extended `DiagnosticStatus` with `"disabled"` (`"Отключён"` / `"Отключены"`) with neutral dashed/hollow styling distinct from `"unknown"`.
+  - Updated `StatusIndicator`, `DiagnosticSummary`, `DiagnosticItem`, `DiagnosticDetails`, `DiagnosticHistory`, `DiagnosticsPage`, `diagnosticLabels` (keeping `disabled?: string` backwards-compatible), and `ServiceStatus` so disabled components are never counted as unhealthy (`error`/`warning`).
+
 # 0.22.0
 
 - **Controlled AppShell Sidebar (O01):**

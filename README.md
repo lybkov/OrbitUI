@@ -97,11 +97,11 @@ updateAvailable and labels; it never infers updates. Unknown versions stay unkno
 
 ServiceStatus extends its existing API with problems: DiagnosticRecord[], onDiagnostics and localized labels.
 AppShell forwards the same contract, placing it before GlobalSearch. Problems deduplicate by stable component id;
-error precedes warning, unknown remains neutral and never counts as success. Popover is nonmodal on desktop,
+error precedes warning, unknown remains neutral and never counts as success, and disabled is excluded from active problems. Popover is nonmodal on desktop,
 BottomSheet on mobile; dismissing it never resolves a problem. SystemStatusPopover is also public.
 
 DiagnosticsPage is a ready composition, optionally without heading inside SettingsPage. DiagnosticRecord includes id,
-name, optional icon, status (healthy/warning/error/unknown), message, code, scalar details, checked_at, last_success,
+name, optional icon, status (healthy/warning/error/unknown/disabled), message, code, scalar details, checked_at, last_success,
 response_ms, first_occurrence, last_occurrence, occurrences, bounded history, checking and onCheck. Components
 DiagnosticSummary, DiagnosticItem, DiagnosticDetails, DiagnosticHistory and StatusIndicator are public.
 Actions onCheckAll/onExport/onCopy and their effects belong to the host app; checking disables repeated actions.
@@ -157,7 +157,7 @@ by ThemeProvider and the host adapter.
 
 ### Diagnostics Workspace
 
-`DiagnosticsPage` owns one workspace, without a nested PageContainer: a PageHeading, four status counters,
+`DiagnosticsPage` owns one workspace, without a nested PageContainer: a PageHeading, five status counters,
 a compact component list and a details panel. Desktop columns use approximately 32/68 of available space,
 with a minimum usable list width. Below 768 px details open in the existing BottomSheet. It contains no
 subsystem names, network client or application routes. Hosts provide `DiagnosticRecord[]` and callbacks.
