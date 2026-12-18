@@ -38,9 +38,9 @@ describe("OrbitUI 0.15.0 standardized AppShell sidebar", () => {
     const settingsIdx = buttons.findIndex((t) => t.includes("Настройки"));
     const profileIdx = buttons.findIndex((t) => t.includes("Andrey"));
     const collapseIdx = buttons.findIndex((t) => t.includes("Свернуть") || t.includes("Развернуть"));
-    expect(settingsIdx).toBeGreaterThan(-1);
-    expect(profileIdx).toBe(settingsIdx + 1);
-    expect(collapseIdx).toBe(profileIdx + 1);
+    expect(profileIdx).toBeGreaterThan(-1);
+    expect(settingsIdx).toBe(profileIdx + 1);
+    expect(collapseIdx).toBe(settingsIdx + 1);
   });
 
   it("supports legacy settings item regardless of input array order and avoids duplicates", () => {

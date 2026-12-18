@@ -398,9 +398,6 @@ function OrbitSidebar({
           sidebarCollapsed ? "orb:px-2" : "orb:px-3",
         )}
       >
-        {customBottomItems.map(renderItem)}
-        {settingsItem && renderItem(settingsItem)}
-
         <UserProfile
           userName={userName}
           roleLabel={roleLabel}
@@ -411,6 +408,9 @@ function OrbitSidebar({
           side="right"
           align="end"
         />
+
+        {customBottomItems.map(renderItem)}
+        {settingsItem && renderItem(settingsItem)}
 
         <Tooltip
           content={sidebarCollapsed ? "Развернуть меню" : "Свернуть меню"}

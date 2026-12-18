@@ -1,3 +1,8 @@
+# 0.22.2
+
+- **AppShell Sidebar Footer Order (F27):**
+  - Standardized desktop sidebar footer order in `AppShell` so `UserProfile` renders before `customBottomItems` and `settingsItem` (`Настройки`), followed by the collapse toggle (`Свернуть` / `Развернуть`).
+
 # 0.22.1
 
 - **GlobalSearch Desktop Focus Restoration (O01, F07):**

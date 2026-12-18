@@ -54,8 +54,8 @@ describe("UserProfile", () => {
     );
     const settingsIdx = buttons.findIndex((t) => t.includes("Настройки"));
     const profileIdx = buttons.findIndex((t) => t.includes("Андрей"));
-    expect(settingsIdx).toBeGreaterThan(-1);
-    expect(profileIdx).toBe(settingsIdx + 1);
+    expect(profileIdx).toBeGreaterThan(-1);
+    expect(settingsIdx).toBe(profileIdx + 1);
 
     fireEvent.click(within(aside).getByRole("button", { name: /Профиль: Андрей/ }));
     fireEvent.click(screen.getByRole("button", { name: "Редактировать профиль" }));
