@@ -1,3 +1,9 @@
+# 0.22.3
+
+- Preserve application name beside the logo in AppShell and every AuthScreen state.
+- Hide navigation group labels and separators by default; opt in with showNavigationGroupLabels.
+- Remove GitHub Actions CI; preserve local validation and GitHub release through npm run release:github.
+
 # 0.22.2
 
 - **AppShell Sidebar Footer Order (F27):**

@@ -71,6 +71,7 @@ describe("R00.2 — AppShell grouping, nested nav & layoutMode", () => {
       <OrbitProvider defaultSidebarCollapsed={false}>
         <AppShell
           appName="Demo"
+          showNavigationGroupLabels
           activePath="/services/auth"
           onNavigate={onNavigate}
           navigation={[

@@ -65,6 +65,7 @@ export interface AppShellProps {
   appLogo?: ReactNode;
   pageTitle?: string;
   navigation?: AppNavItem[];
+  showNavigationGroupLabels?: boolean;
   activePath?: string;
   onNavigate?: (to: string, item?: AppNavItem) => void;
   searchProvider?: SearchProvider | SearchProvider[];
@@ -113,6 +114,7 @@ export function normalizeAppNavigation({
   settingsKeywords,
 }: {
   navigation?: AppNavItem[];
+  showNavigationGroupLabels?: boolean;
   settingsPath?: string;
   settingsAccess?: boolean;
   settingsLabel?: string;
@@ -228,6 +230,7 @@ function OrbitSidebar({
   onLogout,
   onEditProfile,
   sidebarCollapsed,
+  showNavigationGroupLabels,
   onSidebarCollapsedChange,
 }: {
   nav: NormalizedAppNavigation;
@@ -240,6 +243,7 @@ function OrbitSidebar({
   avatarUrl?: string | null;
   onLogout?: () => void;
   onEditProfile?: () => void;
+  showNavigationGroupLabels?: boolean;
   sidebarCollapsed: boolean;
   onSidebarCollapsedChange: (collapsed: boolean) => void;
 }) {
@@ -347,7 +351,7 @@ function OrbitSidebar({
     for (let i = 0; i < mainItems.length; i += 1) {
       const item = mainItems[i];
       if (!item) continue;
-      if (item.group && item.group !== lastGroup) {
+      if (showNavigationGroupLabels && item.group && item.group !== lastGroup) {
         if (sidebarCollapsed) {
           if (i > 0) {
             nodes.push(<div key={`sep-${item.group}-${i}`} className="orb:h-px orb:w-8 orb:mx-auto orb:bg-[var(--divider)] orb:my-0.5" aria-hidden="true" />);
@@ -687,6 +691,7 @@ function AppShellFrame({
   onLogout,
   onEditProfile,
   sidebarCollapsed,
+  showNavigationGroupLabels,
   onSidebarCollapsedChange,
   children,
 }: {
@@ -708,6 +713,7 @@ function AppShellFrame({
   avatarUrl?: string | null;
   onLogout?: () => void;
   onEditProfile?: () => void;
+  showNavigationGroupLabels?: boolean;
   sidebarCollapsed: boolean;
   onSidebarCollapsedChange: (collapsed: boolean) => void;
   children: ReactNode;
@@ -723,11 +729,10 @@ function AppShellFrame({
     );
   }
 
-  const brandNode = appLogo ?? (
-    <>
-      {appName}
-      <span className="orb:text-[var(--accent)]">.</span>
-    </>
+  const brandNode = (
+    <span className="orb:inline-flex orb:items-center orb:gap-3">
+      {appLogo}<span>{appName}</span>
+    </span>
   );
 
   return (
@@ -809,6 +814,7 @@ function AppShellFrame({
         avatarUrl={avatarUrl}
         onLogout={onLogout}
         onEditProfile={onEditProfile}
+        showNavigationGroupLabels={showNavigationGroupLabels}
         sidebarCollapsed={sidebarCollapsed}
         onSidebarCollapsedChange={onSidebarCollapsedChange}
       />
@@ -851,6 +857,7 @@ function AppShellFrame({
 }
 
 export function AppShell({
+  showNavigationGroupLabels = false,
   appName = "Application",
   appLogo,
   pageTitle,
@@ -1035,6 +1042,7 @@ export function AppShell({
           }}
         >
           <AppShellFrame
+            showNavigationGroupLabels={showNavigationGroupLabels}
             appName={appName}
             appLogo={appLogo}
             sectionTitle={sectionTitle}
