@@ -11,6 +11,7 @@ import {
   Pencil,
   Search,
   Settings,
+  Star,
   Sun,
 } from "lucide-react";
 import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
@@ -94,6 +95,11 @@ export interface AppShellProps {
   onExpandedNavIdsChange?: (ids: string[]) => void;
   sidebarCollapsed?: boolean;
   onSidebarCollapsedChange?: (collapsed: boolean) => void;
+  compactMode?: boolean;
+  autoExpandActiveGroup?: boolean;
+  singleOpenGroup?: boolean;
+  favoriteNavIds?: string[];
+  onToggleFavorite?: (id: string) => void;
   preserveScroll?: boolean;
   children: ReactNode;
 }
@@ -169,6 +175,24 @@ function isNavItemActive(item: AppNavItem, currentPath: string): boolean {
   return currentPath === target || currentPath.startsWith(`${target}/`);
 }
 
+function findMostSpecificActiveItem(items: AppNavItem[], currentPath: string): AppNavItem | undefined {
+  let best: AppNavItem | undefined;
+  let bestScore = -1;
+  for (const item of items) {
+    const target = item.to ?? item.id;
+    const exact = target === "/" || target === "home" ? currentPath === "/" || currentPath === "home" : currentPath === target;
+    const prefix = !exact && target !== "/" && target !== "home" && currentPath.startsWith(`${target}/`);
+    if (exact || prefix) {
+      const score = (exact ? 10_000 : 0) + target.length;
+      if (score > bestScore) {
+        best = item;
+        bestScore = score;
+      }
+    }
+  }
+  return best;
+}
+
 function HeaderRightActions({
   appName,
   serviceStatus,
@@ -232,6 +256,10 @@ function OrbitSidebar({
   sidebarCollapsed,
   showNavigationGroupLabels,
   onSidebarCollapsedChange,
+  compactMode = false,
+  autoExpandActiveGroup = true,
+  favoriteNavIds = [],
+  onToggleFavorite,
 }: {
   nav: NormalizedAppNavigation;
   currentPath: string;
@@ -246,13 +274,100 @@ function OrbitSidebar({
   showNavigationGroupLabels?: boolean;
   sidebarCollapsed: boolean;
   onSidebarCollapsedChange: (collapsed: boolean) => void;
+  compactMode?: boolean;
+  autoExpandActiveGroup?: boolean;
+  favoriteNavIds?: string[];
+  onToggleFavorite?: (id: string) => void;
 }) {
-  const { mainItems, customBottomItems, settingsItem } = nav;
+  const { mainItems, customBottomItems, settingsItem, allItems } = nav;
+  const [popoverState, setPopoverState] = useState<{ item: AppNavItem; top: number; left: number } | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
 
-  const renderItem = (item: AppNavItem, depth = 0) => {
+  useEffect(() => {
+    if (!sidebarCollapsed) setPopoverState(null);
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
+    if (!popoverState) return;
+    const onPointerDown = (e: MouseEvent) => {
+      const target = e.target as Node | null;
+      if (popoverRef.current?.contains(target)) return;
+      setPopoverState(null);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPopoverState(null);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [popoverState]);
+
+  const favoriteSet = useMemo(() => new Set(favoriteNavIds), [favoriteNavIds]);
+  const favoriteItems = useMemo(
+    () => (favoriteNavIds.length ? allItems.filter((item) => favoriteSet.has(item.id) && !item.children?.length) : []),
+    [allItems, favoriteNavIds.length, favoriteSet],
+  );
+
+  const handleNavKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    const navEl = navRef.current;
+    if (!navEl) return;
+    const buttons = Array.from(navEl.querySelectorAll<HTMLButtonElement>('[data-orb-nav-btn="true"]'));
+    const idx = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      buttons[(idx + 1) % Math.max(1, buttons.length)]?.focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      buttons[(idx - 1 + buttons.length) % Math.max(1, buttons.length)]?.focus();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      buttons[0]?.focus();
+    } else if (e.key === "End") {
+      e.preventDefault();
+      buttons[buttons.length - 1]?.focus();
+    }
+  };
+
+  const renderPopoverChildren = (items: AppNavItem[], depth = 0): ReactNode =>
+    items.map((child) => {
+      const Icon = child.icon;
+      const active = isNavItemActive(child, currentPath);
+      return (
+        <div key={child.id} className="orb:flex orb:flex-col orb:gap-0.5">
+          <button
+            type="button"
+            onClick={() => {
+              onSelect(child);
+              if (!child.children?.length || child.to || child.href) {
+                setPopoverState(null);
+              }
+            }}
+            style={depth > 0 ? { paddingLeft: `${12 + depth * 14}px` } : undefined}
+            className={cn(
+              "orb:w-full orb:h-[36px] orb:px-3 orb:rounded-[10px] orb:flex orb:items-center orb:gap-2.5 orb:text-[13px] orb:font-medium orb:transition-colors orb:cursor-pointer orb:text-left",
+              active
+                ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+                : "orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)]",
+            )}
+          >
+            <Icon className="orb:w-4 orb:h-4 orb:shrink-0" strokeWidth={1.8} aria-hidden="true" />
+            <span className="orb:truncate orb:flex-1">{child.label}</span>
+          </button>
+          {child.children?.length ? renderPopoverChildren(child.children, depth + 1) : null}
+        </div>
+      );
+    });
+
+  const renderItem = (item: AppNavItem, depth = 0, keyPrefix = "") => {
     const Icon = item.icon;
     const hasChildren = Boolean(item.children?.length);
-    const isExpanded = hasChildren && (expandedIds.has(item.id) || hasActiveDescendant(item, currentPath));
+    const isExpanded =
+      hasChildren &&
+      (expandedIds.has(item.id) || (autoExpandActiveGroup && hasActiveDescendant(item, currentPath)));
     const isActive = isNavItemActive(item, currentPath) || (sidebarCollapsed && hasActiveDescendant(item, currentPath));
     const badgeCount = item.badge ?? 0;
     const badge =
@@ -270,60 +385,115 @@ function OrbitSidebar({
         </span>
       ) : null;
 
+    const btnHeight = compactMode
+      ? depth > 0
+        ? "orb:h-[32px] orb:pl-8 orb:pr-2.5 orb:gap-2"
+        : "orb:h-[36px] orb:px-3 orb:gap-2.5"
+      : depth > 0
+        ? "orb:h-[38px] orb:pl-9 orb:pr-3 orb:gap-2.5"
+        : "orb:h-[46px] orb:px-3.5 orb:gap-3";
+
     const btn = (
-      <button
-        key={item.id}
-        type="button"
-        onClick={() => {
-          if (hasChildren && !sidebarCollapsed) {
-            onToggleExpand(item.id);
-          }
-          if (!hasChildren || item.to || item.href || item.onClick || sidebarCollapsed) {
-            onSelect(item);
-          }
-        }}
-        aria-current={isNavItemActive(item, currentPath) ? "page" : undefined}
-        aria-expanded={hasChildren && !sidebarCollapsed ? isExpanded : undefined}
-        aria-label={sidebarCollapsed ? item.label : undefined}
-        className={cn(
-          "orb:relative orb:flex orb:items-center orb:text-left orb:transition-[background-color,color] orb:duration-[120ms] orb:ease-[var(--ease)] orb:cursor-pointer",
-          sidebarCollapsed
-            ? "orb:w-[52px] orb:h-[54px] orb:mx-auto orb:justify-center orb:rounded-[16px]"
-            : cn(
-                "orb:w-full orb:rounded-[14px]",
-                depth > 0 ? "orb:h-[40px] orb:pl-9 orb:pr-3 orb:gap-2.5" : "orb:h-[48px] orb:px-3.5 orb:gap-3",
-              ),
-          isActive
-            ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
-            : "orb:bg-transparent orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)]",
-        )}
-      >
-        <span className="orb:relative orb:inline-flex orb:items-center orb:justify-center orb:shrink-0">
-          <Icon
-            className={cn("orb:shrink-0", depth > 0 ? "orb:w-[18px] orb:h-[18px]" : "orb:w-[24px] orb:h-[24px]")}
-            strokeWidth={1.85}
-            aria-hidden="true"
-          />
-          {sidebarCollapsed && badge}
-        </span>
-        {!sidebarCollapsed && (
-          <span className={cn("orb:truncate orb:flex-1 orb:leading-[20px] orb:font-medium", depth > 0 ? "orb:text-[13px]" : "orb:text-[14px]")}>
-            {item.label}
+      <div key={`${keyPrefix}${item.id}`} className="orb:group orb:relative orb:flex orb:items-center">
+        <button
+          type="button"
+          data-orb-nav-btn="true"
+          onClick={(e) => {
+            if (hasChildren && sidebarCollapsed) {
+              const rect = e.currentTarget.getBoundingClientRect();
+              setPopoverState((prev) =>
+                prev?.item.id === item.id ? null : { item, top: rect.top, left: rect.right + 12 },
+              );
+              return;
+            }
+            if (hasChildren && !sidebarCollapsed) {
+              onToggleExpand(item.id);
+            }
+            if (!hasChildren || item.to || item.href || item.onClick) {
+              onSelect(item);
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight" && hasChildren && !sidebarCollapsed && !isExpanded) {
+              e.preventDefault();
+              onToggleExpand(item.id);
+            } else if (e.key === "ArrowLeft" && hasChildren && !sidebarCollapsed && isExpanded) {
+              e.preventDefault();
+              onToggleExpand(item.id);
+            }
+          }}
+          aria-current={isNavItemActive(item, currentPath) ? "page" : undefined}
+          aria-expanded={hasChildren ? (sidebarCollapsed ? popoverState?.item.id === item.id : isExpanded) : undefined}
+          aria-label={sidebarCollapsed ? item.label : undefined}
+          className={cn(
+            "orb:relative orb:flex orb:items-center orb:text-left orb:transition-[background-color,color] orb:duration-[120ms] orb:ease-[var(--ease)] orb:cursor-pointer orb:min-w-0",
+            sidebarCollapsed
+              ? "orb:w-[52px] orb:h-[52px] orb:mx-auto orb:justify-center orb:rounded-[16px]"
+              : cn("orb:w-full orb:rounded-[14px]", btnHeight),
+            isActive
+              ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+              : "orb:bg-transparent orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)]",
+          )}
+        >
+          <span className="orb:relative orb:inline-flex orb:items-center orb:justify-center orb:shrink-0">
+            <Icon
+              className={cn(
+                "orb:shrink-0",
+                compactMode
+                  ? depth > 0
+                    ? "orb:w-[16px] orb:h-[16px]"
+                    : "orb:w-[18px] orb:h-[18px]"
+                  : depth > 0
+                    ? "orb:w-[18px] orb:h-[18px]"
+                    : "orb:w-[22px] orb:h-[22px]",
+              )}
+              strokeWidth={1.85}
+              aria-hidden="true"
+            />
+            {sidebarCollapsed && badge}
           </span>
+          {!sidebarCollapsed && (
+            <span
+              className={cn(
+                "orb:truncate orb:flex-1 orb:leading-[20px] orb:font-medium",
+                depth > 0 || compactMode ? "orb:text-[13px]" : "orb:text-[14px]",
+              )}
+            >
+              {item.label}
+            </span>
+          )}
+          {!sidebarCollapsed && badge}
+          {!sidebarCollapsed && hasChildren && (
+            isExpanded ? (
+              <ChevronDown className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <ChevronRight className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            )
+          )}
+        </button>
+        {!sidebarCollapsed && !hasChildren && onToggleFavorite && item.id !== "settings" && (
+          <button
+            type="button"
+            aria-label={favoriteSet.has(item.id) ? `Убрать ${item.label} из избранного` : `Добавить ${item.label} в избранное`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleFavorite(item.id);
+            }}
+            className={cn(
+              "orb:ml-1 orb:p-1 orb:rounded-md orb:transition-opacity orb:cursor-pointer orb:shrink-0",
+              favoriteSet.has(item.id)
+                ? "orb:opacity-100 orb:text-[var(--accent-ink)]"
+                : "orb:opacity-0 orb:group-hover:opacity-100 orb:focus:opacity-100 orb:text-[var(--muted)] orb:hover:text-[var(--text)]",
+            )}
+          >
+            <Star className="orb:w-3.5 orb:h-3.5" fill={favoriteSet.has(item.id) ? "currentColor" : "none"} strokeWidth={1.75} aria-hidden="true" />
+          </button>
         )}
-        {!sidebarCollapsed && badge}
-        {!sidebarCollapsed && hasChildren && (
-          isExpanded ? (
-            <ChevronDown className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          ) : (
-            <ChevronRight className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          )
-        )}
-      </button>
+      </div>
     );
 
     const node = sidebarCollapsed ? (
-      <Tooltip key={item.id} content={item.label} side="right">
+      <Tooltip key={`${keyPrefix}${item.id}`} content={item.label} side="right">
         {btn}
       </Tooltip>
     ) : (
@@ -335,10 +505,10 @@ function OrbitSidebar({
     }
 
     return (
-      <div key={item.id} className="orb:flex orb:flex-col orb:gap-1">
+      <div key={`${keyPrefix}${item.id}`} className="orb:flex orb:flex-col orb:gap-0.5">
         {node}
         <div className="orb:flex orb:flex-col orb:gap-0.5">
-          {item.children!.map((child) => renderItem(child, depth + 1))}
+          {item.children!.map((child) => renderItem(child, depth + 1, keyPrefix))}
         </div>
       </div>
     );
@@ -382,19 +552,51 @@ function OrbitSidebar({
   return (
     <aside
       className={cn(
-        "orb:hidden orb:md:flex orb:md:flex-col orb:fixed orb:left-[18px] orb:top-[104px] orb:bottom-[24px] orb:z-[var(--z-shell)] orb:rounded-[28px] glass orb:py-4 orb:transition-[width] orb:duration-[240ms] orb:ease-[var(--ease)]",
+        "orb:hidden orb:md:flex orb:md:flex-col orb:fixed orb:left-[18px] orb:top-[104px] orb:bottom-[24px] orb:z-[var(--z-shell)] orb:rounded-[28px] glass orb:transition-[width] orb:duration-[240ms] orb:ease-[var(--ease)]",
+        compactMode ? "orb:py-3" : "orb:py-4",
         sidebarCollapsed ? "orb:w-[82px]" : "orb:w-[224px]",
       )}
       aria-label="Основная навигация"
     >
       <nav
+        ref={navRef}
+        onKeyDown={handleNavKeyDown}
         className={cn(
-          "orb:flex orb:flex-col orb:flex-1 orb:overflow-y-auto orb-scrollbar",
-          sidebarCollapsed ? "orb:gap-[14px] orb:px-2" : "orb:gap-1.5 orb:px-3",
+          "orb:flex orb:flex-col orb:flex-1 orb:min-h-0 orb:overflow-y-auto orb:overflow-x-hidden orb-scrollbar",
+          sidebarCollapsed
+            ? "orb:gap-[14px] orb:px-2"
+            : compactMode
+              ? "orb:gap-0.5 orb:px-2.5"
+              : "orb:gap-1.5 orb:px-3",
         )}
       >
+        {!sidebarCollapsed && favoriteItems.length > 0 && (
+          <div className="orb:flex orb:flex-col orb:gap-0.5 orb:pb-2 orb:mb-1 orb:border-b orb:border-[var(--divider)]">
+            {favoriteItems.map((fav) => renderItem(fav, 0, "fav-"))}
+          </div>
+        )}
         {renderGroupedMainItems()}
       </nav>
+
+      {sidebarCollapsed && popoverState && (
+        <div
+          ref={popoverRef}
+          role="menu"
+          aria-label={popoverState.item.label}
+          style={{
+            top: `${Math.min(popoverState.top, (typeof window !== "undefined" ? window.innerHeight : 800) - 240)}px`,
+            left: `${popoverState.left}px`,
+          }}
+          className="orb:fixed orb:z-[calc(var(--z-shell)+10)] orb:w-[220px] orb:max-h-[320px] orb:overflow-y-auto orb-scrollbar orb:rounded-[20px] glass orb:p-2 orb:shadow-xl"
+        >
+          <div className="orb:px-3 orb:py-1.5 orb:text-[12px] orb:font-semibold orb:text-[var(--muted)] orb:truncate">
+            {popoverState.item.label}
+          </div>
+          <div className="orb:flex orb:flex-col orb:gap-0.5">
+            {renderPopoverChildren(popoverState.item.children ?? [])}
+          </div>
+        </div>
+      )}
 
       <div
         className={cn(
@@ -413,7 +615,7 @@ function OrbitSidebar({
           align="end"
         />
 
-        {customBottomItems.map(renderItem)}
+        {customBottomItems.map((item) => renderItem(item))}
         {settingsItem && renderItem(settingsItem)}
 
         <Tooltip
@@ -693,6 +895,10 @@ function AppShellFrame({
   sidebarCollapsed,
   showNavigationGroupLabels,
   onSidebarCollapsedChange,
+  compactMode,
+  autoExpandActiveGroup,
+  favoriteNavIds,
+  onToggleFavorite,
   children,
 }: {
   appName: string;
@@ -716,6 +922,10 @@ function AppShellFrame({
   showNavigationGroupLabels?: boolean;
   sidebarCollapsed: boolean;
   onSidebarCollapsedChange: (collapsed: boolean) => void;
+  compactMode?: boolean;
+  autoExpandActiveGroup?: boolean;
+  favoriteNavIds?: string[];
+  onToggleFavorite?: (id: string) => void;
   children: ReactNode;
 }) {
   const { isMobileOverlayOpen } = useGlobalSearch();
@@ -817,6 +1027,10 @@ function AppShellFrame({
         showNavigationGroupLabels={showNavigationGroupLabels}
         sidebarCollapsed={sidebarCollapsed}
         onSidebarCollapsedChange={onSidebarCollapsedChange}
+        compactMode={compactMode}
+        autoExpandActiveGroup={autoExpandActiveGroup}
+        favoriteNavIds={favoriteNavIds}
+        onToggleFavorite={onToggleFavorite}
       />
 
       <div
@@ -885,6 +1099,11 @@ export function AppShell({
   onExpandedNavIdsChange,
   sidebarCollapsed: sidebarCollapsedProp,
   onSidebarCollapsedChange,
+  compactMode = false,
+  autoExpandActiveGroup = true,
+  singleOpenGroup = false,
+  favoriteNavIds = [],
+  onToggleFavorite,
   preserveScroll = true,
   children,
 }: AppShellProps) {
@@ -925,8 +1144,16 @@ export function AppShell({
 
   const toggleExpandNav = (id: string) => {
     const next = new Set(resolvedExpandedIds);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
+    if (next.has(id)) {
+      next.delete(id);
+    } else {
+      if (singleOpenGroup) {
+        for (const top of nav.mainItems) {
+          if (top.id !== id) next.delete(top.id);
+        }
+      }
+      next.add(id);
+    }
     const list = Array.from(next);
     if (expandedNavIds === undefined) {
       setInternalExpandedIds(list);
@@ -947,7 +1174,7 @@ export function AppShell({
       window.scrollTo?.({ top: saved });
     }
   }, [currentPath, preserveScroll]);
-  const activeNav = nav.allItems.find((item) => isNavItemActive(item, currentPath));
+  const activeNav = findMostSpecificActiveItem(nav.allItems, currentPath);
   const sectionTitle = pageTitle ?? activeNav?.label ?? "Главная";
 
   const handleSelectNav = (item: AppNavItem) => {
@@ -1063,6 +1290,10 @@ export function AppShell({
             onEditProfile={onEditProfile}
             sidebarCollapsed={resolvedSidebarCollapsed}
             onSidebarCollapsedChange={handleSidebarCollapsedChange}
+            compactMode={compactMode}
+            autoExpandActiveGroup={autoExpandActiveGroup}
+            favoriteNavIds={favoriteNavIds}
+            onToggleFavorite={onToggleFavorite}
           >
             {children}
           </AppShellFrame>
