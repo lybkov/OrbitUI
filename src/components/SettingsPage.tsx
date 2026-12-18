@@ -417,6 +417,7 @@ export function SettingsPage({
   loading = false,
   error,
   sectionLayout,
+  showHeading = true,
 }: {
   sectionLayout?: (section: Readonly<SettingsSectionDefinition>) => { contentWidth?: "full" | "reading"; heading?: "standard" | "content" };
   registry: SettingsRegistry;
@@ -427,6 +428,7 @@ export function SettingsPage({
   dirty?: boolean;
   loading?: boolean;
   error?: string;
+  showHeading?: boolean;
 }) {
   const section = activeId ? registry.get(activeId) : undefined;
   if (activeId && !section)
@@ -457,7 +459,7 @@ export function SettingsPage({
     </SettingsSectionPage>
   ) : (
     <PageContainer>
-      <PageHeading title="Настройки" />
+      {showHeading ? <PageHeading title="Настройки" /> : null}
       <SettingsNavigation
         registry={registry}
         href={href}

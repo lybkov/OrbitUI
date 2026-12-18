@@ -257,7 +257,6 @@ function OrbitSidebar({
   showNavigationGroupLabels,
   onSidebarCollapsedChange,
   compactMode = false,
-  autoExpandActiveGroup = true,
   favoriteNavIds = [],
   onToggleFavorite,
 }: {
@@ -365,9 +364,8 @@ function OrbitSidebar({
   const renderItem = (item: AppNavItem, depth = 0, keyPrefix = "") => {
     const Icon = item.icon;
     const hasChildren = Boolean(item.children?.length);
-    const isExpanded =
-      hasChildren &&
-      (expandedIds.has(item.id) || (autoExpandActiveGroup && hasActiveDescendant(item, currentPath)));
+    const hasOwnRoute = Boolean(item.to || item.href || item.onClick);
+    const isExpanded = hasChildren && expandedIds.has(item.id);
     const isActive = isNavItemActive(item, currentPath) || (sidebarCollapsed && hasActiveDescendant(item, currentPath));
     const badgeCount = item.badge ?? 0;
     const badge =
@@ -393,8 +391,22 @@ function OrbitSidebar({
         ? "orb:h-[38px] orb:pl-9 orb:pr-3 orb:gap-2.5"
         : "orb:h-[46px] orb:px-3.5 orb:gap-3";
 
+    const splitToggle = hasChildren && !sidebarCollapsed && hasOwnRoute;
+
     const btn = (
-      <div key={`${keyPrefix}${item.id}`} className="orb:group orb:relative orb:flex orb:items-center">
+      <div
+        key={`${keyPrefix}${item.id}`}
+        className={cn(
+          "orb:group orb:relative orb:flex orb:items-center",
+          !sidebarCollapsed &&
+            cn(
+              "orb:w-full orb:rounded-[14px] orb:transition-[background-color,color] orb:duration-[120ms] orb:ease-[var(--ease)]",
+              isActive
+                ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+                : "orb:bg-transparent orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)]",
+            ),
+        )}
+      >
         <button
           type="button"
           data-orb-nav-btn="true"
@@ -406,10 +418,11 @@ function OrbitSidebar({
               );
               return;
             }
-            if (hasChildren && !sidebarCollapsed) {
+            if (hasChildren && !hasOwnRoute) {
               onToggleExpand(item.id);
+              return;
             }
-            if (!hasChildren || item.to || item.href || item.onClick) {
+            if (hasOwnRoute) {
               onSelect(item);
             }
           }}
@@ -423,16 +436,24 @@ function OrbitSidebar({
             }
           }}
           aria-current={isNavItemActive(item, currentPath) ? "page" : undefined}
-          aria-expanded={hasChildren ? (sidebarCollapsed ? popoverState?.item.id === item.id : isExpanded) : undefined}
+          aria-expanded={
+            hasChildren && !splitToggle
+              ? sidebarCollapsed
+                ? popoverState?.item.id === item.id
+                : isExpanded
+              : undefined
+          }
           aria-label={sidebarCollapsed ? item.label : undefined}
           className={cn(
-            "orb:relative orb:flex orb:items-center orb:text-left orb:transition-[background-color,color] orb:duration-[120ms] orb:ease-[var(--ease)] orb:cursor-pointer orb:min-w-0",
+            "orb:relative orb:flex orb:items-center orb:text-left orb:cursor-pointer orb:min-w-0",
             sidebarCollapsed
-              ? "orb:w-[52px] orb:h-[52px] orb:mx-auto orb:justify-center orb:rounded-[16px]"
-              : cn("orb:w-full orb:rounded-[14px]", btnHeight),
-            isActive
-              ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
-              : "orb:bg-transparent orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)]",
+              ? cn(
+                  "orb:w-[52px] orb:h-[52px] orb:mx-auto orb:justify-center orb:rounded-[16px] orb:transition-[background-color,color] orb:duration-[120ms]",
+                  isActive
+                    ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+                    : "orb:bg-transparent orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)]",
+                )
+              : cn("orb:flex-1 orb:rounded-[14px]", btnHeight),
           )}
         >
           <span className="orb:relative orb:inline-flex orb:items-center orb:justify-center orb:shrink-0">
@@ -463,7 +484,7 @@ function OrbitSidebar({
             </span>
           )}
           {!sidebarCollapsed && badge}
-          {!sidebarCollapsed && hasChildren && (
+          {!sidebarCollapsed && hasChildren && !splitToggle && (
             isExpanded ? (
               <ChevronDown className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
             ) : (
@@ -471,6 +492,24 @@ function OrbitSidebar({
             )
           )}
         </button>
+        {splitToggle && (
+          <button
+            type="button"
+            aria-label={isExpanded ? `Свернуть ${item.label}` : `Раскрыть ${item.label}`}
+            aria-expanded={isExpanded}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleExpand(item.id);
+            }}
+            className="orb:mr-1.5 orb:w-8 orb:h-8 orb:rounded-[10px] orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--muted)] orb:hover:bg-[var(--raised)] orb:hover:text-[var(--text)] orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)] orb:transition-colors orb:cursor-pointer orb:shrink-0"
+          >
+            {isExpanded ? (
+              <ChevronDown className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <ChevronRight className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
+            )}
+          </button>
+        )}
         {!sidebarCollapsed && !hasChildren && onToggleFavorite && item.id !== "settings" && (
           <button
             type="button"
@@ -1164,6 +1203,23 @@ export function AppShell({
   const currentPath = activePath ?? internalPath;
   const scrollPositionsRef = useRef<Map<string, number>>(new Map());
   const prevPathRef = useRef<string>(currentPath);
+
+  useEffect(() => {
+    if (!autoExpandActiveGroup) return;
+    const toExpand: string[] = [];
+    for (const item of nav.allItems) {
+      if (item.children?.length && hasActiveDescendant(item, currentPath) && !resolvedExpandedIds.has(item.id)) {
+        toExpand.push(item.id);
+      }
+    }
+    if (toExpand.length > 0) {
+      const next = Array.from(new Set([...resolvedExpandedIds, ...toExpand]));
+      if (expandedNavIds === undefined) {
+        setInternalExpandedIds(next);
+      }
+      onExpandedNavIdsChange?.(next);
+    }
+  }, [currentPath, autoExpandActiveGroup]);
 
   useEffect(() => {
     if (!preserveScroll || typeof window === "undefined") return;
