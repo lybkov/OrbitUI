@@ -1,52 +1,36 @@
-import {
-  Activity,
-  Archive,
-  Bell,
-  BookOpen,
-  Box,
-  Calendar,
-  Camera,
-  CheckCircle2,
-  Cloud,
-  Code2,
-  Compass,
-  Cpu,
-  Database,
-  FileText,
-  Folder,
-  Globe,
-  Heart,
-  Home,
-  Image,
-  Inbox,
-  KeyRound,
-  Layers,
-  LineChart,
-  Lock,
-  Mail,
-  MapPin,
-  MessageSquare,
-  Music,
-  Package,
-  Palette,
-  Play,
-  Radio,
-  Search,
-  Server,
-  Settings,
-  Shield,
-  Sparkles,
-  Star,
-  Terminal,
-  Users,
-  Video,
-  Wallet,
-  Wrench,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import { type LucideIcon } from "lucide-react";
 import { CSSProperties, ReactNode, createElement, useEffect, useMemo, useState } from "react";
 import { parseSafeSvg, type SafeSvgNode } from "./serviceMenuUtils";
+import {
+  APP_IDENTITY_ICONS,
+  APP_IDENTITY_ICON_CATALOG,
+  APP_IDENTITY_ICON_CATEGORIES,
+  APP_IDENTITY_ICON_NAMES,
+  ICON_COLOR_PALETTES,
+  ICON_PRESETS,
+  type AppIdentityIconEntry,
+  type AppIdentityIconName,
+  type IconCategoryId,
+  type IconCategoryMeta,
+  type IconColorPalette,
+  type IconPresetDefinition,
+  type IconPresetId,
+} from "./iconCatalog";
+export {
+  APP_IDENTITY_ICONS,
+  APP_IDENTITY_ICON_CATALOG,
+  APP_IDENTITY_ICON_CATEGORIES,
+  APP_IDENTITY_ICON_NAMES,
+  ICON_COLOR_PALETTES,
+  ICON_PRESETS,
+  type AppIdentityIconEntry,
+  type AppIdentityIconName,
+  type IconCategoryId,
+  type IconCategoryMeta,
+  type IconColorPalette,
+  type IconPresetDefinition,
+  type IconPresetId,
+};
 
 function isSafeImageSrc(raw: string): boolean {
   const trimmed = raw.trim();
@@ -92,59 +76,6 @@ export const APP_IDENTITY_PALETTE: readonly AppIdentityPaletteEntry[] = Object.f
   { id: "slate", label: "Сланцевый", hex: "#475569", gradientFrom: "#64748B", gradientTo: "#334155" },
 ]);
 
-export const APP_IDENTITY_ICONS = Object.freeze({
-  activity: Activity,
-  archive: Archive,
-  bell: Bell,
-  book: BookOpen,
-  box: Box,
-  calendar: Calendar,
-  camera: Camera,
-  chart: LineChart,
-  "check-circle": CheckCircle2,
-  cloud: Cloud,
-  code: Code2,
-  compass: Compass,
-  cpu: Cpu,
-  database: Database,
-  "file-text": FileText,
-  folder: Folder,
-  globe: Globe,
-  heart: Heart,
-  home: Home,
-  image: Image,
-  inbox: Inbox,
-  key: KeyRound,
-  layers: Layers,
-  lock: Lock,
-  mail: Mail,
-  map: MapPin,
-  "message-square": MessageSquare,
-  music: Music,
-  package: Package,
-  palette: Palette,
-  play: Play,
-  radio: Radio,
-  search: Search,
-  server: Server,
-  settings: Settings,
-  shield: Shield,
-  sparkles: Sparkles,
-  star: Star,
-  terminal: Terminal,
-  users: Users,
-  video: Video,
-  wallet: Wallet,
-  wrench: Wrench,
-  zap: Zap,
-} satisfies Record<string, LucideIcon>);
-
-export type AppIdentityIconName = keyof typeof APP_IDENTITY_ICONS;
-
-export const APP_IDENTITY_ICON_NAMES: readonly AppIdentityIconName[] = Object.freeze(
-  Object.keys(APP_IDENTITY_ICONS) as AppIdentityIconName[],
-);
-
 export const APP_IDENTITY_GEOMETRY = Object.freeze({
   radiusRatio: 0.24,
   paddingRatio: 0.22,
@@ -186,7 +117,7 @@ export function isAppIdentityIconName(value: string): value is AppIdentityIconNa
 export function getAppIdentityIcon(name?: string | null): LucideIcon | null {
   if (!name) return null;
   const key = name.trim().toLowerCase();
-  return isAppIdentityIconName(key) ? APP_IDENTITY_ICONS[key] : null;
+  return isAppIdentityIconName(key) ? (APP_IDENTITY_ICONS[key] ?? null) : null;
 }
 
 export function getAppIdentityMonogram(name: string): string {

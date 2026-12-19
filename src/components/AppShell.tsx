@@ -10,7 +10,6 @@ import {
   PanelLeftOpen,
   Search,
   Settings,
-  Star,
 } from "lucide-react";
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../lib/cn";
@@ -98,8 +97,6 @@ export interface AppShellProps {
   compactMode?: boolean;
   autoExpandActiveGroup?: boolean;
   singleOpenGroup?: boolean;
-  favoriteNavIds?: string[];
-  onToggleFavorite?: (id: string) => void;
   preserveScroll?: boolean;
   children: ReactNode;
 }
@@ -257,8 +254,6 @@ function OrbitSidebar({
   showNavigationGroupLabels,
   onSidebarCollapsedChange,
   compactMode = false,
-  favoriteNavIds = [],
-  onToggleFavorite,
 }: {
   nav: NormalizedAppNavigation;
   currentPath: string;
@@ -275,8 +270,6 @@ function OrbitSidebar({
   onSidebarCollapsedChange: (collapsed: boolean) => void;
   compactMode?: boolean;
   autoExpandActiveGroup?: boolean;
-  favoriteNavIds?: string[];
-  onToggleFavorite?: (id: string) => void;
 }) {
   const { mainItems, customBottomItems, settingsItem, allItems } = nav;
   const activeId = findMostSpecificActiveItem(allItems, currentPath.split(/[?#]/)[0] || "/")?.id;
@@ -286,13 +279,6 @@ function OrbitSidebar({
   useEffect(() => {
     if (!sidebarCollapsed) setPopoverState(null);
   }, [sidebarCollapsed]);
-
-
-  const favoriteSet = useMemo(() => new Set(favoriteNavIds), [favoriteNavIds]);
-  const favoriteItems = useMemo(
-    () => (favoriteNavIds.length ? allItems.filter((item) => favoriteSet.has(item.id) && !item.children?.length) : []),
-    [allItems, favoriteNavIds.length, favoriteSet],
-  );
 
   const handleNavKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     const navEl = navRef.current;
@@ -393,7 +379,7 @@ function OrbitSidebar({
         <button
           type="button"
           data-orb-nav-btn="true"
-          title={item.label}
+          title={sidebarCollapsed ? item.label : undefined}
           onClick={() => {
             if (hasChildren && sidebarCollapsed) {
 
@@ -491,24 +477,6 @@ function OrbitSidebar({
             )}
           </button>
         )}
-        {!sidebarCollapsed && !hasChildren && onToggleFavorite && item.id !== "settings" && (
-          <button
-            type="button"
-            aria-label={favoriteSet.has(item.id) ? `Убрать ${item.label} из избранного` : `Добавить ${item.label} в избранное`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleFavorite(item.id);
-            }}
-            className={cn(
-              "orb:ml-1 orb:p-1 orb:rounded-md orb:transition-opacity orb:cursor-pointer orb:shrink-0",
-              favoriteSet.has(item.id)
-                ? "orb:opacity-100 orb:text-[var(--accent-ink)]"
-                : "orb:opacity-0 orb:group-hover:opacity-100 orb:focus:opacity-100 orb:text-[var(--muted)] orb:hover:text-[var(--text)]",
-            )}
-          >
-            <Star className="orb:w-3.5 orb:h-3.5" fill={favoriteSet.has(item.id) ? "currentColor" : "none"} strokeWidth={1.75} aria-hidden="true" />
-          </button>
-        )}
       </div>
     );
 
@@ -522,7 +490,7 @@ function OrbitSidebar({
           if (next !== null) { event.preventDefault(); buttons[next]?.focus(); }
         }}>{renderPopoverChildren(item.children ?? [])}</div>
       </Popover>
-    ) : <Tooltip key={`${keyPrefix}${item.id}`} content={item.label} side="right">{btn}</Tooltip>;
+    ) : sidebarCollapsed ? <Tooltip key={`${keyPrefix}${item.id}`} content={item.label} side="right">{btn}</Tooltip> : btn;
 
     if (!hasChildren || sidebarCollapsed || !isExpanded) {
       return node;
@@ -594,11 +562,6 @@ function OrbitSidebar({
               : "orb:gap-1.5 orb:px-3",
         )}
       >
-        {!sidebarCollapsed && favoriteItems.length > 0 && (
-          <div className="orb:flex orb:flex-col orb:gap-0.5 orb:pb-2 orb:mb-1 orb:border-b orb:border-[var(--divider)]">
-            {favoriteItems.map((fav) => renderItem(fav, 0, "fav-"))}
-          </div>
-        )}
         {renderGroupedMainItems()}
       </nav>
 
@@ -623,31 +586,28 @@ function OrbitSidebar({
         {customBottomItems.map((item) => renderItem(item))}
         {settingsItem && renderItem(settingsItem)}
 
-        <Tooltip
-          content={sidebarCollapsed ? "Развернуть меню" : "Свернуть меню"}
-          side="right"
-        >
+        {sidebarCollapsed ? (
+          <Tooltip content="Развернуть меню" side="right">
+            <button
+              type="button"
+              onClick={() => onSidebarCollapsedChange(false)}
+              aria-label="Развернуть меню"
+              className="orb:flex orb:items-center orb:text-[var(--muted)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer orb:w-[52px] orb:h-[44px] orb:mx-auto orb:justify-center orb:rounded-[14px]"
+            >
+              <PanelLeftOpen className="orb:w-[18px] orb:h-[18px]" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </Tooltip>
+        ) : (
           <button
             type="button"
-            onClick={() => onSidebarCollapsedChange(!sidebarCollapsed)}
-            aria-label={sidebarCollapsed ? "Развернуть меню" : "Свернуть меню"}
-            className={cn(
-              "orb:flex orb:items-center orb:text-[var(--muted)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer",
-              sidebarCollapsed
-                ? "orb:w-[52px] orb:h-[44px] orb:mx-auto orb:justify-center orb:rounded-[14px]"
-                : "orb:h-[44px] orb:px-3.5 orb:gap-3 orb:rounded-[14px] orb:text-[13px] orb:font-medium",
-            )}
+            onClick={() => onSidebarCollapsedChange(true)}
+            aria-label="Свернуть меню"
+            className="orb:flex orb:items-center orb:text-[var(--muted)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer orb:h-[44px] orb:px-3.5 orb:gap-3 orb:rounded-[14px] orb:text-[13px] orb:font-medium"
           >
-            {sidebarCollapsed ? (
-              <PanelLeftOpen className="orb:w-[18px] orb:h-[18px]" strokeWidth={1.75} aria-hidden="true" />
-            ) : (
-              <>
-                <PanelLeftClose className="orb:w-[18px] orb:h-[18px]" strokeWidth={1.75} aria-hidden="true" />
-                <span>Свернуть</span>
-              </>
-            )}
+            <PanelLeftClose className="orb:w-[18px] orb:h-[18px]" strokeWidth={1.75} aria-hidden="true" />
+            <span>Свернуть</span>
           </button>
-        </Tooltip>
+        )}
       </div>
     </aside>
   );
@@ -828,8 +788,6 @@ function AppShellFrame({
   onSidebarCollapsedChange,
   compactMode,
   autoExpandActiveGroup,
-  favoriteNavIds,
-  onToggleFavorite,
   children,
 }: {
   appName: string;
@@ -855,8 +813,6 @@ function AppShellFrame({
   onSidebarCollapsedChange: (collapsed: boolean) => void;
   compactMode?: boolean;
   autoExpandActiveGroup?: boolean;
-  favoriteNavIds?: string[];
-  onToggleFavorite?: (id: string) => void;
   children: ReactNode;
 }) {
   const { isMobileOverlayOpen } = useGlobalSearch();
@@ -960,8 +916,6 @@ function AppShellFrame({
         onSidebarCollapsedChange={onSidebarCollapsedChange}
         compactMode={compactMode}
         autoExpandActiveGroup={autoExpandActiveGroup}
-        favoriteNavIds={favoriteNavIds}
-        onToggleFavorite={onToggleFavorite}
       />
 
       <div
@@ -1034,8 +988,6 @@ export function AppShell({
   compactMode = false,
   autoExpandActiveGroup = true,
   singleOpenGroup = false,
-  favoriteNavIds = [],
-  onToggleFavorite,
   preserveScroll = true,
   children,
 }: AppShellProps) {
@@ -1255,8 +1207,6 @@ export function AppShell({
             onSidebarCollapsedChange={handleSidebarCollapsedChange}
             compactMode={compactMode}
             autoExpandActiveGroup={autoExpandActiveGroup}
-            favoriteNavIds={favoriteNavIds}
-            onToggleFavorite={onToggleFavorite}
           >
             {children}
           </AppShellFrame>

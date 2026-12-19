@@ -423,6 +423,13 @@ export * from "./tokens/index";
 export type { CardDensity, CardRadius } from "./components/Card";
 export type { MetricSecondaryItem } from "./components/MetricCard";
 
-export { IdentityDesigner, IdentityIconPreview, type IconComposition, type IdentityDesignerProps } from "./components/IdentityDesigner";
+export {
+  IdentityDesigner,
+  IdentityIconPreview,
+  applyIconPreset,
+  createDefaultEcosystemIcon,
+  type IconComposition,
+  type IdentityDesignerProps,
+} from "./components/IdentityDesigner";
 
 export * from "./components/ContextMenu";

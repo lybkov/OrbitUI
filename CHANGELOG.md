@@ -1,4 +1,9 @@
-## 0.24.0 — R18 App Identity Designer
+## 0.26.0 — R18.2: Sidebar polish, Favorites removal, and Universal Icon Constructor
+
+- Removed redundant tooltips (both Radix Tooltip and native `title`) from expanded Sidebar items and the collapse button; preserved tooltips in collapsed icon-only Sidebar.
+- Completely removed navigation favorites (`favoriteNavIds`, `onToggleFavorite`, star buttons, and favorites section) from `AppShell`.
+- Redesigned `IdentityDesigner` as a two-column desktop (sticky preview) / vertical mobile visual icon constructor with Ecosystem preset (default: 1:1, 24% radius, 52% symbol, 145° linear gradient), 3 additional presets (`Solid`, `Minimal`, `Monogram`), 8 Ecosystem color palettes, 135 categorized searchable Lucide icons (`APP_IDENTITY_ICON_CATALOG`), initials with font weights, SVG/PNG upload, linear/radial/solid/transparent fills, Color Picker + HEX inputs, geometry sliders, and multi-context previews (large, 16/32/48/64px, light/dark, browser tab, header, login, PWA maskable).
+- Exported `APP_IDENTITY_ICON_CATALOG`, `APP_IDENTITY_ICON_CATEGORIES`, `ICON_COLOR_PALETTES`, `ICON_PRESETS`, `applyIconPreset`, `createDefaultEcosystemIcon`.
 
 ## 0.25.1 — R18.1 integration correction
 

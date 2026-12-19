@@ -1,10 +1,25 @@
-import { useId, useState } from "react";
-import { APP_IDENTITY_ICON_NAMES, getAppIdentityIcon } from "./AppIdentity";
+import { RotateCcw, Upload } from "lucide-react";
+import { useId, useMemo, useRef, useState } from "react";
+import { cn } from "../lib/cn";
+import { normalizeHexColor } from "../theme/accent";
+import {
+  APP_IDENTITY_ICON_CATALOG,
+  APP_IDENTITY_ICON_CATEGORIES,
+  APP_IDENTITY_ICON_NAMES,
+  ICON_COLOR_PALETTES,
+  ICON_PRESETS,
+  getAppIdentityIcon,
+  type IconCategoryId,
+  type IconColorPalette,
+  type IconPresetId,
+} from "./AppIdentity";
+import { Alert } from "./Alert";
+import { Button } from "./Button";
+import { Card } from "./Card";
 import { Input } from "./Input";
-import { NumberInput } from "./NumberInput";
-import { Select } from "./Select";
-import { Stack, Inline, Grid } from "./Layout";
-import { SettingsGroup } from "./SettingsGroup";
+import { Inline, Stack } from "./Layout";
+import { SearchInput } from "./SearchInput";
+import { SegmentedControl } from "./SegmentedControl";
 
 export interface IconComposition {
   source: "library" | "initials" | "svg" | "png";
@@ -22,6 +37,10 @@ export interface IconComposition {
   position_x: number;
   position_y: number;
   upload_id: string | null;
+  gradient_cx?: number;
+  gradient_cy?: number;
+  font_weight?: 400 | 500 | 600 | 700;
+  preset?: IconPresetId | null;
 }
 
 export interface IdentityDesignerProps {
@@ -30,82 +49,890 @@ export interface IdentityDesignerProps {
   onUpload: (file: File) => Promise<{ id: string; preview?: string }>;
   disabled?: boolean;
   previewUrl?: string;
+  appName?: string;
 }
 
-export function IdentityIconPreview({ value, size = 96, src, maskable = false }: {
-  value: IconComposition; size?: number; src?: string; maskable?: boolean;
+export function createDefaultEcosystemIcon(
+  symbol = "layers",
+  paletteId = "turquoise",
+): IconComposition {
+  const palette =
+    ICON_COLOR_PALETTES.find((entry) => entry.id === paletteId) ?? ICON_COLOR_PALETTES[0]!;
+  return {
+    source: "library",
+    symbol,
+    foreground: "#FFFFFF",
+    background: palette.primary,
+    background_end: palette.secondary,
+    fill: "linear",
+    angle: 145,
+    size: 52,
+    stroke_width: 2,
+    radius: 24,
+    padding: 12,
+    scale: 1,
+    position_x: 50,
+    position_y: 50,
+    upload_id: null,
+    gradient_cx: 50,
+    gradient_cy: 50,
+    font_weight: 700,
+    preset: "ecosystem",
+  };
+}
+
+export function applyIconPreset(
+  presetId: IconPresetId,
+  current: IconComposition,
+  palette?: IconColorPalette,
+  appName = "App",
+): IconComposition {
+  const activePalette =
+    palette ??
+    ICON_COLOR_PALETTES.find(
+      (p) =>
+        p.primary.toLowerCase() === current.background.toLowerCase() &&
+        p.secondary.toLowerCase() === current.background_end.toLowerCase(),
+    ) ??
+    ICON_COLOR_PALETTES[0]!;
+  const librarySymbol =
+    current.source === "library" && getAppIdentityIcon(current.symbol)
+      ? current.symbol
+      : (APP_IDENTITY_ICON_NAMES[0] ?? "layers");
+  const monogram =
+    current.source === "initials" && current.symbol.trim()
+      ? current.symbol.trim().slice(0, 3)
+      : (appName.trim().match(/[\p{L}\p{N}]/u)?.[0] ?? "A").toUpperCase();
+
+  if (presetId === "solid") {
+    return {
+      ...current,
+      source: current.source === "initials" ? "library" : current.source,
+      symbol: current.source === "initials" ? librarySymbol : current.symbol,
+      fill: "solid",
+      background: activePalette.primary,
+      background_end: activePalette.secondary,
+      foreground: "#FFFFFF",
+      radius: 24,
+      size: 52,
+      scale: 1,
+      padding: 12,
+      position_x: 50,
+      position_y: 50,
+      stroke_width: 2,
+      preset: "solid",
+    };
+  }
+  if (presetId === "minimal") {
+    return {
+      ...current,
+      source: current.source === "initials" ? "library" : current.source,
+      symbol: current.source === "initials" ? librarySymbol : current.symbol,
+      fill: "transparent",
+      background: activePalette.primary,
+      background_end: activePalette.secondary,
+      foreground: activePalette.primary,
+      radius: 24,
+      size: 62,
+      scale: 1,
+      padding: 8,
+      position_x: 50,
+      position_y: 50,
+      stroke_width: 2,
+      preset: "minimal",
+    };
+  }
+  if (presetId === "monogram") {
+    return {
+      ...current,
+      source: "initials",
+      symbol: monogram,
+      fill: "linear",
+      angle: 145,
+      background: activePalette.primary,
+      background_end: activePalette.secondary,
+      foreground: "#FFFFFF",
+      radius: 24,
+      size: 56,
+      scale: 1,
+      padding: 12,
+      position_x: 50,
+      position_y: 50,
+      font_weight: 700,
+      gradient_cx: 50,
+      gradient_cy: 50,
+      preset: "monogram",
+    };
+  }
+  return {
+    ...createDefaultEcosystemIcon(librarySymbol, activePalette.id),
+    source: current.source === "svg" || current.source === "png" ? current.source : "library",
+    symbol: current.source === "svg" || current.source === "png" ? current.symbol : librarySymbol,
+    upload_id: current.source === "svg" || current.source === "png" ? current.upload_id : null,
+  };
+}
+
+export function IdentityIconPreview({
+  value,
+  size = 96,
+  src,
+  maskable = false,
+  className,
+}: {
+  value: IconComposition;
+  size?: number;
+  src?: string;
+  maskable?: boolean;
+  className?: string;
 }) {
   const id = useId().replace(/:/g, "");
   const Icon = getAppIdentityIcon(value.symbol);
-  const extent = Math.min(value.size * value.scale, 100 - value.padding * 2, maskable ? 80 / Math.SQRT2 : 100);
+  const extent = Math.min(
+    value.size * value.scale,
+    100 - value.padding * 2,
+    maskable ? 80 / Math.SQRT2 : 100,
+  );
   const half = extent / 2;
   let x = Math.max(half, Math.min(100 - half, value.position_x));
   let y = Math.max(half, Math.min(100 - half, value.position_y));
   if (maskable) {
     const offset = Math.max(0, 40 - extent / Math.SQRT2);
     const distance = Math.hypot(x - 50, y - 50);
-    if (distance > offset) { x = 50 + (x - 50) * offset / distance; y = 50 + (y - 50) * offset / distance; }
+    if (distance > offset && distance > 0) {
+      x = 50 + ((x - 50) * offset) / distance;
+      y = 50 + ((y - 50) * offset) / distance;
+    }
   }
-  return <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="Предпросмотр иконки">
-    <defs>{value.fill === "radial" ? <radialGradient id={id}>
-      <stop stopColor={value.background} /><stop offset="1" stopColor={value.background_end} />
-    </radialGradient> : <linearGradient id={id} gradientTransform={`rotate(${value.angle} .5 .5)`}>
-      <stop stopColor={value.background} /><stop offset="1" stopColor={value.background_end} />
-    </linearGradient>}</defs>
-    <rect width="100" height="100" rx={maskable ? 0 : value.radius}
-      fill={value.fill === "transparent" && !maskable ? "none" : value.fill === "linear" || value.fill === "radial" ? `url(#${id})` : value.background} />
-    <svg x={x-half} y={y-half} width={extent} height={extent} viewBox="0 0 100 100">
-      {value.source === "library" && Icon ? <Icon width="100" height="100" color={value.foreground} strokeWidth={value.stroke_width} /> : null}
-      {value.source === "initials" ? <text x="50" y="50" textAnchor="middle" dominantBaseline="central" fill={value.foreground} fontSize={value.symbol.length > 2 ? 35 : 60}>{value.symbol}</text> : null}
-      {(value.source === "png" || value.source === "svg") && src ? <image href={src} width="100" height="100" preserveAspectRatio="xMidYMid meet" /> : null}
+  const cx = `${value.gradient_cx ?? 50}%`;
+  const cy = `${value.gradient_cy ?? 50}%`;
+  const fontWeight = value.font_weight ?? 700;
+  const textFontSize = value.symbol.length > 2 ? 36 : value.symbol.length === 2 ? 52 : 64;
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 100 100"
+      role="img"
+      aria-label="Предпросмотр иконки"
+      className={cn("orb:shrink-0 orb:block", className)}
+    >
+      <defs>
+        {value.fill === "radial" ? (
+          <radialGradient id={id} cx={cx} cy={cy} r="70%">
+            <stop stopColor={value.background} />
+            <stop offset="1" stopColor={value.background_end} />
+          </radialGradient>
+        ) : (
+          <linearGradient id={id} gradientTransform={`rotate(${value.angle} .5 .5)`}>
+            <stop stopColor={value.background} />
+            <stop offset="1" stopColor={value.background_end} />
+          </linearGradient>
+        )}
+      </defs>
+      <rect
+        width="100"
+        height="100"
+        rx={maskable ? 0 : value.radius}
+        fill={
+          value.fill === "transparent" && !maskable
+            ? "none"
+            : value.fill === "linear" || value.fill === "radial"
+              ? `url(#${id})`
+              : value.background
+        }
+      />
+      <svg x={x - half} y={y - half} width={extent} height={extent} viewBox="0 0 100 100">
+        {value.source === "library" && Icon ? (
+          <Icon width="100" height="100" color={value.foreground} strokeWidth={value.stroke_width} />
+        ) : null}
+        {value.source === "initials" ? (
+          <text
+            x="50"
+            y="50"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill={value.foreground}
+            fontWeight={fontWeight}
+            fontFamily="Inter, system-ui, -apple-system, sans-serif"
+            fontSize={textFontSize}
+          >
+            {value.symbol}
+          </text>
+        ) : null}
+        {(value.source === "png" || value.source === "svg") && src ? (
+          <image href={src} width="100" height="100" preserveAspectRatio="xMidYMid meet" />
+        ) : null}
+      </svg>
     </svg>
-  </svg>;
+  );
 }
 
-export function IdentityDesigner({ value, onChange, onUpload, disabled, previewUrl }: IdentityDesignerProps) {
+function ColorHexField({
+  label,
+  value,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  disabled?: boolean;
+  onChange: (hex: string) => void;
+}) {
+  const id = useId();
+  const [text, setText] = useState(value);
+  const [prevValue, setPrevValue] = useState(value);
+  if (value !== prevValue) {
+    setPrevValue(value);
+    setText(value);
+  }
+  return (
+    <div className="orb:flex orb:flex-col orb:gap-1.5 orb:min-w-0">
+      <label htmlFor={`${id}-hex`} className="orb:text-xs orb:font-medium orb:text-[var(--secondary)]">
+        {label}
+      </label>
+      <div className="orb:flex orb:items-center orb:gap-2">
+        <input
+          type="color"
+          aria-label={`${label} палитра`}
+          value={normalizeHexColor(value) ?? "#0EA5B7"}
+          disabled={disabled}
+          onChange={(e) => {
+            const next = e.target.value.toUpperCase();
+            setText(next);
+            onChange(next);
+          }}
+          className="orb:w-9 orb:h-9 orb:rounded-[10px] orb:border orb:border-[var(--border)] orb:bg-[var(--input)] orb:p-0.5 orb:cursor-pointer orb:shrink-0"
+        />
+        <input
+          id={`${id}-hex`}
+          type="text"
+          aria-label={label}
+          value={text}
+          maxLength={7}
+          disabled={disabled}
+          onChange={(e) => {
+            const raw = e.target.value.toUpperCase();
+            setText(raw);
+            const valid = normalizeHexColor(raw);
+            if (valid) onChange(valid);
+          }}
+          onBlur={() => setText(value)}
+          className="orb:w-full orb:min-w-[84px] orb:h-9 orb:px-2.5 orb:rounded-[10px] orb:border orb:border-[var(--border)] orb:bg-[var(--input)] orb:text-xs orb:font-mono orb:text-[var(--text)]"
+        />
+      </div>
+    </div>
+  );
+}
+
+function RangeSliderField({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  unit = "",
+  disabled,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  unit?: string;
+  disabled?: boolean;
+  onChange: (value: number) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="orb:flex orb:flex-col orb:gap-1.5">
+      <div className="orb:flex orb:items-center orb:justify-between orb:gap-2">
+        <label htmlFor={id} className="orb:text-xs orb:font-medium orb:text-[var(--secondary)]">
+          {label}
+        </label>
+        <span className="orb:text-xs orb:font-mono orb:text-[var(--muted)] tabular-nums">
+          {step < 1 ? value.toFixed(1) : Math.round(value)}
+          {unit}
+        </span>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="orb:w-full orb:accent-[var(--accent-solid)] orb:cursor-pointer"
+      />
+    </div>
+  );
+}
+
+const ICON_BATCH_SIZE = 36;
+
+export function IdentityDesigner({
+  value,
+  onChange,
+  onUpload,
+  disabled,
+  previewUrl,
+  appName = "Приложение",
+}: IdentityDesignerProps) {
   const fieldId = useId();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [preview, setPreview] = useState<{ id: string; url?: string }>();
   const [error, setError] = useState<string>();
   const [uploading, setUploading] = useState(false);
-  const change = <K extends keyof IconComposition>(key: K, next: IconComposition[K]) => onChange({ ...value, [key]: next });
+  const [iconQuery, setIconQuery] = useState("");
+  const [iconCategory, setIconCategory] = useState<"all" | IconCategoryId>("all");
+  const [visibleCount, setVisibleCount] = useState(ICON_BATCH_SIZE);
+
+  const resolvedSrc = preview?.id === value.upload_id ? preview.url : previewUrl;
+  const activePreset: IconPresetId = value.preset ?? (value.source === "initials" ? "monogram" : value.fill === "transparent" ? "minimal" : value.fill === "solid" ? "solid" : "ecosystem");
+
+  const change = <K extends keyof IconComposition>(key: K, next: IconComposition[K]) =>
+    onChange({ ...value, [key]: next });
+
+  const filteredIcons = useMemo(() => {
+    const q = iconQuery.trim().toLowerCase();
+    return APP_IDENTITY_ICON_CATALOG.filter((entry) => {
+      if (iconCategory !== "all" && entry.category !== iconCategory) return false;
+      if (!q) return true;
+      return entry.keywords.some((kw) => kw.includes(q)) || entry.label.toLowerCase().includes(q);
+    });
+  }, [iconCategory, iconQuery]);
+
+  const visibleIcons = filteredIcons.slice(0, visibleCount);
+
   async function upload(file?: File) {
     if (!file) return;
-    setError(undefined); setUploading(true);
+    setError(undefined);
+    setUploading(true);
     try {
-      if (file.size > 512 * 1024 || !["image/png", "image/svg+xml"].includes(file.type)) throw new Error("Допустимы SVG и PNG до 512 КБ");
+      if (file.size > 512 * 1024 || !["image/png", "image/svg+xml"].includes(file.type)) {
+        throw new Error("Допустимы SVG и PNG до 512 КБ");
+      }
       const result = await onUpload(file);
       setPreview({ id: result.id, url: result.preview });
-      onChange({ ...value, source: file.type === "image/png" ? "png" : "svg", upload_id: result.id });
-    } catch (failure) { setError(failure instanceof Error ? failure.message : "Не удалось загрузить изображение"); }
-    finally { setUploading(false); }
+      onChange({
+        ...value,
+        source: file.type === "image/png" ? "png" : "svg",
+        upload_id: result.id,
+      });
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Не удалось загрузить изображение");
+    } finally {
+      setUploading(false);
+    }
   }
-  return <Stack gap="card">
-    <SettingsGroup title="Источник иконки">
-      <Select label="Источник" value={value.source} disabled={disabled || uploading} variant="inline"
-        options={[{ value: "library", label: "Иконка OrbitUI" }, { value: "initials", label: "Буквы" }, { value: "svg", label: "SVG" }, { value: "png", label: "PNG" }]}
-        onValueChange={(source) => onChange({ ...value, source: source as IconComposition["source"], symbol: source === "library" ? (APP_IDENTITY_ICON_NAMES[0] ?? "layers") : source === "initials" ? "F" : value.symbol })} />
-      {value.source === "library" ? <Select label="Иконка" value={value.symbol} disabled={disabled} variant="inline"
-        options={APP_IDENTITY_ICON_NAMES.map((name) => ({ value: name, label: name }))}
-        onValueChange={(symbol) => change("symbol", symbol)} /> : null}
-      {value.source === "initials" ? <Input id={`${fieldId}-initials`} label="Буквы или инициалы" value={value.symbol} maxLength={4} disabled={disabled} onChange={(e) => change("symbol", e.target.value)} /> : null}
-      {value.source === "svg" || value.source === "png" ? <Input label="Заменить изображение" type="file" accept="image/png,image/svg+xml" disabled={disabled || uploading} onChange={(e) => { void upload(e.target.files?.[0]); }} /> : null}
-      {error ? <p role="alert">{error}</p> : null}
-    </SettingsGroup>
-    <SettingsGroup title="Оформление">
-      <Select label="Фон" value={value.fill} variant="inline" disabled={disabled}
-        options={[{ value: "solid", label: "Однотонный" }, { value: "transparent", label: "Прозрачный" }, { value: "linear", label: "Линейный градиент" }, { value: "radial", label: "Радиальный градиент" }]}
-        onValueChange={(fill) => change("fill", fill as IconComposition["fill"])} />
-      <Inline gap="sm">{([['foreground','Цвет символа'],['background','Цвет фона'],['background_end','Второй цвет']] as const).map(([key,label]) => <Input key={key} type="color" label={label} value={value[key]} disabled={disabled} onChange={(e) => change(key,e.target.value)} />)}</Inline>
-      <Grid mode="uniform">{([
-        ['size','Размер символа',10,100,1], ['stroke_width','Толщина линий',0.5,5,0.5],
-        ['angle','Направление градиента',0,360,1], ['radius','Скругление',0,50,1],
-        ['padding','Внутренние отступы',0,40,1], ['scale','Масштаб',0.1,2,0.1],
-        ['position_x','Положение X',0,100,1], ['position_y','Положение Y',0,100,1],
-      ] as const).map(([key,label,min,max,step]) => <NumberInput key={key} label={label} value={value[key]} min={min} max={max} step={step} disabled={disabled} onChange={(number) => change(key,number)} />)}</Grid>
-    </SettingsGroup>
-    <SettingsGroup title="Предпросмотр">
-      <Inline gap="md">{[[16,'Favicon'],[32,'Header'],[72,'Авторизация'],[96,'PWA']] .map(([size,label]) => <Stack key={label} gap="sm"><span>{label}</span><IdentityIconPreview value={value} size={Number(size)} src={preview?.id === value.upload_id ? preview.url : previewUrl} /></Stack>)}</Inline>
-      <Inline gap="md"><Stack gap="sm" style={{ background: "#ffffff", padding: 12 }}><IdentityIconPreview value={value} src={preview?.id === value.upload_id ? preview.url : previewUrl} /></Stack><Stack gap="sm" style={{ background: "#0f172a", padding: 12 }}><IdentityIconPreview value={value} src={preview?.id === value.upload_id ? preview.url : previewUrl} /></Stack><IdentityIconPreview value={value} src={preview?.id === value.upload_id ? preview.url : previewUrl} maskable /><span>Безопасная область системной маски</span></Inline>
-    </SettingsGroup>
-  </Stack>;
+
+  return (
+    <div className="orb:grid orb:grid-cols-1 orb:lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] orb:gap-5 orb:items-start">
+      {/* Left column: Sticky multi-context preview */}
+      <div className="orb:lg:sticky orb:lg:top-24 orb:flex orb:flex-col orb:gap-4 orb:min-w-0">
+        <Card>
+          <Stack gap="md">
+            <div className="orb:flex orb:items-center orb:justify-between">
+              <span className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">Предпросмотр</span>
+              <span className="orb:text-xs orb:text-[var(--muted)]">1:1 · Мгновенное обновление</span>
+            </div>
+
+            {/* Large main preview */}
+            <div className="orb:flex orb:items-center orb:justify-center orb:rounded-[18px] orb:p-6 orb:border orb:border-[var(--border)] orb:bg-[var(--input)]">
+              <IdentityIconPreview value={value} size={144} src={resolvedSrc} />
+            </div>
+
+            {/* Sizes 16, 32, 48, 64 */}
+            <div>
+              <div className="orb:text-xs orb:font-medium orb:text-[var(--muted)] orb:mb-2">Размеры</div>
+              <div className="orb:flex orb:items-end orb:justify-between orb:gap-3 orb:rounded-[14px] orb:px-3 orb:py-2.5 orb:bg-[var(--input)] orb:border orb:border-[var(--border)]">
+                {[16, 32, 48, 64].map((sz) => (
+                  <div key={sz} className="orb:flex orb:flex-col orb:items-center orb:gap-1.5">
+                    <IdentityIconPreview value={value} size={sz} src={resolvedSrc} />
+                    <span className="orb:text-[11px] orb:font-mono orb:text-[var(--muted)]">{sz}px</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Light & Dark environments */}
+            <div className="orb:grid orb:grid-cols-2 orb:gap-2.5">
+              <div className="orb:rounded-[14px] orb:p-3 orb:bg-white orb:text-[#0F172A] orb:border orb:border-black/10 orb:flex orb:flex-col orb:items-center orb:gap-1.5">
+                <IdentityIconPreview value={value} size={48} src={resolvedSrc} />
+                <span className="orb:text-[11px] orb:font-medium orb:text-[#475569]">Светлый фон</span>
+              </div>
+              <div className="orb:rounded-[14px] orb:p-3 orb:bg-[#0F172A] orb:text-[#F8FAFC] orb:border orb:border-white/10 orb:flex orb:flex-col orb:items-center orb:gap-1.5">
+                <IdentityIconPreview value={value} size={48} src={resolvedSrc} />
+                <span className="orb:text-[11px] orb:font-medium orb:text-[#94A3B8]">Тёмный фон</span>
+              </div>
+            </div>
+
+            {/* Context previews: Browser tab, Header, Login, PWA/Maskable */}
+            <Stack gap="sm">
+              <div className="orb:text-xs orb:font-medium orb:text-[var(--muted)]">В интерфейсе</div>
+              <div className="orb:rounded-[12px] orb:px-3 orb:py-2 orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:flex orb:items-center orb:gap-2">
+                <IdentityIconPreview value={value} size={16} src={resolvedSrc} />
+                <span className="orb:text-xs orb:text-[var(--text)] orb:truncate orb:flex-1">{appName}</span>
+                <span className="orb:text-[10px] orb:text-[var(--muted)]">Вкладка</span>
+              </div>
+              <div className="orb:rounded-[12px] orb:px-3 orb:py-2 orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:flex orb:items-center orb:gap-2.5">
+                <IdentityIconPreview value={value} size={28} src={resolvedSrc} />
+                <span className="orb:text-sm orb:font-semibold orb:text-[var(--text)] orb:truncate orb:flex-1">{appName}</span>
+                <span className="orb:text-[10px] orb:text-[var(--muted)]">Header</span>
+              </div>
+              <div className="orb:grid orb:grid-cols-2 orb:gap-2.5">
+                <div className="orb:rounded-[12px] orb:p-2.5 orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:flex orb:flex-col orb:items-center orb:gap-1.5">
+                  <IdentityIconPreview value={value} size={40} src={resolvedSrc} />
+                  <span className="orb:text-[11px] orb:text-[var(--secondary)] orb:truncate orb:max-w-full">Вход · {appName}</span>
+                </div>
+                <div className="orb:rounded-[12px] orb:p-2.5 orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:flex orb:flex-col orb:items-center orb:gap-1.5">
+                  <div className="orb:rounded-full orb:overflow-hidden orb:ring-1 orb:ring-[var(--border)]">
+                    <IdentityIconPreview value={value} size={40} src={resolvedSrc} maskable />
+                  </div>
+                  <span className="orb:text-[11px] orb:text-[var(--secondary)]">PWA Maskable</span>
+                </div>
+              </div>
+            </Stack>
+          </Stack>
+        </Card>
+      </div>
+
+      {/* Right column: Editing controls */}
+      <Stack gap="card" className="orb:min-w-0">
+        {/* Presets & Ecosystem Palettes */}
+        <Card>
+          <Stack gap="md">
+            <div className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2">
+              <div>
+                <div className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">Стиль и палитра экосистемы</div>
+                <div className="orb:text-xs orb:text-[var(--muted)]">Единые пропорции и готовые цветовые палитры</div>
+              </div>
+              <Button
+                variant="ghost"
+                disabled={disabled}
+                onClick={() => onChange(applyIconPreset(activePreset, value, undefined, appName))}
+              >
+                <RotateCcw className="orb:w-3.5 orb:h-3.5" aria-hidden="true" />
+                Восстановить пресет
+              </Button>
+            </div>
+
+            <SegmentedControl
+              aria-label="Пресет иконки"
+              value={activePreset}
+              onChange={(next) => {
+                if (disabled) return;
+                onChange(applyIconPreset(next as IconPresetId, value, undefined, appName));
+              }}
+              options={ICON_PRESETS.map((p) => ({ id: p.id, label: p.label }))}
+            />
+
+            <div>
+              <div className="orb:text-xs orb:font-medium orb:text-[var(--secondary)] orb:mb-2">Палитры</div>
+              <div className="orb:grid orb:grid-cols-2 orb:sm:grid-cols-4 orb:gap-2">
+                {ICON_COLOR_PALETTES.map((palette) => {
+                  const selected =
+                    value.background.toLowerCase() === palette.primary.toLowerCase() &&
+                    value.background_end.toLowerCase() === palette.secondary.toLowerCase();
+                  return (
+                    <button
+                      key={palette.id}
+                      type="button"
+                      disabled={disabled}
+                      aria-pressed={selected}
+                      onClick={() =>
+                        onChange({
+                          ...value,
+                          background: palette.primary,
+                          background_end: palette.secondary,
+                          foreground: value.fill === "transparent" ? palette.primary : "#FFFFFF",
+                        })
+                      }
+                      className={cn(
+                        "orb:flex orb:items-center orb:gap-2 orb:px-2.5 orb:py-2 orb:rounded-[12px] orb:border orb:text-left orb:transition-colors orb:cursor-pointer",
+                        selected
+                          ? "orb:border-[var(--accent-solid)] orb:bg-[var(--accent-soft)] orb:text-[var(--text)]"
+                          : "orb:border-[var(--border)] orb:bg-[var(--input)] orb:text-[var(--secondary)] orb:hover:text-[var(--text)]",
+                      )}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="orb:w-5 orb:h-5 orb:rounded-full orb:shrink-0 orb:border orb:border-black/10"
+                        style={{ backgroundImage: `linear-gradient(145deg, ${palette.primary}, ${palette.secondary})` }}
+                      />
+                      <span className="orb:text-xs orb:font-medium orb:truncate">{palette.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </Stack>
+        </Card>
+
+        {/* Symbol source */}
+        <Card>
+          <Stack gap="md">
+            <div className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2">
+              <div className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">Источник символа</div>
+              <SegmentedControl
+                aria-label="Источник символа"
+                value={value.source}
+                onChange={(next) => {
+                  if (disabled || uploading) return;
+                  const source = next as IconComposition["source"];
+                  onChange({
+                    ...value,
+                    source,
+                    symbol:
+                      source === "library"
+                        ? getAppIdentityIcon(value.symbol)
+                          ? value.symbol
+                          : (APP_IDENTITY_ICON_NAMES[0] ?? "layers")
+                        : source === "initials"
+                          ? value.source === "initials" && value.symbol.trim()
+                            ? value.symbol.slice(0, 3)
+                            : (appName.trim().match(/[\p{L}\p{N}]/u)?.[0] ?? "F").toUpperCase()
+                          : value.symbol,
+                  });
+                }}
+                options={[
+                  { id: "library", label: "Библиотека" },
+                  { id: "initials", label: "Буквы" },
+                  { id: "svg", label: "SVG" },
+                  { id: "png", label: "PNG" },
+                ]}
+              />
+            </div>
+
+            {value.source === "library" ? (
+              <Stack gap="sm">
+                <SearchInput
+                  aria-label="Поиск иконки"
+                  placeholder="Поиск символа (например: щит, database, ракета)…"
+                  value={iconQuery}
+                  onChange={(next) => {
+                    setIconQuery(next);
+                    setVisibleCount(ICON_BATCH_SIZE);
+                  }}
+                  onClear={() => {
+                    setIconQuery("");
+                    setVisibleCount(ICON_BATCH_SIZE);
+                  }}
+                />
+                <div className="orb:flex orb:flex-wrap orb:gap-1.5" role="group" aria-label="Категории иконок">
+                  <button
+                    type="button"
+                    aria-pressed={iconCategory === "all"}
+                    onClick={() => {
+                      setIconCategory("all");
+                      setVisibleCount(ICON_BATCH_SIZE);
+                    }}
+                    className={cn(
+                      "orb:px-2.5 orb:py-1 orb:rounded-full orb:text-xs orb:font-medium orb:cursor-pointer orb:transition-colors",
+                      iconCategory === "all"
+                        ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+                        : "orb:bg-[var(--input)] orb:text-[var(--secondary)] orb:hover:text-[var(--text)]",
+                    )}
+                  >
+                    Все ({APP_IDENTITY_ICON_CATALOG.length})
+                  </button>
+                  {APP_IDENTITY_ICON_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      aria-pressed={iconCategory === cat.id}
+                      onClick={() => {
+                        setIconCategory(cat.id);
+                        setVisibleCount(ICON_BATCH_SIZE);
+                      }}
+                      className={cn(
+                        "orb:px-2.5 orb:py-1 orb:rounded-full orb:text-xs orb:font-medium orb:cursor-pointer orb:transition-colors",
+                        iconCategory === cat.id
+                          ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+                          : "orb:bg-[var(--input)] orb:text-[var(--secondary)] orb:hover:text-[var(--text)]",
+                      )}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+
+                {visibleIcons.length === 0 ? (
+                  <div className="orb:py-6 orb:text-center orb:text-xs orb:text-[var(--muted)]">
+                    Подходящие иконки не найдены
+                  </div>
+                ) : (
+                  <div
+                    role="listbox"
+                    aria-label="Сетка иконок"
+                    className="orb:grid orb:grid-cols-6 orb:sm:grid-cols-9 orb:gap-1.5 orb:max-h-[260px] orb:overflow-y-auto orb:p-1"
+                  >
+                    {visibleIcons.map((entry) => {
+                      const IconComp = entry.icon;
+                      const selected = value.symbol === entry.id;
+                      return (
+                        <button
+                          key={entry.id}
+                          type="button"
+                          role="option"
+                          aria-selected={selected}
+                          aria-label={`${entry.label} (${entry.id})`}
+                          title={entry.label}
+                          disabled={disabled}
+                          onClick={() => change("symbol", entry.id)}
+                          className={cn(
+                            "orb:h-10 orb:rounded-[10px] orb:flex orb:items-center orb:justify-center orb:border orb:transition-colors orb:cursor-pointer",
+                            selected
+                              ? "orb:border-[var(--accent-solid)] orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+                              : "orb:border-transparent orb:bg-[var(--input)] orb:text-[var(--secondary)] orb:hover:text-[var(--text)] orb:hover:border-[var(--border)]",
+                          )}
+                        >
+                          <IconComp className="orb:w-4 orb:h-4" strokeWidth={1.85} aria-hidden="true" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {filteredIcons.length > visibleCount ? (
+                  <div className="orb:flex orb:justify-center">
+                    <Button
+                      variant="ghost"
+                      onClick={() => setVisibleCount((prev) => prev + ICON_BATCH_SIZE)}
+                    >
+                      Показать ещё ({filteredIcons.length - visibleCount})
+                    </Button>
+                  </div>
+                ) : null}
+              </Stack>
+            ) : null}
+
+            {value.source === "initials" ? (
+              <div className="orb:grid orb:grid-cols-1 orb:sm:grid-cols-2 orb:gap-3 orb:items-end">
+                <Input
+                  id={`${fieldId}-initials`}
+                  label="Буквы (1–3 символа)"
+                  value={value.symbol}
+                  maxLength={3}
+                  disabled={disabled}
+                  placeholder="Например: ФН или AI"
+                  onChange={(e) => change("symbol", e.target.value.slice(0, 3))}
+                />
+                <div className="orb:flex orb:flex-col orb:gap-1.5">
+                  <span className="orb:text-xs orb:font-medium orb:text-[var(--secondary)]">Насыщенность шрифта</span>
+                  <SegmentedControl
+                    aria-label="Насыщенность шрифта"
+                    value={String(value.font_weight ?? 700)}
+                    onChange={(w) => change("font_weight", Number(w) as 400 | 500 | 600 | 700)}
+                    options={[
+                      { id: "400", label: "400" },
+                      { id: "500", label: "500" },
+                      { id: "600", label: "600" },
+                      { id: "700", label: "700" },
+                    ]}
+                  />
+                </div>
+              </div>
+            ) : null}
+
+            {value.source === "svg" || value.source === "png" ? (
+              <div className="orb:flex orb:flex-col orb:gap-2.5">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  aria-label="Загрузить изображение"
+                  accept={value.source === "svg" ? "image/svg+xml" : "image/png"}
+                  disabled={disabled || uploading}
+                  onChange={(e) => {
+                    void upload(e.target.files?.[0]);
+                  }}
+                  className="orb:sr-only"
+                />
+                <Inline gap="sm">
+                  <Button
+                    variant="secondary"
+                    disabled={disabled || uploading}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <Upload className="orb:w-4 orb:h-4" aria-hidden="true" />
+                    {uploading
+                      ? "Загрузка…"
+                      : value.source === "svg"
+                        ? "Выбрать SVG-файл (до 512 КБ)"
+                        : "Выбрать PNG-файл (до 512 КБ)"}
+                  </Button>
+                </Inline>
+                <span className="orb:text-xs orb:text-[var(--muted)]">
+                  Импортируемый файл проверяется и очищается на сервере (без скриптов и внешних ссылок).
+                </span>
+              </div>
+            ) : null}
+
+            {error ? <Alert tone="danger">{error}</Alert> : null}
+          </Stack>
+        </Card>
+
+        {/* Background & Colors */}
+        <Card>
+          <Stack gap="md">
+            <div className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2">
+              <div className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">Фон и цвета</div>
+              <SegmentedControl
+                aria-label="Тип фона"
+                value={value.fill}
+                onChange={(fill) => {
+                  if (!disabled) change("fill", fill as IconComposition["fill"]);
+                }}
+                options={[
+                  { id: "linear", label: "Линейный" },
+                  { id: "radial", label: "Радиальный" },
+                  { id: "solid", label: "Однотонный" },
+                  { id: "transparent", label: "Прозрачный" },
+                ]}
+              />
+            </div>
+
+            <div className="orb:grid orb:grid-cols-1 orb:sm:grid-cols-3 orb:gap-3">
+              <ColorHexField
+                label="Цвет символа"
+                value={value.foreground}
+                disabled={disabled}
+                onChange={(hex) => change("foreground", hex)}
+              />
+              {value.fill !== "transparent" ? (
+                <ColorHexField
+                  label={value.fill === "solid" ? "Цвет фона" : "Основной цвет"}
+                  value={value.background}
+                  disabled={disabled}
+                  onChange={(hex) => change("background", hex)}
+                />
+              ) : null}
+              {value.fill === "linear" || value.fill === "radial" ? (
+                <ColorHexField
+                  label="Второй цвет"
+                  value={value.background_end}
+                  disabled={disabled}
+                  onChange={(hex) => change("background_end", hex)}
+                />
+              ) : null}
+            </div>
+
+            {value.fill === "linear" ? (
+              <RangeSliderField
+                label="Направление градиента"
+                value={value.angle}
+                min={0}
+                max={360}
+                step={1}
+                unit="°"
+                disabled={disabled}
+                onChange={(v) => change("angle", v)}
+              />
+            ) : null}
+
+            {value.fill === "radial" ? (
+              <div className="orb:grid orb:grid-cols-1 orb:sm:grid-cols-2 orb:gap-3">
+                <RangeSliderField
+                  label="Центр градиента X"
+                  value={value.gradient_cx ?? 50}
+                  min={0}
+                  max={100}
+                  unit="%"
+                  disabled={disabled}
+                  onChange={(v) => change("gradient_cx", v)}
+                />
+                <RangeSliderField
+                  label="Центр градиента Y"
+                  value={value.gradient_cy ?? 50}
+                  min={0}
+                  max={100}
+                  unit="%"
+                  disabled={disabled}
+                  onChange={(v) => change("gradient_cy", v)}
+                />
+              </div>
+            ) : null}
+          </Stack>
+        </Card>
+
+        {/* Geometry */}
+        <Card>
+          <Stack gap="md">
+            <div className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">Геометрия</div>
+            <div className="orb:grid orb:grid-cols-1 orb:sm:grid-cols-2 orb:gap-4">
+              <RangeSliderField
+                label="Скругление углов"
+                value={value.radius}
+                min={0}
+                max={50}
+                unit="%"
+                disabled={disabled}
+                onChange={(v) => change("radius", v)}
+              />
+              <RangeSliderField
+                label="Размер символа"
+                value={value.size}
+                min={10}
+                max={100}
+                unit="%"
+                disabled={disabled}
+                onChange={(v) => change("size", v)}
+              />
+              <RangeSliderField
+                label="Масштаб"
+                value={value.scale}
+                min={0.1}
+                max={2}
+                step={0.1}
+                unit="×"
+                disabled={disabled}
+                onChange={(v) => change("scale", v)}
+              />
+              <RangeSliderField
+                label="Внутренние отступы"
+                value={value.padding}
+                min={0}
+                max={40}
+                unit="%"
+                disabled={disabled}
+                onChange={(v) => change("padding", v)}
+              />
+              <RangeSliderField
+                label="Положение X"
+                value={value.position_x}
+                min={0}
+                max={100}
+                unit="%"
+                disabled={disabled}
+                onChange={(v) => change("position_x", v)}
+              />
+              <RangeSliderField
+                label="Положение Y"
+                value={value.position_y}
+                min={0}
+                max={100}
+                unit="%"
+                disabled={disabled}
+                onChange={(v) => change("position_y", v)}
+              />
+              {value.source === "library" || value.source === "svg" ? (
+                <RangeSliderField
+                  label="Толщина линий"
+                  value={value.stroke_width}
+                  min={0.5}
+                  max={5}
+                  step={0.5}
+                  disabled={disabled}
+                  onChange={(v) => change("stroke_width", v)}
+                />
+              ) : null}
+            </div>
+          </Stack>
+        </Card>
+      </Stack>
+    </div>
+  );
 }

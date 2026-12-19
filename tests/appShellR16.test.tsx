@@ -1,6 +1,6 @@
 import { installOverlayGeometry } from "./overlayGeometry";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Activity, Folder, Home, Layers, Shield } from "lucide-react";
 import { AppShell, ThemeProvider, type AppNavItem } from "../src";
@@ -24,9 +24,8 @@ const navItems: AppNavItem[] = [
   },
 ];
 
-describe("OrbitUI 0.23.0 AppShell R16.1", () => {
-  it("resolves most specific nested sectionTitle, supports compactMode, singleOpenGroup, favorites, and collapsed popover", () => {
-    const onToggleFavorite = vi.fn();
+describe("OrbitUI 0.26.0 AppShell Sidebar", () => {
+  it("resolves most specific nested sectionTitle, supports compactMode, singleOpenGroup, no favorites, and collapsed popover", () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { rerender } = render(
       <QueryClientProvider client={qc}>
@@ -38,8 +37,6 @@ describe("OrbitUI 0.23.0 AppShell R16.1", () => {
             sidebarCollapsed={false}
             compactMode
             singleOpenGroup
-            favoriteNavIds={["tasks"]}
-            onToggleFavorite={onToggleFavorite}
           >
             <div>Body</div>
           </AppShell>
@@ -47,12 +44,8 @@ describe("OrbitUI 0.23.0 AppShell R16.1", () => {
       </QueryClientProvider>,
     );
 
-    expect(screen.getAllByText("Задачи").length).toBeGreaterThanOrEqual(2);
-    const favButtons = screen.getAllByLabelText("Убрать Задачи из избранного");
-    expect(favButtons.length).toBeGreaterThanOrEqual(1);
-
-    fireEvent.click(favButtons[0]!);
-    expect(onToggleFavorite).toHaveBeenCalledWith("tasks");
+    expect(screen.getAllByText("Задачи").length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByLabelText(/избранн/i)).toBeNull();
 
     // Collapsed mode opens floating popover submenu on group click
     rerender(

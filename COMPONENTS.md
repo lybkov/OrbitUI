@@ -40,3 +40,8 @@ surfaces share overlayLayer and --overlay-* tokens. ContextMenu and nested Dropd
 DiagnosticsPage supports structured DiagnosticRecord.fields, local component search, five state filters,
 locale/timeZone and sequential mobile details. AppShell/navigationPath and SettingsSectionLink variant="card"
 provide scoped system navigation. Full contracts and migration: [README](README.md#r181--universal-overlays-and-system-workspaces-0250), [MIGRATION](MIGRATION.md).
+
+## R18.2 — Sidebar, Favorites removal & Icon Constructor (0.26.0)
+
+- `AppShell`: tooltips are shown only in collapsed icon-only Sidebar; navigation favorites (`favoriteNavIds`, `onToggleFavorite`) are removed.
+- `IdentityDesigner` & `IdentityIconPreview`: two-column sticky preview constructor with 135 categorized searchable icons (`APP_IDENTITY_ICON_CATALOG`, `APP_IDENTITY_ICON_CATEGORIES`), `ICON_PRESETS` (`ecosystem`, `solid`, `minimal`, `monogram`), 8 `ICON_COLOR_PALETTES`, `applyIconPreset`, `createDefaultEcosystemIcon`, radial center (`gradient_cx`, `gradient_cy`), `font_weight`, Color Picker + HEX inputs, sliders, and multi-context previews (16/32/48/64px, Header, Tab, Login, PWA Maskable, light/dark).
