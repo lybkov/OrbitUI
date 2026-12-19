@@ -116,10 +116,11 @@ export function Modal({
       childCountRef.current = Math.max(0, childCountRef.current - 1);
     };
   }, []);
+  const registerParentChildLayer = parentLayer.registerChildLayer;
   useEffect(() => {
-    if (!open || !parentLayer.registerChildLayer) return;
-    return parentLayer.registerChildLayer();
-  }, [open, parentLayer.registerChildLayer]);
+    if (!open || !registerParentChildLayer) return;
+    return registerParentChildLayer();
+  }, [open, registerParentChildLayer]);
   const depth = parentLayer.depth > 0 ? parentLayer.depth + 1 : nested ? 2 : 1;
   const scrimZ = 300 + (depth - 1) * 30;
   const dialogZ = scrimZ + 10;
@@ -277,10 +278,11 @@ export function BottomSheet({
       childCountRef.current = Math.max(0, childCountRef.current - 1);
     };
   }, []);
+  const registerParentChildLayer = parentLayer.registerChildLayer;
   useEffect(() => {
-    if (!open || !parentLayer.registerChildLayer) return;
-    return parentLayer.registerChildLayer();
-  }, [open, parentLayer.registerChildLayer]);
+    if (!open || !registerParentChildLayer) return;
+    return registerParentChildLayer();
+  }, [open, registerParentChildLayer]);
   const depth = parentLayer.depth > 0 ? parentLayer.depth + 1 : nested ? 2 : 1;
   const scrimZ = 300 + (depth - 1) * 30;
   const dialogZ = scrimZ + 10;

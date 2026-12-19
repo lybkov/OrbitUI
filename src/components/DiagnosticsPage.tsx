@@ -104,14 +104,15 @@ export function DiagnosticsPage({ items, labels = diagnosticLabels, locale = "ru
   }, [selectedId, externalSelectionChanged, revealSelection, mobile]);
   const currentId = selectedId === undefined ? selection : selectedId;
   const selected = visible.find(item => item.id === currentId) ?? [...visible].sort((a, b) => priority[a.status] - priority[b.status])[0];
+  const nextSelectedId = selected?.id;
   // Retain the first meaningful selection, including across severity changes on SSE.
   useEffect(() => {
-    if (selected && selected.id !== currentId) {
-      if (selectedId === undefined) setSelection(selected.id);
-      automaticSelection.current = selected.id;
-      onSelectionChange?.(selected.id);
+    if (nextSelectedId && nextSelectedId !== currentId) {
+      if (selectedId === undefined) setSelection(nextSelectedId);
+      automaticSelection.current = nextSelectedId;
+      onSelectionChange?.(nextSelectedId);
     }
-  }, [selected?.id, currentId, selectedId, onSelectionChange]);
+  }, [nextSelectedId, currentId, selectedId, onSelectionChange]);
   const choose = (id: string) => { if (selectedId === undefined) setSelection(id); onSelectionChange?.(id); if (mobile) setSheetOpen(true); };
   const details = selected && <DiagnosticDetails item={selected} labels={labels} locale={locale} onCopy={onCopy ? () => onCopy(selected) : undefined} />;
   const actions = <>{onExport && <Button variant="ghost" title={labels.export} aria-label={labels.export} onClick={onExport}><Download size={18} aria-hidden="true" /></Button>}{onCheckAll && <Button loading={checking} disabled={checking} onClick={onCheckAll}>{labels.checkAll}</Button>}</>;

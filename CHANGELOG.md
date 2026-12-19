@@ -1,3 +1,8 @@
+## 0.23.3 — R16.5
+
+- Upgrade Vitest devDependency to `^4.1.12` (eliminating critical `tinypool` and moderate `@vitest/mocker` audit advisories with 0 vulnerabilities).
+- Resolve all 5 `react-hooks/exhaustive-deps` ESLint warnings in `AppShell`, `DiagnosticsPage`, and `Modal`/`BottomSheet` without disabling lint rules.
+
 ## 0.23.2 — R16.4
 
 - Bound SystemStatusPopover to the padded overlay content width and wrap long diagnostic actions.

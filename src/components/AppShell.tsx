@@ -14,7 +14,7 @@ import {
   Star,
   Sun,
 } from "lucide-react";
-import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../lib/cn";
 import { OrbitNavigationContext } from "../lib/navigation";
 import { ThemeMode, useOptionalTheme, useTheme } from "../theme/ThemeProvider";
@@ -1203,22 +1203,33 @@ export function AppShell({
   const scrollPositionsRef = useRef<Map<string, number>>(new Map());
   const prevPathRef = useRef<string>(currentPath);
 
+  const expandedControlRef = useRef({ expandedNavIds, resolvedExpandedIds, onExpandedNavIdsChange });
   useEffect(() => {
-    if (!autoExpandActiveGroup) return;
-    const toExpand: string[] = [];
-    for (const item of nav.allItems) {
-      if (item.children?.length && hasActiveDescendant(item, currentPath) && !resolvedExpandedIds.has(item.id)) {
-        toExpand.push(item.id);
-      }
-    }
+    expandedControlRef.current = { expandedNavIds, resolvedExpandedIds, onExpandedNavIdsChange };
+  });
+  const activeAncestorKey = autoExpandActiveGroup
+    ? nav.allItems
+        .filter((item) => item.children?.length && hasActiveDescendant(item, currentPath))
+        .map((item) => item.id)
+        .join("\0")
+    : "";
+
+  useEffect(() => {
+    if (!activeAncestorKey) return;
+    const {
+      expandedNavIds: controlledExpandedIds,
+      resolvedExpandedIds: currentExpandedIds,
+      onExpandedNavIdsChange: notifyExpandedChange,
+    } = expandedControlRef.current;
+    const toExpand = activeAncestorKey.split("\0").filter((id) => !currentExpandedIds.has(id));
     if (toExpand.length > 0) {
-      const next = Array.from(new Set([...resolvedExpandedIds, ...toExpand]));
-      if (expandedNavIds === undefined) {
+      const next = Array.from(new Set([...currentExpandedIds, ...toExpand]));
+      if (controlledExpandedIds === undefined) {
         setInternalExpandedIds(next);
       }
-      onExpandedNavIdsChange?.(next);
+      notifyExpandedChange?.(next);
     }
-  }, [currentPath, autoExpandActiveGroup]);
+  }, [activeAncestorKey]);
 
   useEffect(() => {
     if (!preserveScroll || typeof window === "undefined") return;
@@ -1232,18 +1243,21 @@ export function AppShell({
   const activeNav = findMostSpecificActiveItem(nav.allItems, currentPath);
   const sectionTitle = pageTitle ?? activeNav?.label ?? "Главная";
 
-  const handleSelectNav = (item: AppNavItem) => {
-    item.onClick?.();
-    if (item.href) {
-      window.open(item.href, "_blank", "noopener,noreferrer");
-      return;
-    }
-    const target = item.to ?? item.id;
-    if (activePath === undefined) {
-      setInternalPath(target);
-    }
-    onNavigate?.(target, item);
-  };
+  const handleSelectNav = useCallback(
+    (item: AppNavItem) => {
+      item.onClick?.();
+      if (item.href) {
+        window.open(item.href, "_blank", "noopener,noreferrer");
+        return;
+      }
+      const target = item.to ?? item.id;
+      if (activePath === undefined) {
+        setInternalPath(target);
+      }
+      onNavigate?.(target, item);
+    },
+    [activePath, onNavigate],
+  );
 
   const mergedProviders = useMemo(() => {
     const list: SearchProvider[] = [];
@@ -1302,7 +1316,7 @@ export function AppShell({
     ];
 
     return [...pageEntries, ...searchEntries, ...appearanceEntries];
-  }, [nav.allItems, searchEntries, setThemeMode]);
+  }, [nav.allItems, searchEntries, setThemeMode, handleSelectNav]);
 
   return (
     <TooltipProvider>
