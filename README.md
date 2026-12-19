@@ -218,3 +218,14 @@ Use `?workspaceDemo=1` in the showcase for controlled examples; its data is synt
 AppShell always displays appName beside appLogo. AuthScreen preserves appName beside logo in every status. Pass identity from the host application. Navigation group labels are hidden by default; set showNavigationGroupLabels to show the existing groups and separators. Registry ordering remains the host's responsibility.
 
 GitHub Actions CI is removed. Run local typecheck, lint, affected Vitest tests, library and showcase builds, public export and consumer checks, and Gitleaks before publishing. Browser checks are excluded for R14.5. After pushing a verified version tag, npm run release:github preserves the former GitHub Release operation.
+
+
+### App Identity Designer (0.24.0)
+
+`IdentityDesigner` accepts `value: IconComposition`, `onChange`, `onUpload`, `disabled` and optional
+`previewUrl`. It is controlled: edits only update the draft supplied by the host. The host implements
+safe upload handling, persistent configuration, save/cancel/reset and resource generation.
+`onUpload` returns `{id, preview?}`; preview must reference a validated inert image.
+`IdentityIconPreview` supports normal and maskable rendering. Library symbols come from the public
+`APP_IDENTITY_ICONS` catalog. Light/dark variants are separate IconComposition values.
+No external image-generation service or Foundation-specific API is used by these components.

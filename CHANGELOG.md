@@ -1,3 +1,9 @@
+## 0.24.0 — R18 App Identity Designer
+
+- Add controlled IdentityDesigner and IdentityIconPreview public components for library icons, initials, SVG/PNG uploads, colors, gradients, geometry and maskable previews.
+- Keep persistence, image validation/generation, permissions and PWA lifecycle in Foundation; OrbitUI receives configuration and callbacks only.
+- Preserve the existing AppShell and AppIcon contracts.
+
 ## 0.23.3 — R16.5
 
 - Upgrade Vitest devDependency to `^4.1.12` (eliminating critical `tinypool` and moderate `@vitest/mocker` audit advisories with 0 vulnerabilities).
