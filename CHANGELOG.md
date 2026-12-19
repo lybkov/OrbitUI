@@ -1,3 +1,9 @@
+## 0.23.2 — R16.4
+
+- Bound SystemStatusPopover to the padded overlay content width and wrap long diagnostic actions.
+- Preserve neutral labels for unknown, paused and stale status with cached healthy checks.
+- Give expanded Sidebar labels more room, preserve independent chevrons, and expose full labels through tooltips.
+
 # 0.22.3
 
 - Preserve application name beside the logo in AppShell and every AuthScreen state.

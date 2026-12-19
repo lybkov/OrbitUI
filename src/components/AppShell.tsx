@@ -389,7 +389,7 @@ function OrbitSidebar({
         : "orb:h-[36px] orb:px-3 orb:gap-2.5"
       : depth > 0
         ? "orb:h-[38px] orb:pl-9 orb:pr-3 orb:gap-2.5"
-        : "orb:h-[46px] orb:px-3.5 orb:gap-3";
+        : "orb:h-[46px] orb:px-2.5 orb:gap-2";
 
     const splitToggle = hasChildren && !sidebarCollapsed && hasOwnRoute;
 
@@ -410,6 +410,7 @@ function OrbitSidebar({
         <button
           type="button"
           data-orb-nav-btn="true"
+          title={item.label}
           onClick={(e) => {
             if (hasChildren && sidebarCollapsed) {
               const rect = e.currentTarget.getBoundingClientRect();
@@ -501,7 +502,7 @@ function OrbitSidebar({
               e.stopPropagation();
               onToggleExpand(item.id);
             }}
-            className="orb:mr-1.5 orb:w-8 orb:h-8 orb:rounded-[10px] orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--muted)] orb:hover:bg-[var(--raised)] orb:hover:text-[var(--text)] orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)] orb:transition-colors orb:cursor-pointer orb:shrink-0"
+            className="orb:mr-1 orb:w-7 orb:h-8 orb:rounded-[10px] orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--muted)] orb:hover:bg-[var(--raised)] orb:hover:text-[var(--text)] orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)] orb:transition-colors orb:cursor-pointer orb:shrink-0"
           >
             {isExpanded ? (
               <ChevronDown className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />
@@ -531,12 +532,10 @@ function OrbitSidebar({
       </div>
     );
 
-    const node = sidebarCollapsed ? (
+    const node = (
       <Tooltip key={`${keyPrefix}${item.id}`} content={item.label} side="right">
         {btn}
       </Tooltip>
-    ) : (
-      btn
     );
 
     if (!hasChildren || sidebarCollapsed || !isExpanded) {
@@ -593,7 +592,7 @@ function OrbitSidebar({
       className={cn(
         "orb:hidden orb:md:flex orb:md:flex-col orb:fixed orb:left-[18px] orb:top-[104px] orb:bottom-[24px] orb:z-[var(--z-shell)] orb:rounded-[28px] glass orb:transition-[width] orb:duration-[240ms] orb:ease-[var(--ease)]",
         compactMode ? "orb:py-3" : "orb:py-4",
-        sidebarCollapsed ? "orb:w-[82px]" : "orb:w-[224px]",
+        sidebarCollapsed ? "orb:w-[82px]" : "orb:w-[256px]",
       )}
       aria-label="Основная навигация"
     >
@@ -1075,7 +1074,7 @@ function AppShellFrame({
       <div
         className={cn(
           "orb:min-h-[100dvh] orb:flex orb:flex-col orb:transition-[padding-left] orb:duration-[240ms] orb:ease-[var(--ease)]",
-          sidebarCollapsed ? "orb:md:pl-[118px]" : "orb:md:pl-[258px]",
+          sidebarCollapsed ? "orb:md:pl-[118px]" : "orb:md:pl-[290px]",
         )}
       >
         <main className="orb:flex-1 orb:flex orb:flex-col orb:w-full orb:min-w-0 orb:md:pt-[80px] orb:pb-[calc(88px+env(safe-area-inset-bottom,0px))] orb:md:pb-8">

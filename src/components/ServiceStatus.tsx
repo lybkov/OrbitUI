@@ -210,7 +210,7 @@ export function SystemStatusPopover({
   return (
     <section
       aria-label={title}
-      className="orb:space-y-3 orb:w-[min(320px,calc(100vw-32px))] orb:max-h-[calc(100dvh-100px)] orb:overflow-y-auto"
+      className="orb:space-y-3 orb:w-full orb:min-w-0 orb:max-w-full orb:overflow-x-hidden orb:max-h-[calc(100dvh-100px)] orb:overflow-y-auto"
     >
       <div className="orb:flex orb:items-center orb:justify-between orb:gap-2">
         <h2 className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">{title}</h2>
@@ -277,7 +277,7 @@ export function SystemStatusPopover({
       )}
 
       {onDiagnostics && (
-        <Button variant="secondary" className="orb:w-full orb:h-8 orb:text-xs" onClick={() => onDiagnostics()}>
+        <Button variant="secondary" className="orb:w-full orb:min-w-0 orb:max-w-full orb:h-auto orb:min-h-8 orb:whitespace-normal orb:break-words orb:text-xs" onClick={() => onDiagnostics()}>
           {diagnosticsLabel}
         </Button>
       )}
@@ -306,7 +306,7 @@ export function ServiceStatus(props: ServiceStatusProps) {
   const labels = props.labels ?? { title: "Состояние системы", diagnostics: "Открыть диагностику", normal: "Всё работает", problems: "Проблем" };
   const trigger = <button type="button" aria-label={`${labels.title}: ${active.length}`} aria-expanded={open}
     className="orb:cursor-pointer orb:rounded-full orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)]" onClick={mobile ? () => setOpen(true) : undefined}>
-    <ServiceStatusValue state={state} displayLabel={!applicable.length || state === "stale" ? labels.unknown ?? "Нет данных" : active.length ? `${labels.problems}: ${active.length}` : labels.normal} />
+    <ServiceStatusValue state={state} displayLabel={!applicable.length || state === "stale" || state === "unknown" || state === "paused" ? labels.unknown ?? "Нет данных" : active.length ? `${labels.problems}: ${active.length}` : labels.normal} />
   </button>;
   const content = <SystemStatusPopover items={items} state={state} detail={props.detail} title={labels.title} diagnosticsLabel={labels.diagnostics} onDiagnostics={props.onDiagnostics ? (id) => { setOpen(false); props.onDiagnostics?.(id); } : undefined} />;
   return mobile ? <>{trigger}<BottomSheet open={open} onOpenChange={setOpen} title={labels.title}>{content}</BottomSheet></>
