@@ -265,3 +265,7 @@ Use navigationPath for the menu scope while activePath remains the real route (f
 PageHeading automatically omits a title already displayed by AppShell, retaining descriptions/actions/back.
 SettingsSectionLink variant="card" provides a compact standard system-tool link; existing row mode is unchanged.
 Visual acceptance remains with the application owner; no manual browser checks are part of this release.
+
+### Diagnostics content slots (0.25.1)
+
+DiagnosticsPage.navigation is placed after the five state cards. hideComponents replaces only the component list/search with children, retaining toolbar/summary; exporting disables only export. onFilterChange reports card selection. This supports dependency tabs without host-side workspace copies.

@@ -1,5 +1,12 @@
 ## 0.24.0 — R18 App Identity Designer
 
+## 0.25.1 — R18.1 integration correction
+
+- DiagnosticsPage retains its toolbar/summary while rendering dependency tabs through navigation/hideComponents slots; export pending state is independent of checks.
+- onFilterChange lets hosts switch from dependency rows to component results without duplicating the workspace layout.
+- v0.25.0 is immutable and unchanged.
+
+
 ## 0.25.0 — R18.1
 
 - Unified existing overlay geometry, Liquid Glass tokens, motion, detached-anchor handling and shared dialog/search stacking; added standard Context Menu and nested Dropdown exports.

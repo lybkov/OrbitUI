@@ -121,3 +121,16 @@ it("opens Global Search above a nested dialog and Escape preserves the parent", 
   await waitFor(() => expect(screen.queryByRole("dialog", { name: "Поиск по приложению" })).not.toBeInTheDocument());
   expect(screen.getByRole("dialog", { name: "Родитель" })).toBeInTheDocument();
 });
+
+it("retains one diagnostic toolbar and summary with alternative dependency content", () => {
+  const check = vi.fn(), exportReport = vi.fn(), filter = vi.fn();
+  const view = render(<DiagnosticsPage heading={false} items={records} checking onCheckAll={check} onExport={exportReport}
+    summary="Общее состояние" navigation={<nav>Вкладки</nav>} hideComponents onFilterChange={filter}><div>Таблица зависимостей</div></DiagnosticsPage>);
+  expect(screen.getByText("Таблица зависимостей")).toBeInTheDocument();
+  expect(screen.queryByRole("textbox", { name: "Поиск компонентов" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Проверить все" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "Экспорт диагностики" })); expect(exportReport).toHaveBeenCalledOnce();
+  fireEvent.click(within(screen.getByRole("group", { name: "Сводка" })).getByText("Ошибки")); expect(filter).toHaveBeenCalledWith("error");
+  view.rerender(<DiagnosticsPage heading={false} items={records} exporting onExport={exportReport} />);
+  expect(screen.getByRole("button", { name: "Экспорт диагностики" })).toBeDisabled();
+});

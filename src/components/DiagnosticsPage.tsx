@@ -88,8 +88,8 @@ export function DiagnosticItem({ item, labels = diagnosticLabels, selected = fal
   </button>;
 }
 const priority = { error: 0, warning: 1, unknown: 2, healthy: 3, disabled: 4 };
-export function DiagnosticsPage({ items, labels = diagnosticLabels, locale = "ru-RU", checking, onCheckAll, onExport, onCopy, heading = true, children, summary, timeZone, initialSelectedId, selectedId, onSelectionChange, onBack, backLabel = "Назад", loading = false }: {
-  items: readonly DiagnosticRecord[]; labels?: DiagnosticLabels; locale?: string; timeZone?: string; summary?: ReactNode; checking?: boolean;
+export function DiagnosticsPage({ items, labels = diagnosticLabels, locale = "ru-RU", checking, onCheckAll, onExport, onCopy, heading = true, children, summary, timeZone, navigation, hideComponents = false, exporting = false, onFilterChange, initialSelectedId, selectedId, onSelectionChange, onBack, backLabel = "Назад", loading = false }: {
+  items: readonly DiagnosticRecord[]; labels?: DiagnosticLabels; locale?: string; timeZone?: string; summary?: ReactNode; navigation?: ReactNode; hideComponents?: boolean; exporting?: boolean; onFilterChange?: (status: DiagnosticStatus | null) => void; checking?: boolean;
   onCheckAll?: () => void; onExport?: () => void; onCopy?: (item: DiagnosticRecord) => void; heading?: boolean; children?: ReactNode;
   initialSelectedId?: string; selectedId?: string | null; onSelectionChange?: (id: string) => void; onBack?: () => void; backLabel?: string; loading?: boolean;
 }) {
@@ -122,17 +122,19 @@ export function DiagnosticsPage({ items, labels = diagnosticLabels, locale = "ru
   }, [nextSelectedId, currentId, selectedId, onSelectionChange]);
   const choose = (id: string) => { if (selectedId === undefined) setSelection(id); onSelectionChange?.(id); if (mobile) setSheetOpen(true); };
   const details = selected && <DiagnosticDetails item={selected} labels={labels} locale={locale} timeZone={timeZone} onCopy={onCopy ? () => onCopy(selected) : undefined} />;
-  const actions = <>{onExport && <Button variant="ghost" title={labels.export} aria-label={labels.export} onClick={onExport}><Download size={18} aria-hidden="true" /></Button>}{onCheckAll && <Button loading={checking} disabled={checking} onClick={onCheckAll}>{labels.checkAll}</Button>}</>;
+  const actions = <>{onExport && <Button variant="ghost" disabled={exporting} loading={exporting} title={labels.export} aria-label={labels.export} onClick={onExport}><Download size={18} aria-hidden="true" /></Button>}{onCheckAll && <Button loading={checking} disabled={checking} onClick={onCheckAll}>{labels.checkAll}</Button>}</>;
   return <div className="orb:w-full orb:min-w-0 orb:space-y-5" aria-busy={checking || loading}>
     {heading ? <PageHeading title={labels.title} description={labels.description} onBack={onBack} backLabel={backLabel} actions={actions} /> : <div className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-3"><div className="orb:min-w-0 orb:text-sm">{summary}</div><div className="orb:flex orb:flex-wrap orb:gap-2">{actions}</div></div>}
-    <DiagnosticSummary items={items} labels={labels} filter={filter} onSelect={setFilter} />
-    {filter && <Button variant="ghost" onClick={() => setFilter(null)}>Все компоненты</Button>}
+    <DiagnosticSummary items={items} labels={labels} filter={filter} onSelect={status => { setFilter(status); onFilterChange?.(status); }} />
+    {navigation}
+    {!hideComponents && <>{filter && <Button variant="ghost" onClick={() => setFilter(null)}>Все компоненты</Button>}
     <Input aria-label="Поиск компонентов" placeholder="Поиск компонентов" value={query} onChange={event => setQuery(event.target.value)} />
     {loading && !items.length ? <PageLoader /> : <div className="orb:grid orb:grid-cols-1 orb:md:grid-cols-[minmax(200px,0.32fr)_minmax(0,0.68fr)] orb:gap-5 orb:items-start">
       {(!mobile || !sheetOpen) && <div role="group" aria-label={labels.title} className="orb-card orb:min-w-0 orb:max-h-[65vh] orb:overflow-y-auto orb-scrollbar orb:space-y-1">{visible.length ? visible.map(item => <DiagnosticItem key={item.id} item={item} labels={labels} selected={selected?.id === item.id} onSelect={() => choose(item.id)} />) : <EmptyState title={labels.empty ?? "Нет компонентов"} description="" />}</div>}
       {!mobile && (details || <EmptyState title={labels.empty ?? "Нет компонентов"} description="" />)}
     </div>}
     {mobile && sheetOpen && selected && <div className="orb:min-w-0"><Button variant="ghost" onClick={() => setSheetOpen(false)}>К списку компонентов</Button>{details}</div>}
+    </>}
     {children}
   </div>;
 }
