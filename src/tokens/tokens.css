@@ -128,6 +128,16 @@
     --z-scrim: 300;
     --z-dialog: 310;
     --z-dialog-popover: 320;
+    --overlay-layer-step: 30;
+    --overlay-blur: var(--elevated-blur);
+    --overlay-saturation: var(--elevated-saturation);
+    --overlay-radius: 16px;
+    --overlay-offset: 6px;
+    --overlay-duration: 180ms;
+    --overlay-bg: var(--elevated-bg);
+    --overlay-fallback: var(--elevated-fallback);
+    --overlay-border: var(--elevated-border);
+    --overlay-shadow: var(--elevated-shadow);
     --z-tooltip: 400;
     --z-toast: 500;
 

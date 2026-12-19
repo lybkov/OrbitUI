@@ -1,3 +1,4 @@
+import { installOverlayGeometry } from "./overlayGeometry";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -75,3 +76,5 @@ describe("OrbitUI 0.23.0 AppShell R16.1", () => {
     expect(screen.getByText("Хранилище")).toBeInTheDocument();
   });
 });
+
+installOverlayGeometry();

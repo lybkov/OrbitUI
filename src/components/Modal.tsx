@@ -10,7 +10,7 @@ import {
   useState,
 } from "react";
 import { cn } from "../lib/cn";
-import { OverlayLayerContext, useOverlayLayer } from "../lib/overlayLayer";
+import { OverlayLayerContext, overlayDialogLayer, useOverlayLayer } from "../lib/overlayLayer";
 import { useScrollLock } from "../lib/scrollLock";
 
 export function useIsMobileViewport(): boolean {
@@ -122,9 +122,7 @@ export function Modal({
     return registerParentChildLayer();
   }, [open, registerParentChildLayer]);
   const depth = parentLayer.depth > 0 ? parentLayer.depth + 1 : nested ? 2 : 1;
-  const scrimZ = 300 + (depth - 1) * 30;
-  const dialogZ = scrimZ + 10;
-  const popupZ = dialogZ + 10;
+  const { scrimZ, dialogZ, popupZ } = overlayDialogLayer(depth);
   return (
     <DialogPrimitive.Root
       open={open}
@@ -284,9 +282,7 @@ export function BottomSheet({
     return registerParentChildLayer();
   }, [open, registerParentChildLayer]);
   const depth = parentLayer.depth > 0 ? parentLayer.depth + 1 : nested ? 2 : 1;
-  const scrimZ = 300 + (depth - 1) * 30;
-  const dialogZ = scrimZ + 10;
-  const popupZ = dialogZ + 10;
+  const { scrimZ, dialogZ, popupZ } = overlayDialogLayer(depth);
   return (
     <DialogPrimitive.Root
       open={open}

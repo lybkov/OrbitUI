@@ -219,6 +219,9 @@ export {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
 } from "./components/DropdownMenu";
 export {
   ErrorPage,
@@ -421,3 +424,5 @@ export type { CardDensity, CardRadius } from "./components/Card";
 export type { MetricSecondaryItem } from "./components/MetricCard";
 
 export { IdentityDesigner, IdentityIconPreview, type IconComposition, type IdentityDesignerProps } from "./components/IdentityDesigner";
+
+export * from "./components/ContextMenu";

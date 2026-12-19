@@ -1,5 +1,14 @@
 ## 0.24.0 — R18 App Identity Designer
 
+## 0.25.0 — R18.1
+
+- Unified existing overlay geometry, Liquid Glass tokens, motion, detached-anchor handling and shared dialog/search stacking; added standard Context Menu and nested Dropdown exports.
+- Consolidated ProfileMenu/UserProfile/mobile profile content; current avatar, safe Auth link, logout; appearance controls stay in settings.
+- Redesigned diagnostic summary/list/details/search/mobile flow; typed display fields, locale/time zone, collapsible technical details.
+- Fixed Sidebar prefix matching that activated independent endpoints; retained independent group expansion, scoped settings navigation and one Header title.
+- Added compact SettingsSectionLink card mode. No Foundation business logic or Auth changes.
+
+
 - Add controlled IdentityDesigner and IdentityIconPreview public components for library icons, initials, SVG/PNG uploads, colors, gradients, geometry and maskable previews.
 - Keep persistence, image validation/generation, permissions and PWA lifecycle in Foundation; OrbitUI receives configuration and callbacks only.
 - Preserve the existing AppShell and AppIcon contracts.

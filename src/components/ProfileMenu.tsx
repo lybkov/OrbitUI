@@ -1,12 +1,14 @@
-import { Check, LogOut, Monitor, Moon, Sun } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { ReactNode, useState } from "react";
-import { cn } from "../lib/cn";
-import { ThemeMode, useTheme } from "../theme/ThemeProvider";
+import { Avatar } from "./Avatar";
 import { Popover } from "./Popover";
 
 export interface ProfileMenuProps {
   userName: string;
   roleLabel?: string;
+  avatarUrl?: string | null;
+  profileUrl?: string;
+  onEditProfile?: () => void;
   onLogout: () => void;
   trigger: ReactNode;
   side?: "top" | "right" | "bottom" | "left";
@@ -14,117 +16,25 @@ export interface ProfileMenuProps {
 }
 
 export function getUserInitials(name?: string | null): string {
-  const clean = name?.trim();
-  if (!clean) return "П";
-  const parts = clean.split(/\s+/);
-  if (parts.length >= 2) {
-    return `${parts[0]?.[0] ?? ""}${parts[1]?.[0] ?? ""}`.toUpperCase() || "П";
-  }
-  return (parts[0]?.[0] ?? "П").toUpperCase();
+  const parts = name?.trim().split(/\s+/).filter(Boolean) ?? [];
+  return (parts.length > 1 ? `${parts[0]?.[0] ?? ""}${parts[1]?.[0] ?? ""}` : parts[0]?.[0] ?? "П").toUpperCase();
 }
 
-export function ProfileMenu({
-  userName,
-  roleLabel = "Учётная запись",
-  onLogout,
-  trigger,
-  side = "right",
-  align = "end",
-}: ProfileMenuProps) {
+export function ProfileMenuContent({ userName, roleLabel = "Учётная запись", avatarUrl, profileUrl, onEditProfile, onLogout }: Omit<ProfileMenuProps, "trigger" | "side" | "align">) {
+  let safeUrl: string | undefined;
+  try { const url = new URL(profileUrl ?? ""); if (url.protocol === "https:" && !url.username && !url.password) safeUrl = url.href; } catch { /* Optional account link. */ }
+  const profile = <><Avatar name={userName} src={avatarUrl} size="sm" /><span className="orb:min-w-0 orb:flex-1"><span className="orb:block orb:font-semibold orb:truncate">{userName}</span><span className="orb:block orb:text-xs orb:text-[var(--muted)] orb:truncate">{roleLabel}</span></span></>;
+  const style = "orb:w-full orb:min-h-12 orb:flex orb:items-center orb:gap-3 orb:p-2 orb:rounded-[var(--r-md)] orb:text-left orb:text-sm orb:text-[var(--text)] orb:hover:bg-[var(--input)]";
+  return <div className="orb:space-y-2">
+    {safeUrl ? <a href={safeUrl} target="_blank" rel="noopener noreferrer" className={style}>{profile}</a> : <button type="button" className={style} onClick={onEditProfile} disabled={!onEditProfile}>{profile}</button>}
+    <div role="separator" className="orb:h-px orb:bg-[var(--divider)]" />
+    <button type="button" onClick={onLogout} className="orb:w-full orb:min-h-12 orb:flex orb:items-center orb:gap-3 orb:p-2 orb:rounded-[var(--r-md)] orb:text-sm orb:text-[var(--danger)] orb:hover:bg-[var(--input)]"><LogOut size={18} aria-hidden="true" />Выйти</button>
+  </div>;
+}
+
+export function ProfileMenu({ trigger, side = "right", align = "end", ...props }: ProfileMenuProps) {
   const [open, setOpen] = useState(false);
-  const { theme, resolvedTheme, setThemeMode } = useTheme();
-
-  const themeOptions: { id: ThemeMode; label: string; sub?: string; icon: typeof Sun }[] = [
-    { id: "light", label: "Светлая", icon: Sun },
-    { id: "dark", label: "Тёмная", icon: Moon },
-    {
-      id: "system",
-      label: "Системная",
-      sub: resolvedTheme === "dark" ? "Тёмная" : "Светлая",
-      icon: Monitor,
-    },
-  ];
-
-  return (
-    <Popover
-      open={open}
-      onOpenChange={setOpen}
-      side={side}
-      align={align}
-      trigger={trigger}
-      className="orb:w-[260px] orb:!p-2.5 orb:!rounded-[16px]"
-    >
-      <div className="orb:space-y-1.5">
-        <div className="orb:flex orb:items-center orb:gap-2.5 orb:px-2 orb:py-1.5">
-          <span
-            aria-hidden="true"
-            className="orb:w-8 orb:h-8 orb:rounded-full orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:text-[13px] orb:font-semibold orb:inline-flex orb:items-center orb:justify-center orb:shrink-0"
-          >
-            {getUserInitials(userName)}
-          </span>
-          <div className="orb:min-w-0">
-            <p className="orb:text-[14px] orb:leading-[18px] orb:font-semibold orb:text-[var(--text)] orb:truncate">
-              {userName}
-            </p>
-            <p className="orb:text-[12px] orb:leading-[16px] orb:text-[var(--muted)] orb:truncate">
-              {roleLabel}
-            </p>
-          </div>
-        </div>
-
-        <div className="orb:h-px orb:bg-[var(--divider)]" />
-
-        <p className="orb:px-2 orb:pt-1 orb:text-[12px] orb:leading-[16px] orb:font-medium orb:text-[var(--muted)]">
-          Оформление
-        </p>
-
-        <div className="orb:space-y-0.5" role="radiogroup" aria-label="Выбор темы">
-          {themeOptions.map((opt) => {
-            const Icon = opt.icon;
-            const active = theme === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => setThemeMode(opt.id)}
-                className={cn(
-                  "orb:w-full orb:min-h-[44px] orb:px-2.5 orb:rounded-[10px] orb:flex orb:items-center orb:gap-2.5 orb:text-left orb:transition-colors orb:cursor-pointer",
-                  active
-                    ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:font-medium"
-                    : "orb:text-[var(--text)] orb:hover:bg-[var(--input)]",
-                )}
-              >
-                <Icon className="orb:w-5 orb:h-5 orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span className="orb:flex-1 orb:min-w-0 orb:text-[14px] orb:leading-[20px] orb:truncate">
-                  {opt.label}
-                  {opt.sub && (
-                    <span className="orb:ml-1.5 orb:text-[12px] orb:font-normal orb:text-[var(--muted)]">
-                      ({opt.sub})
-                    </span>
-                  )}
-                </span>
-                {active && <Check className="orb:w-4 orb:h-4 orb:shrink-0" strokeWidth={2} aria-hidden="true" />}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="orb:h-px orb:bg-[var(--divider)]" />
-
-        <button
-          type="button"
-          onClick={() => {
-            setOpen(false);
-            onLogout();
-          }}
-          className="orb:w-full orb:min-h-[44px] orb:px-2.5 orb:rounded-[10px] orb:flex orb:items-center orb:gap-2.5 orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--danger)] orb:hover:bg-[var(--icon-danger-bg)]/55 orb:transition-colors orb:cursor-pointer"
-        >
-          <LogOut className="orb:w-5 orb:h-5 orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <span>Выйти</span>
-        </button>
-      </div>
-    </Popover>
-  );
+  return <Popover open={open} onOpenChange={setOpen} trigger={trigger} side={side} align={align} className="orb:w-[260px] orb:p-2.5">
+    <ProfileMenuContent {...props} onLogout={() => { setOpen(false); props.onLogout(); }} />
+  </Popover>;
 }

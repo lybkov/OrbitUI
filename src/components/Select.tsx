@@ -3,7 +3,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { Children, forwardRef, isValidElement, ReactNode, useId, useState } from "react";
 import { InlineLoader } from "./FluidLoader";
 import { cn } from "../lib/cn";
-import { useOverlayLayer } from "../lib/overlayLayer";
+import { overlayGeometry, useOverlayAnchor, useOverlayLayer } from "../lib/overlayLayer";
 
 const EMPTY_SENTINEL = "__orb_empty__";
 
@@ -118,8 +118,10 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     onChange?.({ target: { value: nextValue, name } });
   };
 
+  const [open, setOpen] = useState(false);
+  const anchor = useOverlayAnchor(open, () => setOpen(false));
   const selectEl = (
-    <SelectPrimitive.Root
+    <SelectPrimitive.Root open={open} onOpenChange={setOpen}
       value={internalValue}
       defaultValue={internalDefaultValue}
       disabled={disabled || loading}
@@ -128,7 +130,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       onValueChange={handleValueChange}
     >
       <SelectPrimitive.Trigger
-        ref={ref}
+        ref={node => { anchor.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
         id={selectId}
         aria-label={ariaLabel}
         data-select-variant={variant}
@@ -163,10 +165,9 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       <SelectPrimitive.Portal container={portalContainer ?? undefined}>
         <SelectPrimitive.Content
           position="popper"
-          sideOffset={6}
-          collisionPadding={12}
+          {...overlayGeometry}
           style={{ zIndex }}
-          className="orb-popover orb-select-menu orb:min-w-[var(--radix-select-trigger-width)] orb:max-w-[min(420px,calc(100vw-24px))] orb:max-h-[min(360px,var(--radix-select-content-available-height))] orb:rounded-[14px] orb:p-[6px] orb:outline-none orb:overflow-hidden"
+          className="orb-popover orb-select-menu orb:min-w-[var(--radix-select-trigger-width)] orb:max-w-[min(420px,calc(100vw-24px))] orb:max-h-[min(360px,var(--radix-select-content-available-height))] orb:p-[6px] orb:outline-none orb:overflow-hidden"
         >
           <SelectPrimitive.Viewport className="orb:p-0.5 orb:max-h-[min(340px,var(--radix-select-content-available-height))] orb:overflow-y-auto orb-scrollbar">
             {groups.map((group, groupIndex) => <SelectPrimitive.Group key={groupIndex}>

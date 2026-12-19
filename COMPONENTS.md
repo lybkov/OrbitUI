@@ -32,3 +32,11 @@
 - `LogViewer`: `LogLevel = "debug" | "info" | "warn" | "error" | "critical"`, compact/table view toggle, entry detail & clipboard copy.
 
 Полный каталог остальных 50+ компонентов см. в [ORBITUI.md](./ORBITUI.md).
+
+## R18.1 — standard interfaces (0.25.0)
+
+ProfileMenu/UserProfile share compact Auth profile content. Popover, menus, Select, Tooltip and dialog/search
+surfaces share overlayLayer and --overlay-* tokens. ContextMenu and nested Dropdown menus are public.
+DiagnosticsPage supports structured DiagnosticRecord.fields, local component search, five state filters,
+locale/timeZone and sequential mobile details. AppShell/navigationPath and SettingsSectionLink variant="card"
+provide scoped system navigation. Full contracts and migration: [README](README.md#r181--universal-overlays-and-system-workspaces-0250), [MIGRATION](MIGRATION.md).

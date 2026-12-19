@@ -10,3 +10,7 @@
 | Typography | Classic | `Heading` (`28/20/16 px`, `600`), `Text` (`14 px`, `400`), `Caption` (`12 px`, `400`), `Metric` (`28 px`, `600`), `Mono` (`13 px`, `400`), WCAG AA |
 | Design Tokens | Normal | Единый контракт CSS-переменных и TS-констант `ORBIT_TOKENS` |
 | Integration | Обязательный | Единый источник дизайна; контроль через `orbitui audit` |
+
+### Overlay standard R18.1
+
+Liquid Glass, 16px radius, 6px anchor offset, 180ms side-aware animation, no arrows. All surfaces use --overlay-* tokens, reduced motion/transparency and opaque fallback. Dialog/search layers use overlayLayer; positioning remains centered/bottom/anchored as appropriate.

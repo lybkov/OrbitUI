@@ -498,3 +498,11 @@ Use `?workspaceDemo=1` in the showcase for controlled examples; its data is synt
 - **Breadcrumbs**: `<Breadcrumbs items={[{ label: "Приложения", href: "/admin/applications" }, { label: "My" }]} maxItems={4} />` — навигационная цепочка со сворачиванием промежуточных пунктов в многоточие.
 - **CodeBlock**: `<CodeBlock code={json} language="json" filename="config.json" lineNumbers collapsible masked />` — безопасная подсветка синтаксиса без `dangerouslySetInnerHTML`, однострочный режим (`singleLine`), копирование (заблокировано для скрытых секретов) и обработка ошибок буфера обмена (`onCopyError`).
 - **KeyValueList**: `<KeyValueList items={[...]} groups={[...]} embedded />` — единая карточка параметров (или встраиваемый список без внешней рамки при `embedded`) с приоритетом маскирования секретов над `badge`/кастомными элементами.
+
+## R18.1 — standard interfaces (0.25.0)
+
+ProfileMenu/UserProfile share compact Auth profile content. Popover, menus, Select, Tooltip and dialog/search
+surfaces share overlayLayer and --overlay-* tokens. ContextMenu and nested Dropdown menus are public.
+DiagnosticsPage supports structured DiagnosticRecord.fields, local component search, five state filters,
+locale/timeZone and sequential mobile details. AppShell/navigationPath and SettingsSectionLink variant="card"
+provide scoped system navigation. Full contracts and migration: [README](README.md#r181--universal-overlays-and-system-workspaces-0250), [MIGRATION](MIGRATION.md).

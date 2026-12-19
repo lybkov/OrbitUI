@@ -1,5 +1,6 @@
+import { PageTitleContext } from "../lib/navigation";
 import { ArrowLeft } from "lucide-react";
-import { ReactNode } from "react";
+import { ReactNode, useContext } from "react";
 import { cn } from "../lib/cn";
 import { BreadcrumbItem, Breadcrumbs } from "./Breadcrumbs";
 import { Button } from "./Button";
@@ -29,6 +30,7 @@ export function PageHeading({
   headingLevel = 1,
   className,
 }: PageHeadingProps) {
+  const headerTitle = useContext(PageTitleContext);
   const HeadingTag = headingLevel === 2 ? "h2" : "h1";
   return (
     <header
@@ -52,9 +54,9 @@ export function PageHeading({
                 {eyebrow}
               </p>
             )}
-            <HeadingTag className="orb:m-0 orb:text-[28px] orb:leading-[34px] orb:font-semibold orb:tracking-[-0.02em] orb:text-[var(--heading)] orb:break-words">
+            {headerTitle !== title && <HeadingTag className="orb:m-0 orb:text-[28px] orb:leading-[34px] orb:font-semibold orb:tracking-[-0.02em] orb:text-[var(--heading)] orb:break-words">
               {title}
-            </HeadingTag>
+            </HeadingTag>}
             {description && (
               <p className="orb:mt-1 orb:mb-0 orb:text-[14px] orb:leading-[20px] orb:text-[var(--secondary)]">
                 {description}

@@ -82,32 +82,32 @@
     display: flex;
     flex-direction: column;
     padding: var(--pad);
-    border-radius: var(--r-xl);
-    border: 1px solid var(--modal-border);
-    background: var(--modal-fallback);
-    box-shadow: var(--modal-shadow);
+    border-radius: var(--overlay-radius);
+    border: 1px solid var(--overlay-border);
+    background: var(--overlay-fallback);
+    box-shadow: var(--overlay-shadow);
     color: var(--text);
     min-width: 0;
-    animation: orb-modal-in var(--normal) var(--ease);
+    animation: orb-modal-in var(--overlay-duration) var(--ease);
   }
 
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .modal-panel {
-      background: var(--modal-bg);
-      -webkit-backdrop-filter: blur(var(--modal-blur)) saturate(var(--modal-saturation));
-      backdrop-filter: blur(var(--modal-blur)) saturate(var(--modal-saturation));
+      background: var(--overlay-bg);
+      -webkit-backdrop-filter: blur(var(--overlay-blur)) saturate(var(--overlay-saturation));
+      backdrop-filter: blur(var(--overlay-blur)) saturate(var(--overlay-saturation));
     }
   }
 
   [data-glass="off"] .modal-panel {
-    background: var(--modal-fallback);
+    background: var(--overlay-fallback);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 
   @media (prefers-reduced-transparency: reduce) {
     .modal-panel {
-      background: var(--modal-fallback);
+      background: var(--overlay-fallback);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
@@ -134,69 +134,55 @@
     }
   }
 
-  .orb-popover {
-    background: var(--elevated-fallback);
-    border: 1px solid var(--elevated-border);
-    box-shadow: var(--elevated-shadow);
-    border-radius: var(--r-lg);
+  .orb-popover, .orb-tooltip {
+    background: var(--overlay-fallback);
+    border: 1px solid var(--overlay-border);
+    box-shadow: var(--overlay-shadow);
+    border-radius: var(--overlay-radius);
     color: var(--text);
   }
 
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .orb-popover {
-      background: var(--elevated-bg);
-      -webkit-backdrop-filter: blur(var(--elevated-blur)) saturate(var(--elevated-saturation));
-      backdrop-filter: blur(var(--elevated-blur)) saturate(var(--elevated-saturation));
+    .orb-popover, .orb-tooltip {
+      background: var(--overlay-bg);
+      -webkit-backdrop-filter: blur(var(--overlay-blur)) saturate(var(--overlay-saturation));
+      backdrop-filter: blur(var(--overlay-blur)) saturate(var(--overlay-saturation));
     }
   }
 
-  [data-glass="off"] .orb-popover {
-    background: var(--elevated-fallback);
+  [data-glass="off"] .orb-popover, [data-glass="off"] .orb-tooltip {
+    background: var(--overlay-fallback);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    .orb-popover {
-      background: var(--elevated-fallback);
+    .orb-popover, .orb-tooltip {
+      background: var(--overlay-fallback);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
   }
 
-  .orb-select-menu[data-state="open"] { animation: orb-select-in var(--normal) var(--ease); }
-  .orb-select-menu[data-state="closed"] { animation: orb-select-out var(--fast) var(--ease); }
-  @keyframes orb-select-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes orb-select-out { from { opacity: 1; } to { opacity: 0; } }
-
-  .orb-tooltip {
-    background: var(--elevated-fallback);
-    border: 1px solid var(--elevated-border);
-    box-shadow: var(--tooltip-shadow);
-    color: var(--text);
+  .orb-popover, .orb-tooltip {
+    --overlay-x: 0px;
+    --overlay-y: 0px;
+    max-width: calc(100vw - 24px);
+    max-height: min(var(--radix-popover-content-available-height, var(--radix-dropdown-menu-content-available-height, var(--radix-select-content-available-height, var(--radix-context-menu-content-available-height, 85dvh)))), 85dvh);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    transform-origin: var(--radix-popover-content-transform-origin, var(--radix-dropdown-menu-content-transform-origin, var(--radix-select-content-transform-origin, var(--radix-context-menu-content-transform-origin, var(--radix-tooltip-content-transform-origin)))));
   }
-
-  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .orb-tooltip {
-      background: var(--elevated-bg);
-      -webkit-backdrop-filter: blur(var(--elevated-blur)) saturate(var(--elevated-saturation));
-      backdrop-filter: blur(var(--elevated-blur)) saturate(var(--elevated-saturation));
-    }
-  }
-
-  [data-glass="off"] .orb-tooltip {
-    background: var(--elevated-fallback);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .orb-tooltip {
-      background: var(--elevated-fallback);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
+  .orb-popover[data-side="bottom"], .orb-tooltip[data-side="bottom"] { --overlay-y: -4px; }
+  .orb-popover[data-side="top"], .orb-tooltip[data-side="top"] { --overlay-y: 4px; }
+  .orb-popover[data-side="right"], .orb-tooltip[data-side="right"] { --overlay-x: -4px; }
+  .orb-popover[data-side="left"], .orb-tooltip[data-side="left"] { --overlay-x: 4px; }
+  .orb-popover[data-state="open"], .orb-tooltip[data-state="delayed-open"], .orb-tooltip[data-state="instant-open"] { animation: orb-overlay-in var(--overlay-duration) var(--ease); }
+  .orb-popover[data-state="closed"], .orb-tooltip[data-state="closed"] { animation: orb-overlay-out var(--overlay-duration) var(--ease); }
+  @keyframes orb-overlay-in { from { opacity: 0; transform: translate(var(--overlay-x), var(--overlay-y)) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes orb-overlay-out { to { opacity: 0; transform: translate(var(--overlay-x), var(--overlay-y)) scale(.97); } }
+  [aria-haspopup][data-state="open"], [aria-describedby][data-state="delayed-open"] { background-color: var(--accent-soft); color: var(--accent-ink); }
+  @media (prefers-reduced-motion: reduce) { .orb-popover, .orb-tooltip { animation: none !important; } }
 
   .orb-dock {
     background: var(--glass-fallback);
@@ -293,4 +279,8 @@
   [data-animations="off"] .orbit-fluid-shape {
     animation: none !important;
   }
+  .orb-diagnostic-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .orb-diagnostic-summary > :last-child { grid-column: 1 / -1; }
+  @media (min-width: 1024px) { .orb-diagnostic-summary { grid-template-columns: repeat(5, minmax(0, 1fr)); } .orb-diagnostic-summary > :last-child { grid-column: auto; } }
+
 }

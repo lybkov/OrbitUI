@@ -1,3 +1,4 @@
+import { overlayDialogLayer } from "../lib/overlayLayer";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ArrowUpRight, Check, ChevronRight, CornerDownLeft, RefreshCw, Search, X } from "lucide-react";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -235,10 +236,14 @@ export function GlobalSearchProvider({
     skipRestoreFocusRef.current = false;
   }, []);
 
+  const [layerDepth, setLayerDepth] = useState(1);
+  const searchLayer = overlayDialogLayer(layerDepth);
   const setSearchOpen = useCallback(
     (nextOpen: boolean) => {
       if (nextOpen && !openRef.current) {
         captureFocusOrigin();
+        const origin = document.activeElement?.closest<HTMLElement>("[data-layer-depth]");
+        setLayerDepth(Number(origin?.dataset.layerDepth ?? 0) + 1);
       }
       setOpen(nextOpen);
     },
@@ -738,6 +743,7 @@ export function GlobalSearchProvider({
             aria-label="Глобальный поиск"
             onKeyDown={handleKeyDown}
             style={{
+              zIndex: searchLayer.dialogZ,
               top: `${vvTop}px`,
               height: vvHeight ? `${vvHeight}px` : "100dvh",
             }}
@@ -788,10 +794,11 @@ export function GlobalSearchProvider({
 
       <DialogPrimitive.Root open={open && !isMobile} onOpenChange={setSearchOpen}>
         <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="modal-overlay" />
-          <div className="modal-positioner orb:!items-start orb:pt-[5vh] orb:md:pt-[10vh]">
+          <DialogPrimitive.Overlay className="modal-overlay" style={{ zIndex: searchLayer.scrimZ }} />
+          <div style={{ zIndex: searchLayer.dialogZ }} className="modal-positioner orb:!items-start orb:pt-[5vh] orb:md:pt-[10vh]">
             <DialogPrimitive.Content
               ref={dialogContentRef}
+              data-layer-depth={layerDepth}
               aria-label="Глобальный поиск"
               onKeyDown={handleKeyDown}
               onOpenAutoFocus={(e) => {

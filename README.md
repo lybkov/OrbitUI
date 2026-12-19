@@ -229,3 +229,39 @@ safe upload handling, persistent configuration, save/cancel/reset and resource g
 `IdentityIconPreview` supports normal and maskable rendering. Library symbols come from the public
 `APP_IDENTITY_ICONS` catalog. Light/dark variants are separate IconComposition values.
 No external image-generation service or Foundation-specific API is used by these components.
+
+## R18.1 — universal overlays and system workspaces (0.25.0)
+
+| Surface | Shared mechanism |
+| --- | --- |
+| Popover, ProfileMenu/UserProfile, ServiceSwitcher, SystemStatusPopover, DatePicker, MultiSelect | Existing Radix Popover / overlayLayer |
+| Dropdown, Context Menu, nested menus | Radix menu stack, shared geometry/materials and portal layer |
+| Select, Tooltip, ActionMenu | Existing Radix positioning, shared geometry/materials/layer |
+| Modal, BottomSheet, Global Search | Shared dialog layer calculation and visual tokens; own centered/bottom/search positioning |
+
+Anchored geometry: 6px offset, 12px viewport collision padding, automatic flip/shift/scroll/resize,
+no arrow. Liquid Glass uses --overlay-radius=16px, --overlay-duration=180ms, --overlay-bg/fallback/border/shadow/blur/saturation.
+Animations originate at the real data-side/transform origin; reduced motion and opaque fallback remain available.
+Popover/Select/Dropdown/Tooltip close when their anchor is removed/hidden. Nested layers retain focus/Escape priority.
+ContextMenu/ContextMenuTrigger/Content/Item/Sub/SubTrigger/SubContent use the same material at the invocation point;
+DropdownMenuSub/SubTrigger/SubContent add standard nested menus. Context Menu2.4.4 deliberately shares the
+existing Radix menu2.2.4/dismissable-layer1.2.4 stack; lock files are part of the release.
+
+ProfileMenu now contains only one clickable avatar/name/role block, a separator and logout.
+Use userName/roleLabel/avatarUrl, safe HTTPS profileUrl (opens _blank with noopener noreferrer), onLogout,
+and optionally legacy onEditProfile callback. UserProfile composes this component; Sidebar click opens it.
+Theme controls belong to Appearance settings. editProfileLabel remains accepted for source compatibility,
+but no separate edit action is rendered. Foundation supplies refreshed Auth data and safe account navigation.
+
+DiagnosticsPage offers five compact interactive state cards (click again to clear), component-local search,
+independently scrollable list, persistent selection and sequential mobile details/back. Pass summary and check/export
+handlers, locale/timeZone and heading=false when AppShell owns the title. DiagnosticRecord.fields accepts
+DiagnosticDisplayField[] (key/label/value/children) prepared by Foundation/provider-owned descriptors;
+raw details/code remain collapsible. Empty timing/error fields are omitted. History uses the same locale/time zone.
+No API/auth/storage logic was added to OrbitUI. Sensitive data must be removed by the supplying Foundation layer.
+
+AppShell selects one most-specific endpoint per navigation surface; group expansion is separate from route selection.
+Use navigationPath for the menu scope while activePath remains the real route (for system tools in Settings).
+PageHeading automatically omits a title already displayed by AppShell, retaining descriptions/actions/back.
+SettingsSectionLink variant="card" provides a compact standard system-tool link; existing row mode is unchanged.
+Visual acceptance remains with the application owner; no manual browser checks are part of this release.

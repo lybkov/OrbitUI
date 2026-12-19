@@ -7,3 +7,7 @@
 5. Оберните страницы в `PageContainer` + `PageHeading` + `PageSection`, а панели действий — в `ActionBar`.
 6. Замените ручные карточки метрик на `MetricCard` (Horizontal) и `SectionCard`.
 7. Запустите `npx orbitui audit --dir .` и убедитесь, что подтверждённых нарушений `0`.
+
+## 0.25.0
+
+Profile theme actions and the separate profile-edit row are removed intentionally. Keep Appearance settings; pass profileUrl/avatarUrl/onLogout (legacy onEditProfile still works). Use DiagnosticRecord.fields for readable structured details and raw details for collapsible technical data. Mobile details are sequential, with Back. navigationPath optionally scopes system routes to Settings while preserving activePath/deep links. No application-local Sidebar/menu/diagnostics copies are needed.

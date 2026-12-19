@@ -1,23 +1,21 @@
 import {
   ChevronDown,
   ChevronRight,
-  LogOut,
   LucideIcon,
-  Monitor,
-  Moon,
   MoreHorizontal,
+  Sun,
+  Moon,
+  Monitor,
   PanelLeftClose,
   PanelLeftOpen,
-  Pencil,
   Search,
   Settings,
   Star,
-  Sun,
 } from "lucide-react";
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../lib/cn";
-import { OrbitNavigationContext } from "../lib/navigation";
-import { ThemeMode, useOptionalTheme, useTheme } from "../theme/ThemeProvider";
+import { OrbitNavigationContext, PageTitleContext } from "../lib/navigation";
+import { useTheme } from "../theme/ThemeProvider";
 import {
   GlobalSearchProvider,
   SearchEntry,
@@ -25,7 +23,8 @@ import {
   useGlobalSearch,
 } from "./GlobalSearch";
 import { BottomSheet } from "./Modal";
-import { Avatar } from "./Avatar";
+import { ProfileMenuContent } from "./ProfileMenu";
+import { Popover } from "./Popover";
 import { UserProfile } from "./UserProfile";
 import { ServiceState, ServiceStatus, ServiceStatusProps } from "./ServiceStatus";
 import { DEFAULT_SERVICE_MENU_API_URL, ServiceSwitcher } from "./ServiceSwitcher";
@@ -68,6 +67,7 @@ export interface AppShellProps {
   navigation?: AppNavItem[];
   showNavigationGroupLabels?: boolean;
   activePath?: string;
+  navigationPath?: string;
   onNavigate?: (to: string, item?: AppNavItem) => void;
   searchProvider?: SearchProvider | SearchProvider[];
   searchProviders?: SearchProvider[];
@@ -279,31 +279,14 @@ function OrbitSidebar({
   onToggleFavorite?: (id: string) => void;
 }) {
   const { mainItems, customBottomItems, settingsItem, allItems } = nav;
-  const [popoverState, setPopoverState] = useState<{ item: AppNavItem; top: number; left: number } | null>(null);
+  const activeId = findMostSpecificActiveItem(allItems, currentPath.split(/[?#]/)[0] || "/")?.id;
+  const [popoverState, setPopoverState] = useState<{ item: AppNavItem } | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
-  const popoverRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!sidebarCollapsed) setPopoverState(null);
   }, [sidebarCollapsed]);
 
-  useEffect(() => {
-    if (!popoverState) return;
-    const onPointerDown = (e: MouseEvent) => {
-      const target = e.target as Node | null;
-      if (popoverRef.current?.contains(target)) return;
-      setPopoverState(null);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPopoverState(null);
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [popoverState]);
 
   const favoriteSet = useMemo(() => new Set(favoriteNavIds), [favoriteNavIds]);
   const favoriteItems = useMemo(
@@ -334,10 +317,10 @@ function OrbitSidebar({
   const renderPopoverChildren = (items: AppNavItem[], depth = 0): ReactNode =>
     items.map((child) => {
       const Icon = child.icon;
-      const active = isNavItemActive(child, currentPath);
+      const active = child.id === activeId;
       return (
         <div key={child.id} className="orb:flex orb:flex-col orb:gap-0.5">
-          <button
+          <button role="menuitem"
             type="button"
             onClick={() => {
               onSelect(child);
@@ -366,7 +349,7 @@ function OrbitSidebar({
     const hasChildren = Boolean(item.children?.length);
     const hasOwnRoute = Boolean(item.to || item.href || item.onClick);
     const isExpanded = hasChildren && expandedIds.has(item.id);
-    const isActive = isNavItemActive(item, currentPath) || (sidebarCollapsed && hasActiveDescendant(item, currentPath));
+    const isActive = !keyPrefix && item.id === activeId;
     const badgeCount = item.badge ?? 0;
     const badge =
       badgeCount > 0 ? (
@@ -411,12 +394,9 @@ function OrbitSidebar({
           type="button"
           data-orb-nav-btn="true"
           title={item.label}
-          onClick={(e) => {
+          onClick={() => {
             if (hasChildren && sidebarCollapsed) {
-              const rect = e.currentTarget.getBoundingClientRect();
-              setPopoverState((prev) =>
-                prev?.item.id === item.id ? null : { item, top: rect.top, left: rect.right + 12 },
-              );
+
               return;
             }
             if (hasChildren && !hasOwnRoute) {
@@ -436,7 +416,7 @@ function OrbitSidebar({
               onToggleExpand(item.id);
             }
           }}
-          aria-current={isNavItemActive(item, currentPath) ? "page" : undefined}
+          aria-current={isActive ? "page" : undefined}
           aria-expanded={
             hasChildren && !splitToggle
               ? sidebarCollapsed
@@ -532,11 +512,17 @@ function OrbitSidebar({
       </div>
     );
 
-    const node = (
-      <Tooltip key={`${keyPrefix}${item.id}`} content={item.label} side="right">
-        {btn}
-      </Tooltip>
-    );
+    const node = hasChildren && sidebarCollapsed ? (
+      <Popover key={`${keyPrefix}${item.id}`} open={popoverState?.item.id === item.id}
+        onOpenChange={open => setPopoverState(open ? { item } : null)} trigger={btn.props.children[0]} side="right" align="start" className="orb:w-[220px] orb:p-2">
+        <div role="menu" aria-label={item.label} onKeyDown={event => {
+          const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
+          const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+          const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : event.key === "ArrowDown" ? (index + 1) % buttons.length : event.key === "ArrowUp" ? (index - 1 + buttons.length) % buttons.length : null;
+          if (next !== null) { event.preventDefault(); buttons[next]?.focus(); }
+        }}>{renderPopoverChildren(item.children ?? [])}</div>
+      </Popover>
+    ) : <Tooltip key={`${keyPrefix}${item.id}`} content={item.label} side="right">{btn}</Tooltip>;
 
     if (!hasChildren || sidebarCollapsed || !isExpanded) {
       return node;
@@ -616,25 +602,6 @@ function OrbitSidebar({
         {renderGroupedMainItems()}
       </nav>
 
-      {sidebarCollapsed && popoverState && (
-        <div
-          ref={popoverRef}
-          role="menu"
-          aria-label={popoverState.item.label}
-          style={{
-            top: `${Math.min(popoverState.top, (typeof window !== "undefined" ? window.innerHeight : 800) - 240)}px`,
-            left: `${popoverState.left}px`,
-          }}
-          className="orb:fixed orb:z-[calc(var(--z-shell)+10)] orb:w-[220px] orb:max-h-[320px] orb:overflow-y-auto orb-scrollbar orb:rounded-[20px] glass orb:p-2 orb:shadow-xl"
-        >
-          <div className="orb:px-3 orb:py-1.5 orb:text-[12px] orb:font-semibold orb:text-[var(--muted)] orb:truncate">
-            {popoverState.item.label}
-          </div>
-          <div className="orb:flex orb:flex-col orb:gap-0.5">
-            {renderPopoverChildren(popoverState.item.children ?? [])}
-          </div>
-        </div>
-      )}
 
       <div
         className={cn(
@@ -708,9 +675,7 @@ function OrbitMobileNav({
   hidden: boolean;
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
-  const themeCtx = useOptionalTheme();
-  const theme = themeCtx?.theme ?? "system";
-  const setThemeMode = themeCtx?.setThemeMode ?? (() => {});
+  const activeId = findMostSpecificActiveItem(nav.allItems, currentPath.split(/[?#]/)[0] || "/")?.id;
 
   if (hidden) return null;
 
@@ -727,14 +692,9 @@ function OrbitMobileNav({
   ];
   const overflowBadge = overflowItems.reduce((sum, entry) => sum + (entry.item.badge ?? 0), 0);
   const isMoreActive =
-    overflowItems.some((entry) => isNavItemActive(entry.item, currentPath)) ||
+    overflowItems.some((entry) => entry.item.id === activeId) ||
     dockItems.some((item) => hasActiveDescendant(item, currentPath));
 
-  const themeOptions: { id: ThemeMode; label: string; icon: typeof Sun }[] = [
-    { id: "light", label: "Светлая", icon: Sun },
-    { id: "dark", label: "Тёмная", icon: Moon },
-    { id: "system", label: "Системная", icon: Monitor },
-  ];
 
   return (
     <>
@@ -748,7 +708,7 @@ function OrbitMobileNav({
         >
           {dockItems.map((item) => {
             const Icon = item.icon;
-            const active = isNavItemActive(item, currentPath);
+            const active = item.id === activeId;
             return (
               <button
                 key={item.id}
@@ -804,7 +764,7 @@ function OrbitMobileNav({
                 {overflowItems.map(({ item, depth }) => {
                   const Icon = item.icon;
                   const badgeCount = item.badge ?? 0;
-                  const active = isNavItemActive(item, currentPath);
+                  const active = item.id === activeId;
                   return (
                     <button
                       key={item.id}
@@ -837,74 +797,7 @@ function OrbitMobileNav({
             </>
           )}
 
-          <div className="orb:flex orb:items-center orb:gap-3 orb:px-2">
-            <Avatar name={userName} src={avatarUrl} size="md" />
-            <div className="orb:min-w-0">
-              <p className="orb:text-[14px] orb:font-semibold orb:text-[var(--text)] orb:truncate">{userName}</p>
-              <p className="orb:text-[12px] orb:text-[var(--muted)] orb:truncate">{roleLabel}</p>
-            </div>
-          </div>
-
-          {onEditProfile && (
-            <button
-              type="button"
-              onClick={() => {
-                setMoreOpen(false);
-                onEditProfile();
-              }}
-              className="orb:w-full orb:min-h-[48px] orb:px-3 orb:rounded-[12px] orb:flex orb:items-center orb:gap-3 orb:text-[14px] orb:font-medium orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-colors orb:cursor-pointer"
-            >
-              <Pencil className="orb:w-5 orb:h-5 orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>Редактировать профиль</span>
-            </button>
-          )}
-
-          <div className="orb:space-y-2" role="radiogroup" aria-label="Выбор темы">
-            <p className="orb:px-2 orb:text-[12px] orb:font-medium orb:text-[var(--muted)]">Оформление</p>
-            <div className="orb:grid orb:grid-cols-3 orb:gap-2">
-              {themeOptions.map((opt) => {
-                const Icon = opt.icon;
-                const active = theme === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => setThemeMode(opt.id)}
-                    className={cn(
-                      "orb:min-h-[44px] orb:px-2 orb:py-2 orb:rounded-[12px] orb:border orb:flex orb:flex-col orb:items-center orb:justify-center orb:gap-1 orb:text-center orb:transition-colors orb:cursor-pointer",
-                      active
-                        ? "orb:bg-[var(--accent-soft)] orb:border-[color-mix(in_srgb,var(--accent)_35%,transparent)] orb:text-[var(--accent-ink)] orb:font-medium"
-                        : "orb:bg-[var(--input)] orb:border-[var(--border)] orb:text-[var(--text)] orb:hover:bg-[var(--raised)]",
-                    )}
-                  >
-                    <Icon className="orb:w-4 orb:h-4 orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                    <span className="orb:text-[12px] orb:leading-[16px] orb:truncate orb:max-w-full">
-                      {opt.label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {onLogout && (
-            <>
-              <div className="orb:h-px orb:bg-[var(--divider)]" />
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreOpen(false);
-                  onLogout();
-                }}
-                className="orb:w-full orb:min-h-[48px] orb:px-3 orb:rounded-[12px] orb:flex orb:items-center orb:gap-3 orb:text-[14px] orb:font-medium orb:text-[var(--danger)] orb:hover:bg-[var(--icon-danger-bg)]/55 orb:transition-colors orb:cursor-pointer"
-              >
-                <LogOut className="orb:w-5 orb:h-5 orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>Выйти</span>
-              </button>
-            </>
-          )}
+          <ProfileMenuContent userName={userName} roleLabel={roleLabel} avatarUrl={avatarUrl} onEditProfile={onEditProfile} onLogout={() => { setMoreOpen(false); onLogout?.(); }} />
         </div>
       </BottomSheet>
     </>
@@ -1115,6 +1008,7 @@ export function AppShell({
   pageTitle,
   navigation = [],
   activePath,
+  navigationPath,
   onNavigate,
   searchProvider,
   searchProviders,
@@ -1319,7 +1213,7 @@ export function AppShell({
   }, [nav.allItems, searchEntries, setThemeMode, handleSelectNav]);
 
   return (
-    <TooltipProvider>
+    <PageTitleContext.Provider value={sectionTitle}><TooltipProvider>
       <OrbitNavigationContext.Provider value={onNavigate ? (to) => onNavigate(to) : null}>
         <GlobalSearchProvider
           entries={mergedEntries}
@@ -1343,7 +1237,7 @@ export function AppShell({
             appLogo={appLogo}
             sectionTitle={sectionTitle}
             nav={nav}
-            currentPath={currentPath}
+            currentPath={navigationPath ?? currentPath}
             onSelectNav={handleSelectNav}
             expandedIds={resolvedExpandedIds}
             onToggleExpand={toggleExpandNav}
@@ -1368,6 +1262,6 @@ export function AppShell({
           </AppShellFrame>
         </GlobalSearchProvider>
       </OrbitNavigationContext.Provider>
-    </TooltipProvider>
+    </TooltipProvider></PageTitleContext.Provider>
   );
 }

@@ -7,3 +7,5 @@ export const OrbitNavigationContext = createContext<OrbitNavigateFn | null>(null
 export function useOptionalOrbitNavigate(): OrbitNavigateFn | null {
   return useContext(OrbitNavigationContext);
 }
+
+export const PageTitleContext = createContext<string | null>(null);

@@ -1,3 +1,4 @@
+import { cn } from "../lib/cn";
 import { SettingsSectionTitleContext } from "../lib/settingsSection";
 import { ReactNode, useState } from "react";
 import {
@@ -267,10 +268,12 @@ export function SettingsSectionLink({
   section,
   href,
   onNavigate,
+  variant = "row",
 }: {
   section: Readonly<SettingsSectionDefinition>;
   href: string;
   onNavigate?: () => void;
+  variant?: "row" | "card";
 }) {
   return (
     <a
@@ -288,7 +291,7 @@ export function SettingsSectionLink({
           onNavigate();
         }
       }}
-      className="orb:flex orb:items-center orb:gap-3 orb:min-h-[64px] orb:px-4 orb:py-3 orb:text-[var(--text)] orb:no-underline orb:hover:bg-[var(--input)] orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent-ink)]"
+      className={cn("orb:flex orb:items-center orb:gap-3 orb:min-h-[64px] orb:px-4 orb:py-3 orb:text-[var(--text)] orb:no-underline orb:hover:bg-[var(--input)] orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent-ink)]", variant === "card" && "orb:border orb:border-[var(--border)] orb:rounded-[var(--card-radius)] orb:bg-[var(--raised)]")}
     >
       <IconTile icon={section.icon} tone={section.tone} />
       <span className="orb:flex-1 orb:min-w-0">

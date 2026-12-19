@@ -1,7 +1,7 @@
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { cn } from "../lib/cn";
-import { useOverlayLayer } from "../lib/overlayLayer";
+import { OverlayLayerContext, overlayGeometry, useOverlayAnchor, useOverlayLayer } from "../lib/overlayLayer";
 
 export interface PopoverProps {
   open?: boolean;
@@ -22,23 +22,28 @@ export function Popover({
   side = "bottom",
   className,
 }: PopoverProps) {
-  const { zIndex, portalContainer } = useOverlayLayer();
+  const layer = useOverlayLayer();
+  const { zIndex, portalContainer, registerChildLayer } = layer;
+  const [internalOpen, setInternalOpen] = useState(false);
+  const shown = open ?? internalOpen;
+  const change = (next: boolean) => { setInternalOpen(next); onOpenChange?.(next); };
+  const anchor = useOverlayAnchor(shown, () => change(false));
+  useEffect(() => { if (shown) return registerChildLayer?.(); }, [shown, registerChildLayer]);
   return (
-    <PopoverPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <PopoverPrimitive.Trigger asChild>{trigger}</PopoverPrimitive.Trigger>
+    <PopoverPrimitive.Root open={shown} onOpenChange={change}>
+      <PopoverPrimitive.Trigger asChild ref={anchor}>{trigger}</PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal container={portalContainer ?? undefined}>
         <PopoverPrimitive.Content
           align={align}
           side={side}
-          sideOffset={8}
-          collisionPadding={12}
+          {...overlayGeometry}
           style={{ zIndex }}
           className={cn(
             "orb-popover orb:w-[min(320px,calc(100vw-24px))] orb:p-4 orb:outline-none",
             className,
           )}
         >
-          {children}
+          <OverlayLayerContext.Provider value={{ ...layer, depth: layer.depth + 1, zIndex: zIndex + 10 }}>{children}</OverlayLayerContext.Provider>
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>
     </PopoverPrimitive.Root>

@@ -13,7 +13,7 @@ import {
   useState,
 } from "react";
 import { cn } from "../lib/cn";
-import { useOverlayLayer } from "../lib/overlayLayer";
+import { overlayGeometry, useOverlayLayer } from "../lib/overlayLayer";
 import { ConfirmDialog, ConfirmDialogTone } from "./ConfirmDialog";
 import { Divider } from "./Divider";
 import { InlineLoader } from "./FluidLoader";
@@ -469,12 +469,11 @@ export function ActionMenu({
             <PopoverPrimitive.Content
               align={align}
               side={side}
-              sideOffset={8}
-              collisionPadding={12}
-              aria-label={ariaLabel ?? header?.title}
+              {...overlayGeometry}
+                  aria-label={ariaLabel ?? header?.title}
               style={{ zIndex }}
               className={cn(
-                "orb-popover orb:w-[280px] orb:max-w-[calc(100vw-24px)] orb:rounded-[20px] orb:p-3 orb:outline-none",
+                "orb-popover orb:w-[280px] orb:max-w-[calc(100vw-24px)] orb:p-3 orb:outline-none",
                 className,
               )}
             >

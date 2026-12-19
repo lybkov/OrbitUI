@@ -1,3 +1,4 @@
+import { installOverlayGeometry } from "./overlayGeometry";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { OrbitProvider, ResourceCard, ResourceCollection, ViewModeSwitcher, VersionComparison,
@@ -39,7 +40,8 @@ describe("resource and diagnostic contracts", () => {
   it("shows technical details and disables running checks", () => {
     render(<OrbitProvider><DiagnosticsPage items={[{ id: "db", name: "DB", status: "unknown", message: "Unknown", checking: true, onCheck: vi.fn(), code: "db_unknown" }]} /></OrbitProvider>);
     expect(screen.getByRole("button", { name: "Повторить проверку" })).toBeDisabled();
-    expect(screen.getByText("db_unknown")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Технические подробности"));
+    expect(screen.getByText(/db_unknown/)).toBeInTheDocument();
   });
   it("validates steps and preserves mounted form content on back", async () => {
     const complete = vi.fn();
@@ -55,3 +57,5 @@ describe("resource and diagnostic contracts", () => {
     expect(complete).not.toHaveBeenCalled();
   });
 });
+
+installOverlayGeometry();
