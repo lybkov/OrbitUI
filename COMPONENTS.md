@@ -45,3 +45,9 @@ provide scoped system navigation. Full contracts and migration: [README](README.
 
 - `AppShell`: tooltips are shown only in collapsed icon-only Sidebar; navigation favorites (`favoriteNavIds`, `onToggleFavorite`) are removed.
 - `IdentityDesigner` & `IdentityIconPreview`: two-column sticky preview constructor with 135 categorized searchable icons (`APP_IDENTITY_ICON_CATALOG`, `APP_IDENTITY_ICON_CATEGORIES`), `ICON_PRESETS` (`ecosystem`, `solid`, `minimal`, `monogram`), 8 `ICON_COLOR_PALETTES`, `applyIconPreset`, `createDefaultEcosystemIcon`, radial center (`gradient_cx`, `gradient_cy`), `font_weight`, Color Picker + HEX inputs, sliders, and multi-context previews (16/32/48/64px, Header, Tab, Login, PWA Maskable, light/dark).
+
+## R18.3 — Universal ColorPicker & AppIcon Fidelity (0.26.1)
+
+- `ColorPicker`: universal OrbitUI Popover-based color picker with 2D HSV area, hue slider, curated swatches, manual `#RRGGBB` HEX input, standard overlay positioning, and light/dark themes; reused directly in `IdentityDesigner` and Foundation PWA settings.
+- `AppIcon`: renders custom `src` images without painting fallback gradient/solid backgrounds behind user-created transparent or custom-radius icons, falling back cleanly on load error.
+- `IdentityIconPreview`: aligns maskable safe-zone clamping identically with Foundation backend `icon_safe_bounds`.

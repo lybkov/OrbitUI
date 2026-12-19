@@ -119,6 +119,11 @@ export { Timeline, type TimelineItem, type TimelineProps, type TimelineTone } fr
 export { TimePicker, type TimePickerProps } from "./components/TimePicker";
 
 export { AccentColorPicker } from "./components/AccentColorPicker";
+export {
+  ColorPicker,
+  DEFAULT_COLOR_SWATCHES,
+  type ColorPickerProps,
+} from "./components/ColorPicker";
 export { Alert, type AlertProps, type AlertTone } from "./components/Alert";
 export {
   Avatar,

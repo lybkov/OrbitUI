@@ -1,7 +1,6 @@
 import { RotateCcw, Upload } from "lucide-react";
 import { useId, useMemo, useRef, useState } from "react";
 import { cn } from "../lib/cn";
-import { normalizeHexColor } from "../theme/accent";
 import {
   APP_IDENTITY_ICON_CATALOG,
   APP_IDENTITY_ICON_CATEGORIES,
@@ -16,6 +15,7 @@ import {
 import { Alert } from "./Alert";
 import { Button } from "./Button";
 import { Card } from "./Card";
+import { ColorPicker } from "./ColorPicker";
 import { Input } from "./Input";
 import { Inline, Stack } from "./Layout";
 import { SearchInput } from "./SearchInput";
@@ -193,15 +193,20 @@ export function IdentityIconPreview({
     maskable ? 80 / Math.SQRT2 : 100,
   );
   const half = extent / 2;
-  let x = Math.max(half, Math.min(100 - half, value.position_x));
-  let y = Math.max(half, Math.min(100 - half, value.position_y));
+  let x: number;
+  let y: number;
   if (maskable) {
     const offset = Math.max(0, 40 - extent / Math.SQRT2);
+    x = Math.max(50 - offset, Math.min(50 + offset, value.position_x));
+    y = Math.max(50 - offset, Math.min(50 + offset, value.position_y));
     const distance = Math.hypot(x - 50, y - 50);
     if (distance > offset && distance > 0) {
       x = 50 + ((x - 50) * offset) / distance;
       y = 50 + ((y - 50) * offset) / distance;
     }
+  } else {
+    x = Math.max(half, Math.min(100 - half, value.position_x));
+    y = Math.max(half, Math.min(100 - half, value.position_y));
   }
   const cx = `${value.gradient_cx ?? 50}%`;
   const cy = `${value.gradient_cy ?? 50}%`;
@@ -265,63 +270,6 @@ export function IdentityIconPreview({
         ) : null}
       </svg>
     </svg>
-  );
-}
-
-function ColorHexField({
-  label,
-  value,
-  disabled,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  disabled?: boolean;
-  onChange: (hex: string) => void;
-}) {
-  const id = useId();
-  const [text, setText] = useState(value);
-  const [prevValue, setPrevValue] = useState(value);
-  if (value !== prevValue) {
-    setPrevValue(value);
-    setText(value);
-  }
-  return (
-    <div className="orb:flex orb:flex-col orb:gap-1.5 orb:min-w-0">
-      <label htmlFor={`${id}-hex`} className="orb:text-xs orb:font-medium orb:text-[var(--secondary)]">
-        {label}
-      </label>
-      <div className="orb:flex orb:items-center orb:gap-2">
-        <input
-          type="color"
-          aria-label={`${label} палитра`}
-          value={normalizeHexColor(value) ?? "#0EA5B7"}
-          disabled={disabled}
-          onChange={(e) => {
-            const next = e.target.value.toUpperCase();
-            setText(next);
-            onChange(next);
-          }}
-          className="orb:w-9 orb:h-9 orb:rounded-[10px] orb:border orb:border-[var(--border)] orb:bg-[var(--input)] orb:p-0.5 orb:cursor-pointer orb:shrink-0"
-        />
-        <input
-          id={`${id}-hex`}
-          type="text"
-          aria-label={label}
-          value={text}
-          maxLength={7}
-          disabled={disabled}
-          onChange={(e) => {
-            const raw = e.target.value.toUpperCase();
-            setText(raw);
-            const valid = normalizeHexColor(raw);
-            if (valid) onChange(valid);
-          }}
-          onBlur={() => setText(value)}
-          className="orb:w-full orb:min-w-[84px] orb:h-9 orb:px-2.5 orb:rounded-[10px] orb:border orb:border-[var(--border)] orb:bg-[var(--input)] orb:text-xs orb:font-mono orb:text-[var(--text)]"
-        />
-      </div>
-    </div>
   );
 }
 
@@ -796,14 +744,14 @@ export function IdentityDesigner({
             </div>
 
             <div className="orb:grid orb:grid-cols-1 orb:sm:grid-cols-3 orb:gap-3">
-              <ColorHexField
+              <ColorPicker
                 label="Цвет символа"
                 value={value.foreground}
                 disabled={disabled}
                 onChange={(hex) => change("foreground", hex)}
               />
               {value.fill !== "transparent" ? (
-                <ColorHexField
+                <ColorPicker
                   label={value.fill === "solid" ? "Цвет фона" : "Основной цвет"}
                   value={value.background}
                   disabled={disabled}
@@ -811,7 +759,7 @@ export function IdentityDesigner({
                 />
               ) : null}
               {value.fill === "linear" || value.fill === "radial" ? (
-                <ColorHexField
+                <ColorPicker
                   label="Второй цвет"
                   value={value.background_end}
                   disabled={disabled}

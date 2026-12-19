@@ -1,3 +1,9 @@
+## 0.26.1 — R18.3: Universal ColorPicker, AppIcon fidelity, and preview parity
+
+- Added universal `ColorPicker` component (OrbitUI Popover positioning, 2D saturation/brightness canvas, hue slider, quick swatches, synchronized `#RRGGBB` HEX input, light/dark theme support) and reused it inside `IdentityDesigner`.
+- Fixed `AppIcon` when rendering dynamic `src` images so fallback gradient/solid backgrounds and inset shadows are not painted behind custom or transparent application icons.
+- Aligned `IdentityIconPreview` maskable safe-zone clamping identically with Foundation backend `icon_safe_bounds`.
+
 ## 0.26.0 — R18.2: Sidebar polish, Favorites removal, and Universal Icon Constructor
 
 - Removed redundant tooltips (both Radix Tooltip and native `title`) from expanded Sidebar items and the collapse button; preserved tooltips in collapsed icon-only Sidebar.

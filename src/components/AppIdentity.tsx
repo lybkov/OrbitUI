@@ -248,22 +248,27 @@ export function AppIcon({
         ? "orb:bg-[#F1F5F9] orb:text-[#0F172A] orb:border orb:border-black/10"
         : "orb:bg-[var(--input)] orb:text-[var(--text)] orb:border orb:border-[var(--border)]";
 
-  const surfaceStyle: CSSProperties = {
-    width: px,
-    height: px,
-    borderRadius: radiusPx,
-    ...(variant === "gradient"
-      ? {
-          backgroundImage: `linear-gradient(145deg, ${colors.gradientFrom} 0%, ${colors.gradientTo} 100%)`,
-          color: colors.foreground,
-        }
-      : variant === "solid"
-        ? {
-            backgroundColor: colors.base,
-            color: colors.foreground,
-          }
-        : {}),
-  };
+  const surfaceStyle: CSSProperties = validSrc
+    ? {
+        width: px,
+        height: px,
+      }
+    : {
+        width: px,
+        height: px,
+        borderRadius: radiusPx,
+        ...(variant === "gradient"
+          ? {
+              backgroundImage: `linear-gradient(145deg, ${colors.gradientFrom} 0%, ${colors.gradientTo} 100%)`,
+              color: colors.foreground,
+            }
+          : variant === "solid"
+            ? {
+                backgroundColor: colors.base,
+                color: colors.foreground,
+              }
+            : {}),
+      };
 
   const monogram = getAppIdentityMonogram(name);
 
@@ -278,8 +283,8 @@ export function AppIcon({
       style={surfaceStyle}
       className={cn(
         "orb:relative orb:inline-flex orb:items-center orb:justify-center orb:shrink-0 orb:select-none orb:overflow-hidden",
-        variant !== "monochrome" && "orb:shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]",
-        variant === "monochrome" && monoClasses,
+        !validSrc && variant !== "monochrome" && "orb:shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]",
+        !validSrc && variant === "monochrome" && monoClasses,
         className,
       )}
     >
@@ -290,7 +295,7 @@ export function AppIcon({
           width={px}
           height={px}
           onError={() => setImgFailed(true)}
-          className="orb:w-full orb:h-full orb:object-cover"
+          className="orb:w-full orb:h-full orb:object-contain"
         />
       ) : safeSvg ? (
         <span
