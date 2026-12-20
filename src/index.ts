@@ -178,6 +178,12 @@ export { Card, type CardProps } from "./components/Card";
 export { CardHeader, type CardHeaderProps } from "./components/CardHeader";
 export { AreaChart, type AreaChartProps } from "./components/AreaChart";
 export {
+  MultiSeriesChart,
+  type MultiChartSeries,
+  type MultiChartTone,
+  type MultiSeriesChartProps,
+} from "./components/MultiSeriesChart";
+export {
   ChartFrame,
   computeAreaGridLayout,
   computeAreaPointLabels,
