@@ -1933,6 +1933,7 @@ export default function App() {
     <OrbitProvider>
       <AppShell
         appName="OrbitUI"
+        appLogo={<Layers className="orb:w-5 orb:h-5 orb:text-[var(--accent)]" strokeWidth={2} aria-hidden="true" />}
         navigation={navigation}
         activePath={activePath}
         onNavigate={(to) => setActivePath(to)}

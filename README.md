@@ -208,14 +208,14 @@ workspace filtering, deep selection, missing data, copy/export, check blocking a
 Use `?workspaceDemo=1` in the showcase for controlled examples; its data is synthetic, never production health.
 
 ## M1.5.1 mandatory application shell and dialog standard
-- **ServiceSwitcher is mandatory** in every working application's AppShell, immediately after the logo; it cannot be disabled. Source: `GET https://my.lybkov.ru/api/v1/public/services/menu` (`name`, `url`, `icon`, `icon_svg`), rendered strictly in API order, current service highlighted when present, cached/refreshed by the library, button stays available when My is unreachable. Desktop: popover; mobile: BottomSheet. `AppShell showServiceSwitcher` is deprecated since 0.13.0 and **ignored** (remove the prop; removal in the next major). A service missing from the menu is fixed in My settings, never with a local catalog.
+- **ServiceSwitcher is mandatory** in every working application's AppShell, placed in the top-right utility controls between the problem indicator (`ServiceStatus`) and `GlobalSearch`; it cannot be disabled. Source: `GET https://my.lybkov.ru/api/v1/public/services/menu` (`name`, `url`, `icon`, `icon_svg`), rendered strictly in API order, current service highlighted when present, cached/refreshed by the library, button stays available when My is unreachable. Desktop: popover; mobile: BottomSheet. `AppShell showServiceSwitcher` is deprecated since 0.13.0 and **ignored** (remove the prop; removal in the next major). A service missing from the menu is fixed in My settings, never with a local catalog.
 - **Adaptive windows**: use `AdaptiveDialog` (Modal at ≥768 px, BottomSheet below; breakpoint = `useIsMobileViewport`, no User-Agent sniffing) for ordinary dialogs/forms and `Wizard` for multistep flows. Keep form state in the host (controlled fields): the presentation switches on resize/rotation and Wizard keeps its step. Structure: header / internally scrolling content / footer with actions; BottomSheet is bottom-anchored, honors safe-area and the visual viewport (keyboard), blocks background scroll/interaction and overlays the bottom navigation. `footerLayout="row"` puts compact mobile actions in one row.
 - **Scenario choice**: `ChoiceList`/`ChoiceItem` (`options: {id,title,description?,icon?,disabled?}[]`, `onSelect(id)`) — compact interactive rows with icon, title, description and chevron. Selecting opens the scenario immediately and never confirms or creates anything. In `Wizard` mark such a step `choice: true` (no primary button, no progress, not counted) and advance with `useWizardNavigation().next()`. `OptionCard` stays for compatibility but is not the scenario-choice standard. Progress `n/m` is shown only when more than one counted step exists.
 - **Select/MultiSelect**: the selected option's icon is shown in the closed Select in all variants (no reserved space without an icon); on mobile closed controls and options/rows are at least 44 px, desktop density is unchanged.
 
 ## R14.5 shell identity and local releases
 
-AppShell always displays appName beside appLogo. AuthScreen preserves appName beside logo in every status. Pass identity from the host application. Navigation group labels are hidden by default; set showNavigationGroupLabels to show the existing groups and separators. Registry ordering remains the host's responsibility.
+AppShell displays `appName` beside `appLogo` at the top of the expanded Sidebar (and on mobile), and displays only `appLogo` (with tooltip) when Sidebar is collapsed. AuthScreen preserves `appName` beside logo in every status. Pass identity from the host application. Navigation group labels are hidden by default; set showNavigationGroupLabels to show the existing groups and separators. Registry ordering remains the host's responsibility.
 
 GitHub Actions CI is removed. Run local typecheck, lint, affected Vitest tests, library and showcase builds, public export and consumer checks, and Gitleaks before publishing. Browser checks are excluded for R14.5. After pushing a verified version tag, npm run release:github preserves the former GitHub Release operation.
 
@@ -262,7 +262,7 @@ No API/auth/storage logic was added to OrbitUI. Sensitive data must be removed b
 
 AppShell selects one most-specific endpoint per navigation surface; group expansion is separate from route selection.
 Use navigationPath for the menu scope while activePath remains the real route (for system tools in Settings).
-PageHeading automatically omits a title already displayed by AppShell, retaining descriptions/actions/back.
+PageHeading renders its title consistently inside the workspace (global AppShell header was removed in 0.29.0), retaining descriptions/actions/back.
 SettingsSectionLink variant="card" provides a compact standard system-tool link; existing row mode is unchanged.
 Visual acceptance remains with the application owner; no manual browser checks are part of this release.
 

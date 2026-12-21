@@ -195,12 +195,24 @@ function findMostSpecificActiveItem(items: AppNavItem[], currentPath: string): A
   return best;
 }
 
-function HeaderRightActions({
+function TopUtilityControls({
   appName,
+  serviceSwitcherUrl,
+  serviceSwitcherItems,
+  serviceSwitcherLoading,
+  serviceSwitcherError,
+  onRefreshServices,
+  currentServiceUrl,
   serviceStatus,
   headerActions,
 }: {
   appName: string;
+  serviceSwitcherUrl?: string;
+  serviceSwitcherItems?: readonly PublicServiceMenuItem[];
+  serviceSwitcherLoading?: boolean;
+  serviceSwitcherError?: boolean;
+  onRefreshServices?: () => void;
+  currentServiceUrl?: string;
   serviceStatus?: AppShellServiceStatus;
   headerActions?: ReactNode;
 }) {
@@ -209,7 +221,7 @@ function HeaderRightActions({
     typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
   return (
-    <div className="orb:flex orb:items-center orb:gap-2 orb:md:gap-3 orb:shrink-0">
+    <div className="orb:flex orb:items-center orb:gap-2 orb:md:gap-3 orb:shrink-0 orb:ml-auto">
       {headerActions}
 
       {serviceStatus && (
@@ -221,6 +233,15 @@ function HeaderRightActions({
           pendingCount={serviceStatus.pendingCount}
         />
       )}
+
+      <ServiceSwitcher
+        apiUrl={serviceSwitcherUrl}
+        items={serviceSwitcherItems}
+        isLoading={serviceSwitcherLoading}
+        isError={serviceSwitcherError}
+        onRefresh={onRefreshServices}
+        currentServiceUrl={currentServiceUrl}
+      />
 
       <Tooltip content={`Поиск · ${isMac ? "⌘ K" : "Ctrl+K"}`}>
         <button
@@ -245,6 +266,9 @@ function HeaderRightActions({
 }
 
 function OrbitSidebar({
+  appName,
+  appLogo,
+  homeItem,
   nav,
   currentPath,
   onSelect,
@@ -260,6 +284,9 @@ function OrbitSidebar({
   onSidebarCollapsedChange,
   compactMode = false,
 }: {
+  appName: string;
+  appLogo?: ReactNode;
+  homeItem?: AppNavItem;
   nav: NormalizedAppNavigation;
   currentPath: string;
   onSelect: (item: AppNavItem) => void;
@@ -549,12 +576,44 @@ function OrbitSidebar({
   return (
     <aside
       className={cn(
-        "orb:hidden orb:md:flex orb:md:flex-col orb:fixed orb:left-[18px] orb:top-[104px] orb:bottom-[24px] orb:z-[var(--z-shell)] orb:rounded-[28px] glass orb:transition-[width] orb:duration-[240ms] orb:ease-[var(--ease)]",
+        "orb:hidden orb:md:flex orb:md:flex-col orb:fixed orb:left-[18px] orb:top-[18px] orb:bottom-[18px] orb:z-[var(--z-shell)] orb:rounded-[28px] glass orb:transition-[width] orb:duration-[240ms] orb:ease-[var(--ease)]",
         compactMode ? "orb:py-3" : "orb:py-4",
         sidebarCollapsed ? "orb:w-[82px]" : "orb:w-[256px]",
       )}
       aria-label="Основная навигация"
     >
+      {sidebarCollapsed ? (
+        <div className="orb:px-2 orb:pb-2 orb:shrink-0">
+          <Tooltip content={appName} side="right">
+            <button
+              type="button"
+              onClick={() => homeItem && onSelect(homeItem)}
+              aria-label={appName}
+              className="orb:flex orb:items-center orb:justify-center orb:w-[52px] orb:h-[44px] orb:mx-auto orb:rounded-[14px] orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-colors orb:cursor-pointer"
+            >
+              {appLogo ?? (
+                <span className="orb:w-7 orb:h-7 orb:rounded-[9px] orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:inline-flex orb:items-center orb:justify-center orb:text-[13px] orb:font-bold">
+                  {appName.slice(0, 1).toUpperCase()}
+                </span>
+              )}
+            </button>
+          </Tooltip>
+        </div>
+      ) : (
+        <div className="orb:px-3 orb:pb-2 orb:shrink-0">
+          <button
+            type="button"
+            onClick={() => homeItem && onSelect(homeItem)}
+            className="orb:w-full orb:min-h-[44px] orb:px-2.5 orb:rounded-[14px] orb:flex orb:items-center orb:gap-2.5 orb:text-left orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-colors orb:cursor-pointer"
+          >
+            {appLogo}
+            <span className="orb:text-[18px] orb:leading-[22px] orb:font-bold orb:tracking-tight orb:truncate">
+              {appName}
+            </span>
+          </button>
+        </div>
+      )}
+
       <nav
         ref={navRef}
         onKeyDown={handleNavKeyDown}
@@ -772,7 +831,6 @@ function OrbitMobileNav({
 function AppShellFrame({
   appName,
   appLogo,
-  sectionTitle,
   nav,
   currentPath,
   onSelectNav,
@@ -801,7 +859,6 @@ function AppShellFrame({
 }: {
   appName: string;
   appLogo?: ReactNode;
-  sectionTitle: string;
   nav: NormalizedAppNavigation;
   currentPath: string;
   onSelectNav: (item: AppNavItem) => void;
@@ -839,89 +896,26 @@ function AppShellFrame({
     );
   }
 
-  const brandNode = (
-    <span className="orb:inline-flex orb:items-center orb:gap-3">
-      {appLogo}<span>{appName}</span>
-    </span>
+  const topUtilityControls = (
+    <TopUtilityControls
+      appName={appName}
+      serviceSwitcherUrl={serviceSwitcherUrl}
+      serviceSwitcherItems={serviceSwitcherItems}
+      serviceSwitcherLoading={serviceSwitcherLoading}
+      serviceSwitcherError={serviceSwitcherError}
+      onRefreshServices={onRefreshServices}
+      currentServiceUrl={currentServiceUrl}
+      serviceStatus={serviceStatus}
+      headerActions={headerActions}
+    />
   );
 
   return (
     <div className="orb:min-h-[100dvh] orb:w-full orb-canvas orb:text-[var(--text)]">
-      <header className="orb:hidden orb:md:flex orb:fixed orb:top-0 orb:inset-x-0 orb:z-[var(--z-shell)] orb:h-[80px] orb:px-6 orb:items-center orb:justify-between orb:gap-4 glass orb:border-x-0 orb:border-t-0">
-        <div className="orb:flex orb:items-center orb:gap-4 orb:min-w-0">
-          <div className="orb:flex orb:items-center orb:gap-1.5 orb:shrink-0">
-            <button
-              type="button"
-              onClick={() => homeItem && onSelectNav(homeItem)}
-              className="orb:text-[28px] orb:leading-[32px] orb:font-bold orb:tracking-tight orb:text-[var(--text)] orb:rounded-lg orb:px-2 orb:shrink-0 orb:cursor-pointer"
-            >
-              {brandNode}
-            </button>
-            <ServiceSwitcher
-              apiUrl={serviceSwitcherUrl}
-              items={serviceSwitcherItems}
-              isLoading={serviceSwitcherLoading}
-              isError={serviceSwitcherError}
-              onRefresh={onRefreshServices}
-              currentServiceUrl={currentServiceUrl}
-            />
-          </div>
-          <span className="orb:h-7 orb:w-px orb:bg-[var(--divider)] orb:shrink-0" aria-hidden="true" />
-          <span
-            className="orb:text-[16px] orb:leading-[24px] orb:font-medium orb:text-[var(--secondary)] orb:truncate"
-            title={sectionTitle}
-          >
-            {sectionTitle}
-          </span>
-        </div>
-
-        <HeaderRightActions
-          appName={appName}
-          serviceStatus={serviceStatus}
-          headerActions={headerActions}
-        />
-      </header>
-
-      <header
-        aria-hidden={isMobileOverlayOpen || undefined}
-        className="orb:md:hidden orb:sticky orb:top-0 orb:z-[var(--z-shell)] orb:h-[calc(56px+env(safe-area-inset-top,0px))] orb:pt-[env(safe-area-inset-top,0px)] orb:px-3 orb:flex orb:items-center orb:justify-between orb:gap-2 glass orb:border-x-0 orb:border-t-0"
-      >
-        <div className="orb:flex orb:items-center orb:gap-2 orb:min-w-0">
-          <div className="orb:flex orb:items-center orb:gap-1 orb:shrink-0">
-            <button
-              type="button"
-              onClick={() => homeItem && onSelectNav(homeItem)}
-              className="orb:text-[24px] orb:leading-[28px] orb:font-bold orb:tracking-tight orb:text-[var(--text)] orb:rounded-lg orb:px-1 orb:min-h-[44px] orb:inline-flex orb:items-center orb:shrink-0 orb:cursor-pointer"
-            >
-              {brandNode}
-            </button>
-            <ServiceSwitcher
-              apiUrl={serviceSwitcherUrl}
-              items={serviceSwitcherItems}
-              isLoading={serviceSwitcherLoading}
-              isError={serviceSwitcherError}
-              onRefresh={onRefreshServices}
-              currentServiceUrl={currentServiceUrl}
-            />
-          </div>
-          {sectionTitle && (
-            <span
-              className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:text-[var(--secondary)] orb:truncate orb:border-l orb:border-[var(--divider)] orb:pl-2.5"
-              title={sectionTitle}
-            >
-              {sectionTitle}
-            </span>
-          )}
-        </div>
-
-        <HeaderRightActions
-          appName={appName}
-          serviceStatus={serviceStatus}
-          headerActions={headerActions}
-        />
-      </header>
-
       <OrbitSidebar
+        appName={appName}
+        appLogo={appLogo}
+        homeItem={homeItem}
         nav={nav}
         currentPath={currentPath}
         onSelect={onSelectNav}
@@ -945,15 +939,40 @@ function AppShellFrame({
           sidebarCollapsed ? "orb:md:pl-[118px]" : "orb:md:pl-[290px]",
         )}
       >
-        <main className="orb:flex-1 orb:flex orb:flex-col orb:w-full orb:min-w-0 orb:md:pt-[80px] orb:pb-[calc(88px+env(safe-area-inset-bottom,0px))] orb:md:pb-8">
+        <main className="orb:flex-1 orb:flex orb:flex-col orb:w-full orb:min-w-0 orb:pb-[calc(88px+env(safe-area-inset-bottom,0px))] orb:md:pb-8">
+          {layoutMode === "fullscreen" ? (
+            <div
+              data-orb-top-actions="true"
+              aria-hidden={isMobileOverlayOpen || undefined}
+              className="orb:fixed orb:top-[calc(12px+env(safe-area-inset-top,0px))] orb:right-3 orb:md:top-4 orb:md:right-6 orb:z-[var(--z-shell)] orb:flex orb:items-center orb:gap-2 orb:md:gap-3 orb:max-w-[calc(100vw-24px)]"
+            >
+              {topUtilityControls}
+            </div>
+          ) : (
+            <div
+              data-orb-top-actions="true"
+              aria-hidden={isMobileOverlayOpen || undefined}
+              className="orb:w-full orb:px-3 orb:min-[375px]:px-4 orb:md:px-[var(--page-padding-inline)] orb:pt-[calc(10px+env(safe-area-inset-top,0px))] orb:md:pt-4 orb:flex orb:items-center orb:justify-between orb:md:justify-end orb:gap-2 orb:md:gap-3 orb:min-w-0"
+            >
+              <button
+                type="button"
+                onClick={() => homeItem && onSelectNav(homeItem)}
+                className="orb:md:hidden orb:text-[20px] orb:leading-[24px] orb:font-bold orb:tracking-tight orb:text-[var(--text)] orb:rounded-lg orb:px-1 orb:min-h-[44px] orb:inline-flex orb:items-center orb:gap-2 orb:min-w-0 orb:truncate orb:cursor-pointer"
+              >
+                {appLogo}
+                <span className="orb:truncate">{appName}</span>
+              </button>
+              {topUtilityControls}
+            </div>
+          )}
           <div
             className={cn(
               "orb:flex-1 orb:flex orb:flex-col orb:w-full orb:mx-auto",
               layoutMode === "fullscreen"
                 ? "orb:max-w-none orb:px-0 orb:pt-0"
                 : layoutMode === "wide"
-                  ? "orb:max-w-none orb:px-3 orb:min-[375px]:px-4 orb:md:px-[var(--page-padding-inline)] orb:pt-4 orb:md:pt-[var(--page-padding-top)]"
-                  : "orb:max-w-[1360px] orb:px-3 orb:min-[375px]:px-4 orb:md:px-[var(--page-padding-inline)] orb:pt-4 orb:md:pt-[var(--page-padding-top)]",
+                  ? "orb:max-w-none orb:px-3 orb:min-[375px]:px-4 orb:md:px-[var(--page-padding-inline)] orb:pt-2 orb:md:pt-3"
+                  : "orb:max-w-[1360px] orb:px-3 orb:min-[375px]:px-4 orb:md:px-[var(--page-padding-inline)] orb:pt-2 orb:md:pt-3",
             )}
           >
             {children}
@@ -980,7 +999,6 @@ export function AppShell({
   showNavigationGroupLabels = false,
   appName = "Application",
   appLogo,
-  pageTitle,
   navigation = [],
   activePath,
   navigationPath,
@@ -1112,7 +1130,7 @@ export function AppShell({
     }
   }, [currentPath, preserveScroll]);
   const activeNav = findMostSpecificActiveItem(nav.allItems, currentPath);
-  const sectionTitle = pageTitle ?? activeNav?.label ?? "Главная";
+  void activeNav;
 
   const handleSelectNav = useCallback(
     (item: AppNavItem) => {
@@ -1190,7 +1208,7 @@ export function AppShell({
   }, [nav.allItems, searchEntries, setThemeMode, handleSelectNav]);
 
   return (
-    <PageTitleContext.Provider value={sectionTitle}><TooltipProvider>
+    <PageTitleContext.Provider value={null}><TooltipProvider>
       <OrbitNavigationContext.Provider value={onNavigate ? (to) => onNavigate(to) : null}>
         <GlobalSearchProvider
           entries={mergedEntries}
@@ -1212,7 +1230,6 @@ export function AppShell({
             showNavigationGroupLabels={showNavigationGroupLabels}
             appName={appName}
             appLogo={appLogo}
-            sectionTitle={sectionTitle}
             nav={nav}
             currentPath={navigationPath ?? currentPath}
             onSelectNav={handleSelectNav}

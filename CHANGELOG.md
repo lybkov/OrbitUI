@@ -1,3 +1,10 @@
+## 0.29.0 — ORBITUI-LAYOUT-01: Compact AppShell without global Header
+
+- Removed the global `Header` bar from `AppShell` standard layout, freeing top vertical workspace and removing header spacers/dividers.
+- Moved `appLogo` and `appName` to the top of `Sidebar`; in collapsed state `Sidebar` displays only the logo (with tooltip) and navigation icons while preserving profile, settings, and collapse controls.
+- Placed `ServiceStatus` (problem indicator), `ServiceSwitcher`, and `GlobalSearch` in that left-to-right order in the top-right corner of the workspace without a background panel, preserving `headerActions` and all existing props for full backward compatibility.
+- Updated `AppShell` to let `PageHeading` always render page titles when the global header is absent.
+
 ## 0.26.1 — R18.3: Universal ColorPicker, AppIcon fidelity, and preview parity
 
 - Added universal `ColorPicker` component (OrbitUI Popover positioning, 2D saturation/brightness canvas, hue slider, quick swatches, synchronized `#RRGGBB` HEX input, light/dark theme support) and reused it inside `IdentityDesigner`.
