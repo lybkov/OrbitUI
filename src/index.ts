@@ -1,5 +1,8 @@
 import "./styles/globals.css";
 
+declare const __ORBITUI_VERSION__: string;
+export const ORBITUI_VERSION = typeof __ORBITUI_VERSION__ === "string" ? __ORBITUI_VERSION__ : "unknown";
+
 export {
   ActionMenu,
   type ActionMenuConfirm,
