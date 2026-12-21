@@ -139,7 +139,54 @@ describe("OrbitUI Core & Shell", () => {
 });
 
 describe("ServiceSwitcher", () => {
-  it("uses real API URL by default, preserves order, and sanitizes SVG", async () => {
+  it("makes no network requests by default and supports static items, loading, error, and onRefresh", () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+    const onRefresh = vi.fn();
+
+    const { rerender } = render(
+      <OrbitProvider>
+        <ServiceSwitcher />
+      </OrbitProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Сервисы/i }));
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByText("Нет добавленных сервисов")).toBeInTheDocument();
+
+    rerender(
+      <OrbitProvider>
+        <ServiceSwitcher items={[]} isLoading />
+      </OrbitProvider>,
+    );
+    expect(screen.getByLabelText("Загрузка меню сервисов")).toBeInTheDocument();
+
+    rerender(
+      <OrbitProvider>
+        <ServiceSwitcher items={[]} isError onRefresh={onRefresh} />
+      </OrbitProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Повторить/i }));
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <OrbitProvider>
+        <ServiceSwitcher
+          items={[
+            {
+              name: "Static Service",
+              url: "https://static.example.com",
+              icon: "server",
+              icon_svg: '<svg viewBox="0 0 24 24"><path d="M4 6h16"/></svg>',
+            },
+          ]}
+        />
+      </OrbitProvider>,
+    );
+    expect(screen.getByText("Static Service")).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("fetches when apiUrl is explicitly configured, preserves order, and sanitizes SVG", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -164,7 +211,7 @@ describe("ServiceSwitcher", () => {
 
     render(
       <OrbitProvider>
-        <ServiceSwitcher />
+        <ServiceSwitcher apiUrl={DEFAULT_SERVICE_MENU_API_URL} />
       </OrbitProvider>,
     );
 

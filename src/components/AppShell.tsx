@@ -26,7 +26,8 @@ import { ProfileMenuContent } from "./ProfileMenu";
 import { Popover } from "./Popover";
 import { UserProfile } from "./UserProfile";
 import { ServiceState, ServiceStatus, ServiceStatusProps } from "./ServiceStatus";
-import { DEFAULT_SERVICE_MENU_API_URL, ServiceSwitcher } from "./ServiceSwitcher";
+import { ServiceSwitcher } from "./ServiceSwitcher";
+import type { PublicServiceMenuItem } from "./serviceMenuUtils";
 import { Tooltip, TooltipProvider } from "./Tooltip";
 
 export interface AppNavItem {
@@ -73,6 +74,10 @@ export interface AppShellProps {
   searchEntries?: SearchEntry[];
   searchContext?: string;
   serviceSwitcherUrl?: string;
+  serviceSwitcherItems?: readonly PublicServiceMenuItem[];
+  serviceSwitcherLoading?: boolean;
+  serviceSwitcherError?: boolean;
+  onRefreshServices?: () => void;
   /**
    * @deprecated Since 0.13.0 ServiceSwitcher is a mandatory AppShell element.
    * The value is ignored; remove the prop. Planned removal: next major version.
@@ -775,6 +780,10 @@ function AppShellFrame({
   onToggleExpand,
   layoutMode = "default",
   serviceSwitcherUrl,
+  serviceSwitcherItems,
+  serviceSwitcherLoading,
+  serviceSwitcherError,
+  onRefreshServices,
   currentServiceUrl,
   serviceStatus,
   headerActions,
@@ -799,7 +808,11 @@ function AppShellFrame({
   expandedIds: Set<string>;
   onToggleExpand: (id: string) => void;
   layoutMode?: "default" | "wide" | "fullscreen" | "shell-less";
-  serviceSwitcherUrl: string;
+  serviceSwitcherUrl?: string;
+  serviceSwitcherItems?: readonly PublicServiceMenuItem[];
+  serviceSwitcherLoading?: boolean;
+  serviceSwitcherError?: boolean;
+  onRefreshServices?: () => void;
   currentServiceUrl?: string;
   serviceStatus?: AppShellServiceStatus;
   headerActions?: ReactNode;
@@ -846,6 +859,10 @@ function AppShellFrame({
             </button>
             <ServiceSwitcher
               apiUrl={serviceSwitcherUrl}
+              items={serviceSwitcherItems}
+              isLoading={serviceSwitcherLoading}
+              isError={serviceSwitcherError}
+              onRefresh={onRefreshServices}
               currentServiceUrl={currentServiceUrl}
             />
           </div>
@@ -880,6 +897,10 @@ function AppShellFrame({
             </button>
             <ServiceSwitcher
               apiUrl={serviceSwitcherUrl}
+              items={serviceSwitcherItems}
+              isLoading={serviceSwitcherLoading}
+              isError={serviceSwitcherError}
+              onRefresh={onRefreshServices}
               currentServiceUrl={currentServiceUrl}
             />
           </div>
@@ -968,7 +989,11 @@ export function AppShell({
   searchProviders,
   searchEntries = [],
   searchContext,
-  serviceSwitcherUrl = DEFAULT_SERVICE_MENU_API_URL,
+  serviceSwitcherUrl,
+  serviceSwitcherItems,
+  serviceSwitcherLoading,
+  serviceSwitcherError,
+  onRefreshServices,
   currentServiceUrl,
   serviceStatus,
   headerActions,
@@ -1195,6 +1220,10 @@ export function AppShell({
             onToggleExpand={toggleExpandNav}
             layoutMode={layoutMode}
             serviceSwitcherUrl={serviceSwitcherUrl}
+            serviceSwitcherItems={serviceSwitcherItems}
+            serviceSwitcherLoading={serviceSwitcherLoading}
+            serviceSwitcherError={serviceSwitcherError}
+            onRefreshServices={onRefreshServices}
             currentServiceUrl={currentServiceUrl}
             serviceStatus={serviceStatus}
             headerActions={headerActions}

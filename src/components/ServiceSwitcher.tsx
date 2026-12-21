@@ -21,6 +21,10 @@ import { Tooltip } from "./Tooltip";
 export const DEFAULT_SERVICE_MENU_API_URL = "https://my.lybkov.ru/api/v1/public/services/menu";
 
 export interface ServiceSwitcherProps {
+  items?: readonly PublicServiceMenuItem[];
+  isLoading?: boolean;
+  isError?: boolean;
+  onRefresh?: () => void;
   apiUrl?: string;
   currentServiceUrl?: string;
   refreshIntervalMs?: number;
@@ -54,13 +58,18 @@ function SafeSvgIcon({ svg, className }: { svg: string; className?: string }) {
 }
 
 export function ServiceSwitcher({
-  apiUrl = DEFAULT_SERVICE_MENU_API_URL,
+  items,
+  isLoading: externalLoading = false,
+  isError: externalError = false,
+  onRefresh,
+  apiUrl,
   currentServiceUrl,
   refreshIntervalMs = 300_000,
 }: ServiceSwitcherProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const isMobile = useIsMobileViewport();
+  const useNetwork = items === undefined && Boolean(apiUrl);
 
   const currentOrigin = useMemo(
     () =>
@@ -70,17 +79,30 @@ export function ServiceSwitcher({
     [currentServiceUrl],
   );
 
-  const cachedInitial = useMemo(() => loadCachedMenu(apiUrl), [apiUrl]);
+  const cachedInitial = useMemo(
+    () => (useNetwork && apiUrl ? loadCachedMenu(apiUrl) : null),
+    [useNetwork, apiUrl],
+  );
 
-  const { data, isLoading, isError, isStale, refetch } = useQuery<PublicServiceMenuItem[]>({
-    queryKey: ["public-service-menu", apiUrl],
+  const {
+    data: queryData,
+    isLoading: queryLoading,
+    isError: queryError,
+    isStale,
+    refetch,
+  } = useQuery<PublicServiceMenuItem[]>({
+    queryKey: ["public-service-menu", apiUrl ?? "none"],
+    enabled: useNetwork,
     initialData: cachedInitial ?? undefined,
     initialDataUpdatedAt: 0,
     staleTime: Math.min(refreshIntervalMs, 60_000),
-    refetchInterval: refreshIntervalMs,
-    refetchOnWindowFocus: true,
+    refetchInterval: useNetwork ? refreshIntervalMs : false,
+    refetchOnWindowFocus: useNetwork,
     retry: false,
     queryFn: async ({ signal }) => {
+      if (!apiUrl) {
+        return [];
+      }
       const response = await fetch(apiUrl, {
         method: "GET",
         mode: "cors",
@@ -104,7 +126,14 @@ export function ServiceSwitcher({
     },
   });
 
+  const data = items !== undefined ? items : useNetwork ? queryData : [];
+  const isLoading = items !== undefined ? externalLoading : useNetwork ? queryLoading : false;
+  const isError = items !== undefined ? externalError : useNetwork ? queryError : false;
+
   useEffect(() => {
+    if (!useNetwork) {
+      return;
+    }
     const onVisibilityChange = () => {
       if (document.visibilityState === "visible" && isStale) {
         void refetch();
@@ -112,11 +141,19 @@ export function ServiceSwitcher({
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => document.removeEventListener("visibilitychange", onVisibilityChange);
-  }, [isStale, refetch]);
+  }, [useNetwork, isStale, refetch]);
+
+  function handleRefresh() {
+    if (onRefresh) {
+      onRefresh();
+    } else if (useNetwork) {
+      void refetch();
+    }
+  }
 
   function handleOpenChange(nextOpen: boolean) {
     setOpen(nextOpen);
-    if (nextOpen && (isStale || data === undefined)) {
+    if (nextOpen && useNetwork && (isStale || queryData === undefined)) {
       void refetch();
     }
   }
@@ -152,7 +189,7 @@ export function ServiceSwitcher({
       {!isMobile && (
         <div className="orb:text-[14px] orb:leading-[20px] orb:font-semibold orb:text-[var(--text)]">Сервисы</div>
       )}
-      {isLoading && !data ? (
+      {isLoading && (!data || data.length === 0) ? (
         <div className="orb:grid orb:grid-cols-3 orb:gap-3" aria-label="Загрузка меню сервисов">
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
@@ -167,12 +204,12 @@ export function ServiceSwitcher({
             </div>
           ))}
         </div>
-      ) : isError && !data ? (
+      ) : isError && (!data || data.length === 0) ? (
         <div className="orb:py-3 orb:text-center orb:space-y-2.5">
           <p className="orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)]">
             Не удалось загрузить сервисы
           </p>
-          <Button variant="secondary" className="orb:min-w-[44px]" onClick={() => void refetch()}>
+          <Button variant="secondary" className="orb:min-w-[44px]" onClick={handleRefresh}>
             Повторить
           </Button>
         </div>
