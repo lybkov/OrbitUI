@@ -1,3 +1,9 @@
+## 0.30.0 — DEPLOY-REGISTRY-R02: Switch ServiceSwitcher default source to Deploy
+
+- Updated `DEFAULT_SERVICE_MENU_API_URL` from `https://my.lybkov.ru/api/v1/public/services/menu` to `https://deploy.lybkov.ru/api/v1/public/services/menu`.
+- Preserved explicit `apiUrl` override, `localStorage` caching, offline/unavailable fallback, and public menu API contract.
+- Updated `ORBITUI.md`, `README.md`, and `AGENTS.md` to reference Deploy as the service menu source.
+
 ## 0.29.0 — ORBITUI-LAYOUT-01: Compact AppShell without global Header
 
 - Removed the global `Header` bar from `AppShell` standard layout, freeing top vertical workspace and removing header spacers/dividers.

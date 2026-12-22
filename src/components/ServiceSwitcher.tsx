@@ -18,7 +18,7 @@ import {
 import { SkeletonBlock } from "./States";
 import { Tooltip } from "./Tooltip";
 
-export const DEFAULT_SERVICE_MENU_API_URL = "https://my.lybkov.ru/api/v1/public/services/menu";
+export const DEFAULT_SERVICE_MENU_API_URL = "https://deploy.lybkov.ru/api/v1/public/services/menu";
 
 export interface ServiceSwitcherProps {
   items?: readonly PublicServiceMenuItem[];

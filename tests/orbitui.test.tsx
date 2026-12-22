@@ -233,6 +233,44 @@ describe("ServiceSwitcher", () => {
 
     const unsafe = parseSafeSvg('<svg viewBox="0 0 24 24"><script>alert(1)</script><path d="M0 0"/></svg>');
     expect(unsafe).toBeNull();
+  });
+
+  it("uses Deploy as DEFAULT_SERVICE_MENU_API_URL and serves cached items when Deploy is unavailable", async () => {
+    expect(DEFAULT_SERVICE_MENU_API_URL).toBe("https://deploy.lybkov.ru/api/v1/public/services/menu");
+    const store = new Map<string, string>();
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      value: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => store.set(k, String(v)),
+        removeItem: (k: string) => store.delete(k),
+      },
+    });
+    store.set(
+      `my_service_menu_cache:v1:${DEFAULT_SERVICE_MENU_API_URL}`,
+      JSON.stringify({
+        items: [
+          {
+            name: "Cached Deploy Service",
+            url: "https://cached.lybkov.ru",
+            icon: "server",
+            icon_svg: '<svg viewBox="0 0 24 24"><path d="M4 6h16"/></svg>',
+          },
+        ],
+      }),
+    );
+    vi.spyOn(globalThis, "fetch").mockResolvedValue({ ok: false, status: 503 } as Response);
+
+    render(
+      <OrbitProvider>
+        <ServiceSwitcher apiUrl={DEFAULT_SERVICE_MENU_API_URL} />
+      </OrbitProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Сервисы/i }));
+    await waitFor(() => {
+      expect(screen.getByText("Cached Deploy Service")).toBeInTheDocument();
+    });
     const safe = parseSafeSvg('<svg viewBox="0 0 24 24"><path d="M4 6h16"/></svg>');
     expect(safe?.tag).toBe("svg");
     expect(safe?.children[0]?.tag).toBe("path");
