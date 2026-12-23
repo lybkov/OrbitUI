@@ -1939,7 +1939,31 @@ export default function App() {
         onNavigate={(to) => setActivePath(to)}
         searchProvider={searchProvider}
         searchEntries={searchEntries}
-        serviceStatus={{ state: "healthy", serviceName: "OrbitUI" }}
+        serviceSwitcherItems={[
+          {
+            name: "My.",
+            url: "https://my.lybkov.ru",
+            icon: "home",
+            icon_svg: '<svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+          },
+          {
+            name: "Auth",
+            url: "https://auth.lybkov.ru",
+            icon: "shield",
+            icon_svg: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+          },
+          {
+            name: "Deploy",
+            url: "https://deploy.lybkov.ru",
+            icon: "server",
+            icon_svg: '<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/></svg>',
+          },
+        ]}
+        serviceStatus={{
+          state: "healthy",
+          serviceName: "OrbitUI",
+          onDiagnostics: () => setActivePath("/settings"),
+        }}
         user={{ name: "Andrey Lybkov", roleLabel: "Showcase" }}
       >
         <ShowcaseContent activePath={activePath} onNavigate={setActivePath} />

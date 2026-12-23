@@ -25,7 +25,7 @@ import { BottomSheet } from "./Modal";
 import { ProfileMenuContent } from "./ProfileMenu";
 import { Popover } from "./Popover";
 import { UserProfile } from "./UserProfile";
-import { ServiceState, ServiceStatus, ServiceStatusProps } from "./ServiceStatus";
+import { resolveServiceStatusSummary, ServiceState, ServiceStatusProps } from "./ServiceStatus";
 import { ServiceSwitcher } from "./ServiceSwitcher";
 import type { PublicServiceMenuItem } from "./serviceMenuUtils";
 import { Tooltip, TooltipProvider } from "./Tooltip";
@@ -73,6 +73,10 @@ export interface AppShellProps {
   searchProviders?: SearchProvider[];
   searchEntries?: SearchEntry[];
   searchContext?: string;
+  /**
+   * @deprecated Since 0.31.0 OrbitUI does not perform direct network requests.
+   * Pass `serviceSwitcherItems`, `serviceSwitcherLoading`, `serviceSwitcherError`, and `onRefreshServices` instead.
+   */
   serviceSwitcherUrl?: string;
   serviceSwitcherItems?: readonly PublicServiceMenuItem[];
   serviceSwitcherLoading?: boolean;
@@ -85,6 +89,9 @@ export interface AppShellProps {
   showServiceSwitcher?: boolean;
   currentServiceUrl?: string;
   serviceStatus?: AppShellServiceStatus;
+  /**
+   * @deprecated Since 0.31.0 AppShell has no global top bar.
+   */
   headerActions?: ReactNode;
   user?: AppShellUser;
   onLogout?: () => void;
@@ -195,85 +202,20 @@ function findMostSpecificActiveItem(items: AppNavItem[], currentPath: string): A
   return best;
 }
 
-function TopUtilityControls({
+function OrbitSidebar({
   appName,
-  serviceSwitcherUrl,
+  appLogo,
+  nav,
+  currentPath,
+  onSelect,
+  expandedIds,
+  onToggleExpand,
   serviceSwitcherItems,
   serviceSwitcherLoading,
   serviceSwitcherError,
   onRefreshServices,
   currentServiceUrl,
   serviceStatus,
-  headerActions,
-}: {
-  appName: string;
-  serviceSwitcherUrl?: string;
-  serviceSwitcherItems?: readonly PublicServiceMenuItem[];
-  serviceSwitcherLoading?: boolean;
-  serviceSwitcherError?: boolean;
-  onRefreshServices?: () => void;
-  currentServiceUrl?: string;
-  serviceStatus?: AppShellServiceStatus;
-  headerActions?: ReactNode;
-}) {
-  const { openSearch } = useGlobalSearch();
-  const isMac =
-    typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
-
-  return (
-    <div className="orb:flex orb:items-center orb:gap-2 orb:md:gap-3 orb:shrink-0 orb:ml-auto">
-      {headerActions}
-
-      {serviceStatus && (
-        <ServiceStatus
-          {...serviceStatus}
-          state={serviceStatus.state}
-          serviceName={serviceStatus.serviceName ?? appName}
-          detail={serviceStatus.detail}
-          pendingCount={serviceStatus.pendingCount}
-        />
-      )}
-
-      <ServiceSwitcher
-        apiUrl={serviceSwitcherUrl}
-        items={serviceSwitcherItems}
-        isLoading={serviceSwitcherLoading}
-        isError={serviceSwitcherError}
-        onRefresh={onRefreshServices}
-        currentServiceUrl={currentServiceUrl}
-      />
-
-      <Tooltip content={`Поиск · ${isMac ? "⌘ K" : "Ctrl+K"}`}>
-        <button
-          type="button"
-          aria-label={`Поиск · ${isMac ? "⌘ K" : "Ctrl+K"}`}
-          onClick={openSearch}
-          className="orb:w-[44px] orb:h-[44px] orb:md:w-[164px] orb:md:h-[var(--button-h)] orb:rounded-full orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:text-[var(--secondary)] orb:hover:bg-[var(--raised)] orb:hover:text-[var(--text)] orb:active:scale-[0.98] orb:transition-[background-color,transform] orb:duration-[120ms] orb:ease-[var(--ease)] orb:inline-flex orb:items-center orb:justify-center orb:md:justify-between orb:px-0 orb:md:px-3 orb:gap-2 orb:cursor-pointer orb:shrink-0"
-        >
-          <span className="orb:inline-flex orb:items-center orb:gap-2 orb:min-w-0">
-            <Search className="orb:w-[18px] orb:h-[18px] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span className="orb:hidden orb:md:inline orb:text-[14px] orb:leading-[20px] orb:font-medium orb:truncate">
-              Поиск
-            </span>
-          </span>
-          <kbd className="orb:hidden orb:md:inline-flex orb:items-center orb:px-[5px] orb:py-[2px] orb:text-[11px] orb:leading-[14px] orb:font-medium orb:text-[var(--muted)] orb:border orb:border-[var(--border)] orb:rounded-[5px] orb:shrink-0">
-            {isMac ? "⌘ K" : "Ctrl+K"}
-          </kbd>
-        </button>
-      </Tooltip>
-    </div>
-  );
-}
-
-function OrbitSidebar({
-  appName,
-  appLogo,
-  homeItem,
-  nav,
-  currentPath,
-  onSelect,
-  expandedIds,
-  onToggleExpand,
   userName,
   roleLabel,
   avatarUrl,
@@ -286,12 +228,17 @@ function OrbitSidebar({
 }: {
   appName: string;
   appLogo?: ReactNode;
-  homeItem?: AppNavItem;
   nav: NormalizedAppNavigation;
   currentPath: string;
   onSelect: (item: AppNavItem) => void;
   expandedIds: Set<string>;
   onToggleExpand: (id: string) => void;
+  serviceSwitcherItems?: readonly PublicServiceMenuItem[];
+  serviceSwitcherLoading?: boolean;
+  serviceSwitcherError?: boolean;
+  onRefreshServices?: () => void;
+  currentServiceUrl?: string;
+  serviceStatus?: AppShellServiceStatus;
   userName: string;
   roleLabel: string;
   avatarUrl?: string | null;
@@ -303,6 +250,9 @@ function OrbitSidebar({
   compactMode?: boolean;
   autoExpandActiveGroup?: boolean;
 }) {
+  const { openSearch } = useGlobalSearch();
+  const isMac =
+    typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
   const { mainItems, customBottomItems, settingsItem, allItems } = nav;
   const activeId = findMostSpecificActiveItem(allItems, currentPath.split(/[?#]/)[0] || "/")?.id;
   const [popoverState, setPopoverState] = useState<{ item: AppNavItem } | null>(null);
@@ -582,37 +532,20 @@ function OrbitSidebar({
       )}
       aria-label="Основная навигация"
     >
-      {sidebarCollapsed ? (
-        <div className="orb:px-2 orb:pb-2 orb:shrink-0">
-          <Tooltip content={appName} side="right">
-            <button
-              type="button"
-              onClick={() => homeItem && onSelect(homeItem)}
-              aria-label={appName}
-              className="orb:flex orb:items-center orb:justify-center orb:w-[52px] orb:h-[44px] orb:mx-auto orb:rounded-[14px] orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-colors orb:cursor-pointer"
-            >
-              {appLogo ?? (
-                <span className="orb:w-7 orb:h-7 orb:rounded-[9px] orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:inline-flex orb:items-center orb:justify-center orb:text-[13px] orb:font-bold">
-                  {appName.slice(0, 1).toUpperCase()}
-                </span>
-              )}
-            </button>
-          </Tooltip>
-        </div>
-      ) : (
-        <div className="orb:px-3 orb:pb-2 orb:shrink-0">
-          <button
-            type="button"
-            onClick={() => homeItem && onSelect(homeItem)}
-            className="orb:w-full orb:min-h-[44px] orb:px-2.5 orb:rounded-[14px] orb:flex orb:items-center orb:gap-2.5 orb:text-left orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-colors orb:cursor-pointer"
-          >
-            {appLogo}
-            <span className="orb:text-[18px] orb:leading-[22px] orb:font-bold orb:tracking-tight orb:truncate">
-              {appName}
-            </span>
-          </button>
-        </div>
-      )}
+      <div className={cn("orb:pb-2 orb:shrink-0", sidebarCollapsed ? "orb:px-2" : "orb:px-3")}>
+        <ServiceSwitcher
+          items={serviceSwitcherItems}
+          isLoading={serviceSwitcherLoading}
+          isError={serviceSwitcherError}
+          onRefresh={onRefreshServices}
+          currentServiceUrl={currentServiceUrl}
+          appName={appName}
+          appLogo={appLogo}
+          collapsed={sidebarCollapsed}
+          side="right"
+          align="start"
+        />
+      </div>
 
       <nav
         ref={navRef}
@@ -636,12 +569,43 @@ function OrbitSidebar({
           sidebarCollapsed ? "orb:px-2" : "orb:px-3",
         )}
       >
+        {sidebarCollapsed ? (
+          <Tooltip content={`Поиск · ${isMac ? "⌘ K" : "Ctrl+K"}`} side="right">
+            <button
+              type="button"
+              aria-label={`Поиск · ${isMac ? "⌘ K" : "Ctrl+K"}`}
+              onClick={openSearch}
+              className="orb:w-[52px] orb:h-[44px] orb:mx-auto orb:flex orb:items-center orb:justify-center orb:rounded-[14px] orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer"
+            >
+              <Search className="orb:w-[18px] orb:h-[18px]" strokeWidth={1.85} aria-hidden="true" />
+            </button>
+          </Tooltip>
+        ) : (
+          <button
+            type="button"
+            aria-label={`Поиск · ${isMac ? "⌘ K" : "Ctrl+K"}`}
+            onClick={openSearch}
+            className="orb:w-full orb:h-[44px] orb:px-3 orb:gap-2.5 orb:rounded-[14px] orb:flex orb:items-center orb:justify-between orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer"
+          >
+            <span className="orb:inline-flex orb:items-center orb:gap-2.5 orb:min-w-0">
+              <Search className="orb:w-[18px] orb:h-[18px] orb:shrink-0" strokeWidth={1.85} aria-hidden="true" />
+              <span className="orb:text-[14px] orb:leading-[20px] orb:font-medium orb:truncate">
+                Поиск
+              </span>
+            </span>
+            <kbd className="orb:inline-flex orb:items-center orb:px-[5px] orb:py-[2px] orb:text-[11px] orb:leading-[14px] orb:font-medium orb:text-[var(--muted)] orb:border orb:border-[var(--border)] orb:rounded-[5px] orb:shrink-0">
+              {isMac ? "⌘ K" : "Ctrl+K"}
+            </kbd>
+          </button>
+        )}
+
         <UserProfile
           userName={userName}
           roleLabel={roleLabel}
           avatarUrl={avatarUrl}
           onLogout={onLogout ?? (() => {})}
           onEditProfile={onEditProfile}
+          serviceStatus={serviceStatus}
           collapsed={sidebarCollapsed}
           side="right"
           align="end"
@@ -678,9 +642,17 @@ function OrbitSidebar({
 }
 
 function OrbitMobileNav({
+  appName,
+  appLogo,
   nav,
   currentPath,
   onSelect,
+  serviceSwitcherItems,
+  serviceSwitcherLoading,
+  serviceSwitcherError,
+  onRefreshServices,
+  currentServiceUrl,
+  serviceStatus,
   userName,
   roleLabel,
   avatarUrl,
@@ -688,9 +660,17 @@ function OrbitMobileNav({
   onEditProfile,
   hidden,
 }: {
+  appName: string;
+  appLogo?: ReactNode;
   nav: NormalizedAppNavigation;
   currentPath: string;
   onSelect: (item: AppNavItem) => void;
+  serviceSwitcherItems?: readonly PublicServiceMenuItem[];
+  serviceSwitcherLoading?: boolean;
+  serviceSwitcherError?: boolean;
+  onRefreshServices?: () => void;
+  currentServiceUrl?: string;
+  serviceStatus?: AppShellServiceStatus;
   userName: string;
   roleLabel: string;
   avatarUrl?: string | null;
@@ -699,7 +679,17 @@ function OrbitMobileNav({
   hidden: boolean;
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const { openSearch } = useGlobalSearch();
   const activeId = findMostSpecificActiveItem(nav.allItems, currentPath.split(/[?#]/)[0] || "/")?.id;
+  const statusSummary = serviceStatus ? resolveServiceStatusSummary(serviceStatus) : null;
+  const statusIndicatorClass =
+    statusSummary?.indicatorTone === "error"
+      ? "orb:bg-[var(--danger)]"
+      : statusSummary?.indicatorTone === "warning"
+        ? "orb:bg-[var(--warning)]"
+        : statusSummary?.indicatorTone === "unknown"
+          ? "orb:bg-[var(--muted)]"
+          : null;
 
   if (hidden) return null;
 
@@ -774,6 +764,15 @@ function OrbitMobileNav({
                   {overflowBadge > 99 ? "99+" : overflowBadge}
                 </span>
               )}
+              {overflowBadge === 0 && statusIndicatorClass && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "orb:absolute orb:-top-0.5 orb:-right-1 orb:w-2 orb:h-2 orb:rounded-full",
+                    statusIndicatorClass,
+                  )}
+                />
+              )}
             </span>
             <span className="orb:truncate orb:max-w-full">Ещё</span>
           </button>
@@ -782,6 +781,32 @@ function OrbitMobileNav({
 
       <BottomSheet open={moreOpen} onOpenChange={setMoreOpen} title="Меню и профиль">
         <div className="orb:space-y-4">
+          <div className="orb:flex orb:items-center orb:gap-2">
+            <div className="orb:flex-1 orb:min-w-0">
+              <ServiceSwitcher
+                items={serviceSwitcherItems}
+                isLoading={serviceSwitcherLoading}
+                isError={serviceSwitcherError}
+                onRefresh={onRefreshServices}
+                currentServiceUrl={currentServiceUrl}
+                appName={appName}
+                appLogo={appLogo}
+              />
+            </div>
+            <button
+              type="button"
+              aria-label="Поиск"
+              onClick={() => {
+                setMoreOpen(false);
+                openSearch();
+              }}
+              className="orb:min-h-[44px] orb:px-3 orb:rounded-[12px] orb:bg-[var(--input)] orb:text-[var(--text)] orb:inline-flex orb:items-center orb:gap-2 orb:text-[14px] orb:font-medium orb:cursor-pointer orb:shrink-0"
+            >
+              <Search className="orb:w-[18px] orb:h-[18px]" strokeWidth={1.75} aria-hidden="true" />
+              <span>Поиск</span>
+            </button>
+          </div>
+          <div className="orb:h-px orb:bg-[var(--divider)]" />
           {overflowItems.length > 0 && (
             <>
               <div className="orb:space-y-1">
@@ -821,7 +846,7 @@ function OrbitMobileNav({
             </>
           )}
 
-          <ProfileMenuContent userName={userName} roleLabel={roleLabel} avatarUrl={avatarUrl} onEditProfile={onEditProfile} onLogout={() => { setMoreOpen(false); onLogout?.(); }} />
+          <ProfileMenuContent userName={userName} roleLabel={roleLabel} avatarUrl={avatarUrl} serviceStatus={serviceStatus} onEditProfile={onEditProfile} onClose={() => setMoreOpen(false)} onLogout={() => { setMoreOpen(false); onLogout?.(); }} />
         </div>
       </BottomSheet>
     </>
@@ -837,14 +862,12 @@ function AppShellFrame({
   expandedIds,
   onToggleExpand,
   layoutMode = "default",
-  serviceSwitcherUrl,
   serviceSwitcherItems,
   serviceSwitcherLoading,
   serviceSwitcherError,
   onRefreshServices,
   currentServiceUrl,
   serviceStatus,
-  headerActions,
   userName,
   roleLabel,
   avatarUrl,
@@ -886,41 +909,31 @@ function AppShellFrame({
   children: ReactNode;
 }) {
   const { isMobileOverlayOpen } = useGlobalSearch();
-  const homeItem = nav.mainItems[0] ?? nav.allItems[0];
 
   if (layoutMode === "shell-less") {
     return (
-      <div className="orb:min-h-[100dvh] orb:w-full orb-canvas orb:text-[var(--text)]">
+      <div className="orb:min-h-[100dvh] orb:w-full orb:overflow-x-clip orb-canvas orb:text-[var(--text)]">
         {children}
       </div>
     );
   }
 
-  const topUtilityControls = (
-    <TopUtilityControls
-      appName={appName}
-      serviceSwitcherUrl={serviceSwitcherUrl}
-      serviceSwitcherItems={serviceSwitcherItems}
-      serviceSwitcherLoading={serviceSwitcherLoading}
-      serviceSwitcherError={serviceSwitcherError}
-      onRefreshServices={onRefreshServices}
-      currentServiceUrl={currentServiceUrl}
-      serviceStatus={serviceStatus}
-      headerActions={headerActions}
-    />
-  );
-
   return (
-    <div className="orb:min-h-[100dvh] orb:w-full orb-canvas orb:text-[var(--text)]">
+    <div className="orb:min-h-[100dvh] orb:w-full orb:overflow-x-clip orb-canvas orb:text-[var(--text)]">
       <OrbitSidebar
         appName={appName}
         appLogo={appLogo}
-        homeItem={homeItem}
         nav={nav}
         currentPath={currentPath}
         onSelect={onSelectNav}
         expandedIds={expandedIds}
         onToggleExpand={onToggleExpand}
+        serviceSwitcherItems={serviceSwitcherItems}
+        serviceSwitcherLoading={serviceSwitcherLoading}
+        serviceSwitcherError={serviceSwitcherError}
+        onRefreshServices={onRefreshServices}
+        currentServiceUrl={currentServiceUrl}
+        serviceStatus={serviceStatus}
         userName={userName}
         roleLabel={roleLabel}
         avatarUrl={avatarUrl}
@@ -940,39 +953,14 @@ function AppShellFrame({
         )}
       >
         <main className="orb:flex-1 orb:flex orb:flex-col orb:w-full orb:min-w-0 orb:pb-[calc(88px+env(safe-area-inset-bottom,0px))] orb:md:pb-8">
-          {layoutMode === "fullscreen" ? (
-            <div
-              data-orb-top-actions="true"
-              aria-hidden={isMobileOverlayOpen || undefined}
-              className="orb:fixed orb:top-[calc(12px+env(safe-area-inset-top,0px))] orb:right-3 orb:md:top-4 orb:md:right-6 orb:z-[var(--z-shell)] orb:flex orb:items-center orb:gap-2 orb:md:gap-3 orb:max-w-[calc(100vw-24px)]"
-            >
-              {topUtilityControls}
-            </div>
-          ) : (
-            <div
-              data-orb-top-actions="true"
-              aria-hidden={isMobileOverlayOpen || undefined}
-              className="orb:w-full orb:px-3 orb:min-[375px]:px-4 orb:md:px-[var(--page-padding-inline)] orb:pt-[calc(10px+env(safe-area-inset-top,0px))] orb:md:pt-4 orb:flex orb:items-center orb:justify-between orb:md:justify-end orb:gap-2 orb:md:gap-3 orb:min-w-0"
-            >
-              <button
-                type="button"
-                onClick={() => homeItem && onSelectNav(homeItem)}
-                className="orb:md:hidden orb:text-[20px] orb:leading-[24px] orb:font-bold orb:tracking-tight orb:text-[var(--text)] orb:rounded-lg orb:px-1 orb:min-h-[44px] orb:inline-flex orb:items-center orb:gap-2 orb:min-w-0 orb:truncate orb:cursor-pointer"
-              >
-                {appLogo}
-                <span className="orb:truncate">{appName}</span>
-              </button>
-              {topUtilityControls}
-            </div>
-          )}
           <div
             className={cn(
-              "orb:flex-1 orb:flex orb:flex-col orb:w-full orb:mx-auto",
+              "orb:flex-1 orb:flex orb:flex-col orb:w-full orb:mx-auto orb:min-w-0",
               layoutMode === "fullscreen"
                 ? "orb:max-w-none orb:px-0 orb:pt-0"
                 : layoutMode === "wide"
-                  ? "orb:max-w-none orb:px-3 orb:min-[375px]:px-4 orb:md:px-[var(--page-padding-inline)] orb:pt-2 orb:md:pt-3"
-                  : "orb:max-w-[1360px] orb:px-3 orb:min-[375px]:px-4 orb:md:px-[var(--page-padding-inline)] orb:pt-2 orb:md:pt-3",
+                  ? "orb:max-w-none orb:px-3 orb:min-[375px]:px-4 orb:md:px-[var(--page-padding-inline)] orb:pt-[calc(12px+env(safe-area-inset-top,0px))] orb:md:pt-6"
+                  : "orb:max-w-[1360px] orb:px-3 orb:min-[375px]:px-4 orb:md:px-[var(--page-padding-inline)] orb:pt-[calc(12px+env(safe-area-inset-top,0px))] orb:md:pt-6",
             )}
           >
             {children}
@@ -981,9 +969,17 @@ function AppShellFrame({
       </div>
 
       <OrbitMobileNav
+        appName={appName}
+        appLogo={appLogo}
         nav={nav}
         currentPath={currentPath}
         onSelect={onSelectNav}
+        serviceSwitcherItems={serviceSwitcherItems}
+        serviceSwitcherLoading={serviceSwitcherLoading}
+        serviceSwitcherError={serviceSwitcherError}
+        onRefreshServices={onRefreshServices}
+        currentServiceUrl={currentServiceUrl}
+        serviceStatus={serviceStatus}
         userName={userName}
         roleLabel={roleLabel}
         avatarUrl={avatarUrl}

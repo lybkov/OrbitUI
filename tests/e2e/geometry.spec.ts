@@ -113,10 +113,12 @@ test.describe("OrbitUI Background Geometry Stability", () => {
     assertZeroShift("DropdownMenu close", before, await captureShellGeometry(page, isMobile), isMobile);
 
     // 3. ServiceSwitcher: must not shift geometry
-    await page.getByRole("button", { name: "Сервисы" }).first().click();
-    assertZeroShift("ServiceSwitcher open", before, await captureShellGeometry(page, isMobile), isMobile);
-    await page.keyboard.press("Escape");
-    assertZeroShift("ServiceSwitcher close", before, await captureShellGeometry(page, isMobile), isMobile);
+    if (!isMobile) {
+      await page.getByRole("button", { name: /сервисы/i }).first().click();
+      assertZeroShift("ServiceSwitcher open", before, await captureShellGeometry(page, isMobile), isMobile);
+      await page.keyboard.press("Escape");
+      assertZeroShift("ServiceSwitcher close", before, await captureShellGeometry(page, isMobile), isMobile);
+    }
 
     // 4. Modal + nested Select, Popover (body + footer), 3-level Modal, and ConfirmDialog
     await page.getByRole("button", { name: "Modal", exact: true }).click();

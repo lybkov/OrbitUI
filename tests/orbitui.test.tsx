@@ -10,7 +10,6 @@ import {
   BentoGrid,
   Button,
   Checkbox,
-  DEFAULT_SERVICE_MENU_API_URL,
   HistoryTable,
   Input,
   MetricCard,
@@ -56,7 +55,7 @@ describe("OrbitUI Core & Shell", () => {
       </OrbitProvider>,
     );
 
-    expect(screen.getAllByText("Application").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: /Application/i })).toBeInTheDocument();
     expect(screen.getAllByText("Главная").length).toBeGreaterThan(0);
     expect(screen.getByText("Показатель")).toBeInTheDocument();
     expect(screen.getByText("128")).toBeInTheDocument();
@@ -186,94 +185,77 @@ describe("ServiceSwitcher", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("fetches when apiUrl is explicitly configured, preserves order, and sanitizes SVG", async () => {
-    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        items: [
-          {
-            id: "1",
-            name: "First Service",
-            url: "https://first.example.com",
-            icon: "server",
-            icon_svg: '<svg viewBox="0 0 24 24"><path d="M4 6h16"/></svg>',
-          },
-          {
-            id: "2",
-            name: "Second Service",
-            url: "https://second.example.com",
-            icon: "globe",
-            icon_svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>',
-          },
-        ],
-      }),
-    } as Response);
+  it("renders static items without network requests, preserves order, and sanitizes SVG", () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch");
 
     render(
       <OrbitProvider>
-        <ServiceSwitcher apiUrl={DEFAULT_SERVICE_MENU_API_URL} />
+        <ServiceSwitcher
+          currentServiceUrl="https://first.example.com"
+          items={[
+            {
+              name: "First Service",
+              url: "https://first.example.com",
+              icon: "server",
+              icon_svg: '<svg viewBox="0 0 24 24"><path d="M4 6h16"/></svg>',
+            },
+            {
+              name: "Second Service",
+              url: "https://second.example.com",
+              icon: "globe",
+              icon_svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>',
+            },
+          ]}
+        />
       </OrbitProvider>,
     );
 
     const trigger = screen.getByRole("button", { name: /Сервисы/i });
     fireEvent.click(trigger);
 
-    await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith(
-        DEFAULT_SERVICE_MENU_API_URL,
-        expect.objectContaining({ method: "GET", mode: "cors", credentials: "omit" }),
-      );
-      expect(screen.getByText("First Service")).toBeInTheDocument();
-      expect(screen.getByText("Second Service")).toBeInTheDocument();
-    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByText("First Service")).toBeInTheDocument();
+    expect(screen.getByText("Second Service")).toBeInTheDocument();
 
     const firstBtn = screen.getByTitle("First Service");
     const secondBtn = screen.getByTitle("Second Service");
+    expect(firstBtn).toHaveAttribute("aria-current", "page");
+    expect(secondBtn).not.toHaveAttribute("aria-current");
     expect(firstBtn.compareDocumentPosition(secondBtn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     const unsafe = parseSafeSvg('<svg viewBox="0 0 24 24"><script>alert(1)</script><path d="M0 0"/></svg>');
     expect(unsafe).toBeNull();
+    const safe = parseSafeSvg('<svg viewBox="0 0 24 24"><path d="M4 6h16"/></svg>');
+    expect(safe?.tag).toBe("svg");
+    expect(safe?.children[0]?.tag).toBe("path");
   });
 
-  it("uses Deploy as DEFAULT_SERVICE_MENU_API_URL and serves cached items when Deploy is unavailable", async () => {
-    expect(DEFAULT_SERVICE_MENU_API_URL).toBe("https://deploy.lybkov.ru/api/v1/public/services/menu");
-    const store = new Map<string, string>();
-    Object.defineProperty(window, "localStorage", {
-      configurable: true,
-      value: {
-        getItem: (k: string) => store.get(k) ?? null,
-        setItem: (k: string, v: string) => store.set(k, String(v)),
-        removeItem: (k: string) => store.delete(k),
-      },
-    });
-    store.set(
-      `my_service_menu_cache:v1:${DEFAULT_SERVICE_MENU_API_URL}`,
-      JSON.stringify({
-        items: [
-          {
-            name: "Cached Deploy Service",
-            url: "https://cached.lybkov.ru",
-            icon: "server",
-            icon_svg: '<svg viewBox="0 0 24 24"><path d="M4 6h16"/></svg>',
-          },
-        ],
-      }),
-    );
-    vi.spyOn(globalThis, "fetch").mockResolvedValue({ ok: false, status: 503 } as Response);
-
-    render(
+  it("handles loading, error with refresh callback, and empty states", () => {
+    const onRefresh = vi.fn();
+    const { rerender } = render(
       <OrbitProvider>
-        <ServiceSwitcher apiUrl={DEFAULT_SERVICE_MENU_API_URL} />
+        <ServiceSwitcher isLoading items={[]} />
       </OrbitProvider>,
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Сервисы/i }));
-    await waitFor(() => {
-      expect(screen.getByText("Cached Deploy Service")).toBeInTheDocument();
-    });
-    const safe = parseSafeSvg('<svg viewBox="0 0 24 24"><path d="M4 6h16"/></svg>');
-    expect(safe?.tag).toBe("svg");
-    expect(safe?.children[0]?.tag).toBe("path");
+    expect(screen.getByLabelText("Загрузка меню сервисов")).toBeInTheDocument();
+
+    rerender(
+      <OrbitProvider>
+        <ServiceSwitcher isError onRefresh={onRefresh} items={[]} />
+      </OrbitProvider>,
+    );
+    expect(screen.getByText("Не удалось загрузить сервисы")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Повторить" }));
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <OrbitProvider>
+        <ServiceSwitcher items={[]} />
+      </OrbitProvider>,
+    );
+    expect(screen.getByText("Нет добавленных сервисов")).toBeInTheDocument();
   });
 });
 

@@ -1,33 +1,45 @@
-import { useQuery } from "@tanstack/react-query";
-import { Grip, Server } from "lucide-react";
-import { createElement, ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronsUpDown, Grip, Server } from "lucide-react";
+import { createElement, ReactNode, useMemo, useRef, useState } from "react";
 import { cn } from "../lib/cn";
 import { Button } from "./Button";
 import { BottomSheet, useIsMobileViewport } from "./Modal";
 import { Popover } from "./Popover";
 import {
-  clearCachedMenu,
-  loadCachedMenu,
   normalizeServiceOrigin,
-  parseMenuResponse,
   parseSafeSvg,
   PublicServiceMenuItem,
   SafeSvgNode,
-  saveCachedMenu,
 } from "./serviceMenuUtils";
 import { SkeletonBlock } from "./States";
 import { Tooltip } from "./Tooltip";
-
-export const DEFAULT_SERVICE_MENU_API_URL = "https://deploy.lybkov.ru/api/v1/public/services/menu";
 
 export interface ServiceSwitcherProps {
   items?: readonly PublicServiceMenuItem[];
   isLoading?: boolean;
   isError?: boolean;
   onRefresh?: () => void;
+  /**
+   * @deprecated Since 0.31.0 OrbitUI does not perform direct network requests.
+   * Pass `items`, `isLoading`, `isError`, and `onRefresh` from Foundation instead.
+   */
   apiUrl?: string;
   currentServiceUrl?: string;
+  /**
+   * @deprecated Since 0.31.0 OrbitUI does not perform direct network requests.
+   */
   refreshIntervalMs?: number;
+  /**
+   * Optional custom trigger element (e.g. Sidebar logo button).
+   */
+  trigger?: ReactNode;
+  /**
+   * Brand mode renders the application logo/name as the switcher trigger.
+   */
+  appName?: string;
+  appLogo?: ReactNode;
+  collapsed?: boolean;
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
 }
 
 function renderSafeSvgNode(node: SafeSvgNode, key?: number): ReactNode {
@@ -59,17 +71,20 @@ function SafeSvgIcon({ svg, className }: { svg: string; className?: string }) {
 
 export function ServiceSwitcher({
   items,
-  isLoading: externalLoading = false,
-  isError: externalError = false,
+  isLoading = false,
+  isError = false,
   onRefresh,
-  apiUrl,
   currentServiceUrl,
-  refreshIntervalMs = 300_000,
+  trigger,
+  appName,
+  appLogo,
+  collapsed = false,
+  side = "bottom",
+  align = "start",
 }: ServiceSwitcherProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const isMobile = useIsMobileViewport();
-  const useNetwork = items === undefined && Boolean(apiUrl);
 
   const currentOrigin = useMemo(
     () =>
@@ -79,83 +94,14 @@ export function ServiceSwitcher({
     [currentServiceUrl],
   );
 
-  const cachedInitial = useMemo(
-    () => (useNetwork && apiUrl ? loadCachedMenu(apiUrl) : null),
-    [useNetwork, apiUrl],
-  );
-
-  const {
-    data: queryData,
-    isLoading: queryLoading,
-    isError: queryError,
-    isStale,
-    refetch,
-  } = useQuery<PublicServiceMenuItem[]>({
-    queryKey: ["public-service-menu", apiUrl ?? "none"],
-    enabled: useNetwork,
-    initialData: cachedInitial ?? undefined,
-    initialDataUpdatedAt: 0,
-    staleTime: Math.min(refreshIntervalMs, 60_000),
-    refetchInterval: useNetwork ? refreshIntervalMs : false,
-    refetchOnWindowFocus: useNetwork,
-    retry: false,
-    queryFn: async ({ signal }) => {
-      if (!apiUrl) {
-        return [];
-      }
-      const response = await fetch(apiUrl, {
-        method: "GET",
-        mode: "cors",
-        credentials: "omit",
-        signal,
-      });
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      const json: unknown = await response.json();
-      const parsed = parseMenuResponse(json);
-      if (parsed === null) {
-        throw new Error("Invalid service menu payload");
-      }
-      if (parsed.length === 0) {
-        clearCachedMenu(apiUrl);
-        return [];
-      }
-      saveCachedMenu(apiUrl, parsed);
-      return parsed;
-    },
-  });
-
-  const data = items !== undefined ? items : useNetwork ? queryData : [];
-  const isLoading = items !== undefined ? externalLoading : useNetwork ? queryLoading : false;
-  const isError = items !== undefined ? externalError : useNetwork ? queryError : false;
-
-  useEffect(() => {
-    if (!useNetwork) {
-      return;
-    }
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "visible" && isStale) {
-        void refetch();
-      }
-    };
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
-  }, [useNetwork, isStale, refetch]);
+  const data = items ?? [];
 
   function handleRefresh() {
-    if (onRefresh) {
-      onRefresh();
-    } else if (useNetwork) {
-      void refetch();
-    }
+    onRefresh?.();
   }
 
   function handleOpenChange(nextOpen: boolean) {
     setOpen(nextOpen);
-    if (nextOpen && useNetwork && (isStale || queryData === undefined)) {
-      void refetch();
-    }
   }
 
   function handleSelectItem(item: PublicServiceMenuItem) {
@@ -168,7 +114,54 @@ export function ServiceSwitcher({
     window.location.assign(item.url);
   }
 
-  const triggerButton = (
+  const brandButton = appName !== undefined ? (
+    collapsed ? (
+      <Tooltip content={appName} side="right">
+        <button
+          ref={triggerRef}
+          type="button"
+          aria-label={`${appName} — сервисы`}
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          onClick={() => isMobile && handleOpenChange(!open)}
+          className="orb:relative orb:flex orb:items-center orb:justify-center orb:w-[52px] orb:h-[44px] orb:mx-auto orb:rounded-[14px] orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-colors orb:cursor-pointer"
+        >
+          {appLogo ?? (
+            <span className="orb:w-7 orb:h-7 orb:rounded-[9px] orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:inline-flex orb:items-center orb:justify-center orb:text-[13px] orb:font-bold">
+              {appName.slice(0, 1).toUpperCase()}
+            </span>
+          )}
+          <ChevronsUpDown
+            className="orb:w-3 orb:h-3 orb:text-[var(--muted)] orb:absolute orb:right-1 orb:bottom-1"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+        </button>
+      </Tooltip>
+    ) : (
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={`${appName} — сервисы`}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        onClick={() => isMobile && handleOpenChange(!open)}
+        className="orb:w-full orb:min-h-[44px] orb:px-2.5 orb:rounded-[14px] orb:flex orb:items-center orb:gap-2.5 orb:text-left orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-colors orb:cursor-pointer"
+      >
+        {appLogo}
+        <span className="orb:flex-1 orb:min-w-0 orb:text-[18px] orb:leading-[22px] orb:font-bold orb:tracking-tight orb:truncate">
+          {appName}
+        </span>
+        <ChevronsUpDown
+          className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
+      </button>
+    )
+  ) : null;
+
+  const defaultButton = (
     <Tooltip content="Сервисы">
       <button
         ref={triggerRef}
@@ -184,12 +177,14 @@ export function ServiceSwitcher({
     </Tooltip>
   );
 
+  const triggerNode = trigger ?? brandButton ?? defaultButton;
+
   const body = (
     <div className="orb:space-y-3">
       {!isMobile && (
         <div className="orb:text-[14px] orb:leading-[20px] orb:font-semibold orb:text-[var(--text)]">Сервисы</div>
       )}
-      {isLoading && (!data || data.length === 0) ? (
+      {isLoading && data.length === 0 ? (
         <div className="orb:grid orb:grid-cols-3 orb:gap-3" aria-label="Загрузка меню сервисов">
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
@@ -204,16 +199,18 @@ export function ServiceSwitcher({
             </div>
           ))}
         </div>
-      ) : isError && (!data || data.length === 0) ? (
+      ) : isError && data.length === 0 ? (
         <div className="orb:py-3 orb:text-center orb:space-y-2.5">
           <p className="orb:text-[13px] orb:leading-[18px] orb:text-[var(--secondary)]">
             Не удалось загрузить сервисы
           </p>
-          <Button variant="secondary" className="orb:min-w-[44px]" onClick={handleRefresh}>
-            Повторить
-          </Button>
+          {onRefresh && (
+            <Button variant="secondary" className="orb:min-w-[44px]" onClick={handleRefresh}>
+              Повторить
+            </Button>
+          )}
         </div>
-      ) : !data || data.length === 0 ? (
+      ) : data.length === 0 ? (
         <p className="orb:py-4 orb:text-center orb:text-[13px] orb:leading-[18px] orb:text-[var(--muted)]">
           Нет добавленных сервисов
         </p>
@@ -262,7 +259,7 @@ export function ServiceSwitcher({
   if (isMobile) {
     return (
       <>
-        {triggerButton}
+        {triggerNode}
         <BottomSheet open={open} onOpenChange={handleOpenChange} title="Сервисы">
           {body}
         </BottomSheet>
@@ -274,8 +271,9 @@ export function ServiceSwitcher({
     <Popover
       open={open}
       onOpenChange={handleOpenChange}
-      trigger={triggerButton}
-      align="start"
+      trigger={triggerNode}
+      side={side}
+      align={align}
       className="orb:w-[min(320px,calc(100vw-24px))] orb:!rounded-[20px] orb:p-4"
     >
       {body}

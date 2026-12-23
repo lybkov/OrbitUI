@@ -1,3 +1,12 @@
+## 0.31.0 — UI-01: Unified Sidebar AppShell, Logo ServiceSwitcher, Bottom GlobalSearch, and Avatar System Status
+
+- Removed the top utility controls bar and reserved top space from `AppShell` so workspace content starts directly at the top and uses full available width (preserving `layoutMode` constraints and preventing horizontal page overflow).
+- Integrated `ServiceSwitcher` directly into the `Sidebar` application logo (with subtle dropdown indicator, collapsed/expanded support, loading/error/empty states, and `Popover` / `BottomSheet` positioning).
+- Removed `DEFAULT_SERVICE_MENU_API_URL` and direct network fetching from `ServiceSwitcher` so OrbitUI remains a pure UI library without hardcoded service URLs; applications/Foundation pass `serviceSwitcherItems`, `serviceSwitcherLoading`, `serviceSwitcherError`, `onRefreshServices`, and `currentServiceUrl` via props (`apiUrl` and `serviceSwitcherUrl` are deprecated and ignored).
+- Moved `GlobalSearch` trigger to the bottom section of `Sidebar` (icon + label + `⌘ K` / `Ctrl+K` shortcut when expanded; icon + Tooltip when collapsed; also accessible from mobile `"Ещё"` sheet), preserving `Cmd + K` / `Ctrl + K`.
+- Integrated `ServiceStatus` into `UserProfile` avatar (no indicator when healthy, orange for warning, red for error/offline, neutral for unknown/paused/stale) and `ProfileMenuContent` (problem count and diagnostics navigation).
+- Finalized `Sidebar` structure: Logo/ServiceSwitcher -> Main Navigation -> GlobalSearch -> Profile & System Status -> Settings -> Sidebar Collapse/Expand.
+
 ## 0.30.0 — DEPLOY-REGISTRY-R02: Switch ServiceSwitcher default source to Deploy
 
 - Updated `DEFAULT_SERVICE_MENU_API_URL` from `https://my.lybkov.ru/api/v1/public/services/menu` to `https://deploy.lybkov.ru/api/v1/public/services/menu`.

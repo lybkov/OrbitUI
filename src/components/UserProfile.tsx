@@ -2,6 +2,7 @@ import { ChevronsUpDown } from "lucide-react";
 import { cn } from "../lib/cn";
 import { Avatar } from "./Avatar";
 import { ProfileMenu, getUserInitials } from "./ProfileMenu";
+import { resolveServiceStatusSummary, ServiceStatusProps } from "./ServiceStatus";
 
 export interface UserProfileProps {
   userName: string;
@@ -11,6 +12,7 @@ export interface UserProfileProps {
   onEditProfile?: () => void;
   editProfileLabel?: string;
   profileUrl?: string;
+  serviceStatus?: ServiceStatusProps;
   collapsed?: boolean;
   loading?: boolean;
   side?: "top" | "right" | "bottom" | "left";
@@ -19,9 +21,28 @@ export interface UserProfileProps {
 }
 
 export function UserProfile({ userName, roleLabel = "Учётная запись", avatarUrl, onLogout, onEditProfile, profileUrl,
-  collapsed = false, loading = false, side = "right", align = "end", className }: UserProfileProps) {
+  serviceStatus, collapsed = false, loading = false, side = "right", align = "end", className }: UserProfileProps) {
   const displayName = loading ? "\u00a0" : userName || "Профиль";
   const displayRole = loading ? "\u00a0" : roleLabel;
+  const statusSummary = !loading && serviceStatus ? resolveServiceStatusSummary(serviceStatus) : null;
+  const indicatorTone = statusSummary?.indicatorTone ?? "none";
+  const indicatorClass =
+    indicatorTone === "error"
+      ? "orb:bg-[var(--danger)]"
+      : indicatorTone === "warning"
+        ? "orb:bg-[var(--warning)]"
+        : indicatorTone === "unknown"
+          ? "orb:bg-[var(--muted)]"
+          : null;
+  const indicatorLabel =
+    indicatorTone === "error"
+      ? "Критическая ошибка системы"
+      : indicatorTone === "warning"
+        ? "Предупреждение о состоянии системы"
+        : indicatorTone === "unknown"
+          ? "Статус системы неизвестен"
+          : undefined;
+
   const trigger = (
     <button
       type="button"
@@ -38,7 +59,19 @@ export function UserProfile({ userName, roleLabel = "Учётная запись
         className,
       )}
     >
-      <Avatar name={displayName.trim() || "П"} src={avatarUrl} size="sm" className="orb:!w-8 orb:!h-8" />
+      <span className="orb:relative orb:inline-flex orb:shrink-0">
+        <Avatar name={displayName.trim() || "П"} src={avatarUrl} size="sm" className="orb:!w-8 orb:!h-8" />
+        {indicatorClass && (
+          <span
+            data-status-indicator={indicatorTone}
+            aria-label={indicatorLabel}
+            className={cn(
+              "orb:absolute orb:-bottom-0.5 orb:-right-0.5 orb:w-2.5 orb:h-2.5 orb:rounded-full orb:ring-2 orb:ring-[var(--bg)]",
+              indicatorClass,
+            )}
+          />
+        )}
+      </span>
       {!collapsed && (
         <>
           <span className="orb:flex-1 orb:min-w-0 orb:flex orb:flex-col orb:justify-center">
@@ -69,6 +102,6 @@ export function UserProfile({ userName, roleLabel = "Учётная запись
     </button>
   );
 
-  return <ProfileMenu userName={displayName} roleLabel={displayRole} avatarUrl={avatarUrl} profileUrl={profileUrl} onEditProfile={onEditProfile} onLogout={onLogout} trigger={trigger} side={side} align={align} />;
+  return <ProfileMenu userName={displayName} roleLabel={displayRole} avatarUrl={avatarUrl} profileUrl={profileUrl} onEditProfile={onEditProfile} onLogout={onLogout} serviceStatus={serviceStatus} trigger={trigger} side={side} align={align} />;
 }
 export { getUserInitials };

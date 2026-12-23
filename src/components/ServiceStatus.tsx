@@ -284,15 +284,26 @@ export function SystemStatusPopover({
     </section>
   );
 }
-export function ServiceStatus(props: ServiceStatusProps) {
-  const [open, setOpen] = useState(false);
-  const mobile = useIsMobileViewport();
-  if (!props.problems) return <ServiceStatusValue {...props} />;
-  const items = [...new Map(props.problems.map(item => [item.id, item])).values()];
+export type AvatarStatusIndicatorTone = "none" | "warning" | "error" | "unknown";
+
+export interface ServiceStatusSummary {
+  state: ServiceState;
+  items: DiagnosticRecord[];
+  applicable: DiagnosticRecord[];
+  active: DiagnosticRecord[];
+  problemCount: number;
+  indicatorTone: AvatarStatusIndicatorTone;
+}
+
+export function resolveServiceStatusSummary(props: ServiceStatusProps): ServiceStatusSummary {
+  const items = props.problems
+    ? [...new Map(props.problems.map((item) => [item.id, item])).values()]
+    : [];
   const applicable = items.filter((item) => item.status !== "disabled");
   const active = applicable.filter((item) => item.status !== "healthy");
-  const state: ServiceState =
-    props.state === "stale" || props.state === "unknown" || props.state === "paused"
+
+  const state: ServiceState = props.problems
+    ? props.state === "stale" || props.state === "unknown" || props.state === "paused"
       ? props.state
       : active.some((item) => item.status === "error")
         ? "error"
@@ -302,7 +313,32 @@ export function ServiceStatus(props: ServiceStatusProps) {
             ? "unknown"
             : applicable.length
               ? "healthy"
-              : "unknown";
+              : "unknown"
+    : props.state;
+
+  const indicatorTone: AvatarStatusIndicatorTone =
+    state === "error" || state === "offline"
+      ? "error"
+      : state === "degraded"
+        ? "warning"
+        : state === "unknown" || state === "paused" || state === "stale"
+          ? "unknown"
+          : "none";
+
+  const problemCount = props.problems
+    ? active.length
+    : state === "error" || state === "offline" || state === "degraded"
+      ? 1
+      : 0;
+
+  return { state, items, applicable, active, problemCount, indicatorTone };
+}
+
+export function ServiceStatus(props: ServiceStatusProps) {
+  const [open, setOpen] = useState(false);
+  const mobile = useIsMobileViewport();
+  if (!props.problems) return <ServiceStatusValue {...props} />;
+  const { items, applicable, active, state } = resolveServiceStatusSummary(props);
   const labels = props.labels ?? { title: "Состояние системы", diagnostics: "Открыть диагностику", normal: "Всё работает", problems: "Проблем" };
   const trigger = <button type="button" aria-label={`${labels.title}: ${active.length}`} aria-expanded={open}
     className="orb:cursor-pointer orb:rounded-full orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)]" onClick={mobile ? () => setOpen(true) : undefined}>

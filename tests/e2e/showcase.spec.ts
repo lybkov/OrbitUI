@@ -59,11 +59,17 @@ test.describe("OrbitUI Showcase Browser Audit", () => {
     expect(tokens.overflow).toBe(false);
 
     // Test ServiceSwitcher
-    await page.getByRole("button", { name: "Сервисы" }).first().click();
+    if (isMobile) {
+      await page.getByRole("navigation", { name: "Мобильная навигация" }).getByRole("button", { name: "Ещё" }).click();
+      await page.getByRole("button", { name: /сервисы/i }).first().click();
+    } else {
+      await page.getByRole("button", { name: /сервисы/i }).first().click();
+    }
     await expect(page.getByTitle("My.")).toBeVisible();
     await expect(page.getByTitle("Auth")).toBeVisible();
     if (isMobile) {
       await page.getByRole("dialog", { name: "Сервисы" }).getByRole("button", { name: "Закрыть" }).click();
+      await page.getByRole("dialog", { name: "Меню и профиль" }).getByRole("button", { name: "Закрыть" }).click();
     } else {
       await page.keyboard.press("Escape");
     }
@@ -140,6 +146,9 @@ test.describe("OrbitUI Showcase Browser Audit", () => {
     }
 
     // Regression test: GlobalSearch in dark theme must have dark background and light text
+    if (isMobile) {
+      await page.getByRole("navigation", { name: "Мобильная навигация" }).getByRole("button", { name: "Ещё" }).click();
+    }
     await page.getByRole("button", { name: /Поиск/i }).first().click();
     const searchInput = page.getByPlaceholder(/Найти|Поиск/i);
     await expect(searchInput).toBeVisible();
