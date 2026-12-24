@@ -86,82 +86,86 @@ export function ErrorPage({
   return (
     <main
       className={cn(
-        "orb-canvas orb:min-h-[100dvh] orb:flex orb:flex-col orb:items-center orb:justify-center orb:px-4 orb:py-6",
+        "orb-canvas orb:min-h-[100dvh] orb:flex orb:items-center orb:justify-center orb:px-4 orb:py-6",
         className,
       )}
     >
-      <div className="orb:inline-flex orb:items-center orb:gap-2.5 orb:mb-5">
-        {logo ?? (
-          <span
-            aria-hidden="true"
-            className="orb:w-7 orb:h-7 orb:rounded-[10px] orb:bg-[var(--accent)] orb:text-[var(--on-accent)] orb:inline-grid orb:place-items-center orb:text-[13px] orb:font-bold"
-          >
-            {appName.slice(0, 1).toUpperCase()}
+      <Card radius="hero" className="orb:w-full orb:max-w-[420px] orb:p-6 orb:sm:p-8 orb:space-y-6">
+        <header className="orb:flex orb:items-center orb:gap-3">
+          {logo ?? (
+            <span
+              aria-hidden="true"
+              className="orb:w-8 orb:h-8 orb:rounded-[10px] orb:bg-[var(--accent)] orb:text-[var(--on-accent)] orb:inline-grid orb:place-items-center orb:text-[14px] orb:font-bold orb:shrink-0"
+            >
+              {appName.slice(0, 1).toUpperCase()}
+            </span>
+          )}
+          <span className="orb:text-[24px] orb:leading-[30px] orb:font-bold orb:tracking-tight orb:text-[var(--text)]">
+            {appName}
           </span>
-        )}
-        <span className="orb:text-[16px] orb:font-semibold orb:text-[var(--text)]">{appName}</span>
-      </div>
+        </header>
 
-      <Card radius="hero" className="orb:w-full orb:max-w-[460px] orb:space-y-4">
-        <IconTile icon={Icon} size="lg" tone={variant.tone} />
+        <div className="orb:space-y-4">
+          <IconTile icon={Icon} size="lg" tone={variant.tone} />
 
-        <div className="orb:space-y-1.5">
-          <h1 className="orb:text-[22px] orb:leading-[28px] orb:font-semibold orb:text-[var(--text)]">
-            {resolvedTitle}
-          </h1>
-          <p className="orb:text-[14px] orb:leading-[21px] orb:text-[var(--secondary)]">
-            {resolvedDescription}
-          </p>
+          <div className="orb:space-y-1.5">
+            <h1 className="orb:text-[22px] orb:leading-[28px] orb:font-semibold orb:text-[var(--text)]">
+              {resolvedTitle}
+            </h1>
+            <p className="orb:text-[14px] orb:leading-[21px] orb:text-[var(--secondary)]">
+              {resolvedDescription}
+            </p>
+          </div>
+
+          {retrySeconds !== null && (
+            <div className="orb:rounded-[12px] orb:bg-[var(--input)] orb:px-3 orb:py-2.5 orb:text-[13px] orb:text-[var(--text)] tabular-nums">
+              Повторная попытка будет доступна через {retrySeconds} сек.
+            </div>
+          )}
+
+          {(hasPrimary || hasSecondary) && (
+            <div className="orb:flex orb:flex-wrap orb:gap-2.5 orb:pt-1">
+              {hasPrimary &&
+                (primaryAction?.href && !primaryAction.onClick ? (
+                  <a
+                    href={primaryAction.href}
+                    className="orb:inline-flex orb:items-center orb:justify-center orb:h-10 orb:px-4 orb:rounded-[12px] orb:text-[14px] orb:font-medium orb:bg-[var(--button-primary-bg)] orb:text-[var(--button-primary-text)] orb:no-underline"
+                  >
+                    {primaryLabel}
+                  </a>
+                ) : (
+                  <Button
+                    variant="primary"
+                    loading={primaryAction?.loading}
+                    disabled={primaryAction?.disabled}
+                    onClick={primaryAction?.onClick}
+                  >
+                    {primaryLabel}
+                  </Button>
+                ))}
+              {hasSecondary &&
+                (secondaryAction?.href && !secondaryAction.onClick ? (
+                  <a
+                    href={secondaryAction.href}
+                    className="orb:inline-flex orb:items-center orb:justify-center orb:h-10 orb:px-4 orb:rounded-[12px] orb:text-[14px] orb:font-medium orb:bg-[var(--input)] orb:text-[var(--text)] orb:border orb:border-[var(--border)] orb:no-underline"
+                  >
+                    {secondaryAction.label ?? "Назад"}
+                  </a>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    loading={secondaryAction?.loading}
+                    disabled={secondaryAction?.disabled}
+                    onClick={secondaryAction?.onClick}
+                  >
+                    {secondaryAction?.label ?? "Назад"}
+                  </Button>
+                ))}
+            </div>
+          )}
         </div>
 
-        {retrySeconds !== null && (
-          <div className="orb:rounded-[12px] orb:bg-[var(--input)] orb:px-3 orb:py-2.5 orb:text-[13px] orb:text-[var(--text)] tabular-nums">
-            Повторная попытка будет доступна через {retrySeconds} сек.
-          </div>
-        )}
-
-        {(hasPrimary || hasSecondary) && (
-          <div className="orb:flex orb:flex-wrap orb:gap-2.5 orb:pt-1">
-            {hasPrimary &&
-              (primaryAction?.href && !primaryAction.onClick ? (
-                <a
-                  href={primaryAction.href}
-                  className="orb:inline-flex orb:items-center orb:justify-center orb:h-10 orb:px-4 orb:rounded-[12px] orb:text-[14px] orb:font-medium orb:bg-[var(--button-primary-bg)] orb:text-[var(--button-primary-text)] orb:no-underline"
-                >
-                  {primaryLabel}
-                </a>
-              ) : (
-                <Button
-                  variant="primary"
-                  loading={primaryAction?.loading}
-                  disabled={primaryAction?.disabled}
-                  onClick={primaryAction?.onClick}
-                >
-                  {primaryLabel}
-                </Button>
-              ))}
-            {hasSecondary &&
-              (secondaryAction?.href && !secondaryAction.onClick ? (
-                <a
-                  href={secondaryAction.href}
-                  className="orb:inline-flex orb:items-center orb:justify-center orb:h-10 orb:px-4 orb:rounded-[12px] orb:text-[14px] orb:font-medium orb:bg-[var(--input)] orb:text-[var(--text)] orb:border orb:border-[var(--border)] orb:no-underline"
-                >
-                  {secondaryAction.label ?? "Назад"}
-                </a>
-              ) : (
-                <Button
-                  variant="secondary"
-                  loading={secondaryAction?.loading}
-                  disabled={secondaryAction?.disabled}
-                  onClick={secondaryAction?.onClick}
-                >
-                  {secondaryAction?.label ?? "Назад"}
-                </Button>
-              ))}
-          </div>
-        )}
-
-        <div className="orb:pt-3 orb:border-t orb:border-[var(--divider)] orb:flex orb:flex-wrap orb:gap-x-4 orb:gap-y-1 orb:text-[12px] orb:text-[var(--muted)] tabular-nums">
+        <div className="orb:pt-4 orb:border-t orb:border-[var(--divider)] orb:flex orb:flex-wrap orb:gap-x-4 orb:gap-y-1 orb:text-[12px] orb:text-[var(--muted)] tabular-nums">
           <span>
             Код: {technicalCode ? `${String(code).toUpperCase()} · ${technicalCode}` : String(code).toUpperCase()}
           </span>
