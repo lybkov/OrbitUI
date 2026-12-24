@@ -36,6 +36,7 @@ export {
   MetricCard,
   MetricProgressCard,
   type MetricCardAction,
+  type MetricCardLayout,
   type MetricCardProps,
   type MetricCardVariant,
   type MetricTrend,
@@ -441,7 +442,7 @@ export * from "./components/ActionBar";
 export * from "./components/Typography";
 export * from "./components/AppIdentity";
 export * from "./tokens/index";
-export type { CardDensity, CardRadius } from "./components/Card";
+export type { CardDensity, CardRadius, CardSurface } from "./components/Card";
 export type { MetricSecondaryItem } from "./components/MetricCard";
 
 export {

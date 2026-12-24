@@ -3,11 +3,13 @@ import { cn } from "../lib/cn";
 
 export type CardDensity = "compact" | "normal" | "comfortable";
 export type CardRadius = "sm" | "md" | "lg" | "hero";
+export type CardSurface = "default" | "gradient";
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   radius?: CardRadius;
   density?: CardDensity;
+  surface?: CardSurface;
   flat?: boolean;
 }
 
@@ -21,6 +23,7 @@ export function Card({
   children,
   radius = "md",
   density,
+  surface = "default",
   flat = false,
   className,
   ...props
@@ -31,6 +34,8 @@ export function Card({
         flat
           ? "orb:bg-[var(--raised)] orb:border orb:border-[var(--border)] orb:p-[var(--pad)] orb:rounded-[var(--card-radius)] orb:min-w-0"
           : "orb-card orb:min-w-0",
+        surface === "gradient" &&
+          "orb:!bg-gradient-to-br orb:from-[var(--accent-soft)] orb:via-[var(--surface)] orb:to-[var(--surface)] orb:border-[var(--accent)]/20",
         radius === "sm" && "orb:!rounded-[8px]",
         radius === "md" && "orb:!rounded-[12px]",
         radius === "lg" && "orb:!rounded-[16px]",

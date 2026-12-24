@@ -13,6 +13,7 @@ import { ErrorState, SkeletonBlock } from "./States";
 
 export type MetricTrend = "up" | "down" | "neutral";
 export type MetricCardVariant = "default" | "metric-progress";
+export type MetricCardLayout = "vertical" | "horizontal";
 
 export interface MetricCardAction {
   label: string;
@@ -28,6 +29,7 @@ export interface MetricSecondaryItem {
 
 export interface MetricCardProps {
   variant?: MetricCardVariant;
+  layout?: MetricCardLayout;
   title: string;
   value: string | number;
   unit?: string;
@@ -63,6 +65,7 @@ function renderMetricIcon(icon: LucideIcon | ReactNode | undefined, tone: IconTi
 
 export function MetricCard({
   variant = "default",
+  layout = "vertical",
   title,
   value,
   unit,
@@ -209,7 +212,64 @@ export function MetricCard({
     return progressCard;
   }
 
-  const card = (
+  const card =
+    layout === "horizontal" ? (
+      <Card
+        onClick={onClick}
+        className={cn(
+          "orb:h-full orb:w-full orb:flex orb:items-center orb:justify-between orb:gap-4 orb:min-w-0",
+          onClick && "orb:cursor-pointer orb:hover:border-[var(--accent)]/40 orb:transition-colors",
+          className,
+        )}
+      >
+        <div className="orb:flex orb:items-center orb:gap-3 orb:min-w-0 orb:flex-1">
+          {renderMetricIcon(icon, tone)}
+          <div className="orb:min-w-0 orb:flex-1">
+            <p className="orb:m-0 orb:text-[13px] orb:leading-[18px] orb:font-medium orb:text-[var(--heading)] orb:break-words">
+              {titleNode}
+            </p>
+            {subtitle ? (
+              <p className="orb:m-0 orb:mt-0.5 orb:text-[12px] orb:leading-[16px] orb:text-[var(--muted)] orb:break-words">
+                {subtitle}
+              </p>
+            ) : secondaryMetrics && secondaryMetrics.length > 0 ? (
+              <div className="orb:mt-0.5 orb:flex orb:flex-wrap orb:items-center orb:gap-x-3 orb:gap-y-0.5">
+                {secondaryMetrics.map((m) => (
+                  <span key={m.label} className="orb:text-[12px] orb:leading-[16px] orb:text-[var(--muted)] tabular-nums">
+                    {m.value} {m.label.toLowerCase()}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </div>
+        <div className="orb:shrink-0 orb:text-right">
+          {loading ? (
+            <InlineLoader size={16} />
+          ) : error ? (
+            <ErrorState message={error} onRetry={onRetry} />
+          ) : empty ? (
+            <span className="orb:text-[13px] orb:text-[var(--muted)]">{emptyText}</span>
+          ) : (
+            <div className="orb:flex orb:items-baseline orb:justify-end orb:gap-1.5">
+              <span className="orb:text-[24px] orb:leading-[28px] orb:font-semibold orb:tracking-[-0.02em] orb:text-[var(--heading)] tabular-nums">
+                {value}
+              </span>
+              {unit && (
+                <span className="orb:text-[13px] orb:leading-[18px] orb:font-medium orb:text-[var(--secondary)]">
+                  {unit}
+                </span>
+              )}
+            </div>
+          )}
+          {delta && (
+            <span className={cn("orb:inline-flex orb:items-center orb:gap-1 orb:text-[11px] orb:font-medium tabular-nums", trendColor)}>
+              {delta}
+            </span>
+          )}
+        </div>
+      </Card>
+    ) : (
     <Card
       onClick={onClick}
       className={cn(
@@ -282,7 +342,7 @@ export function MetricCard({
         </div>
       )}
     </Card>
-  );
+    );
 
   if (span !== undefined) {
     return <BentoCell span={span}>{card}</BentoCell>;

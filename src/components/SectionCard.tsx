@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { cn } from "../lib/cn";
-import { Card, CardDensity, CardRadius } from "./Card";
+import { Card, CardDensity, CardRadius, CardSurface } from "./Card";
 import { InlineLoader } from "./FluidLoader";
 import { ErrorState } from "./States";
 
@@ -16,6 +16,7 @@ export interface SectionCardProps {
   onRetry?: () => void;
   density?: CardDensity;
   radius?: CardRadius;
+  surface?: CardSurface;
   flat?: boolean;
   children?: ReactNode;
   className?: string;
@@ -33,6 +34,7 @@ export function SectionCard({
   onRetry,
   density,
   radius = "md",
+  surface = "default",
   flat = false,
   children,
   className,
@@ -43,6 +45,7 @@ export function SectionCard({
     <Card
       density={density}
       radius={radius}
+      surface={surface}
       flat={flat}
       className={cn("orb:flex orb:flex-col orb:gap-4 orb:h-full", className)}
     >
