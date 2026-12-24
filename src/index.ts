@@ -403,6 +403,7 @@ export {
 } from "./theme/accent";
 export {
   ThemeProvider,
+  setDocumentThemeColor,
   useOptionalTheme,
   useTheme,
   type Density,
@@ -448,8 +449,12 @@ export {
   IdentityIconPreview,
   applyIconPreset,
   createDefaultEcosystemIcon,
+  type AccentSyncMode,
   type IconComposition,
+  type IdentityAccentConfig,
   type IdentityDesignerProps,
+  type IdentityThemeIcons,
+  type IdentityThemeMode,
 } from "./components/IdentityDesigner";
 
 export * from "./components/ContextMenu";

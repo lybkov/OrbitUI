@@ -156,6 +156,7 @@ function applyAppearanceToDom(
   density: Density,
   glassEffects: boolean,
   animations: boolean,
+  manageThemeColor = true,
 ): void {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
@@ -165,10 +166,39 @@ function applyAppearanceToDom(
   root.setAttribute("data-glass", glassEffects ? "on" : "off");
   root.setAttribute("data-animations", animations ? "on" : "off");
   root.style.colorScheme = resolved;
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) {
-    metaTheme.setAttribute("content", resolved === "dark" ? "#191a1d" : "#e8ebf0");
+  if (manageThemeColor) {
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    const owner = metaTheme?.getAttribute("data-managed-by");
+    if (metaTheme && (!owner || owner === "orbitui")) {
+      metaTheme.setAttribute("data-managed-by", "orbitui");
+      metaTheme.setAttribute("content", resolved === "dark" ? "#191a1d" : "#e8ebf0");
+    }
   }
+}
+
+/**
+ * Public contract for applications and Foundation to manage `<meta name="theme-color">`
+ * without OrbitUI's ThemeProvider overwriting it on theme/appearance changes.
+ */
+export function setDocumentThemeColor(
+  color: string | null,
+  managedBy = "app",
+): void {
+  if (typeof document === "undefined") return;
+  let metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (color === null) {
+    if (metaTheme && metaTheme.getAttribute("data-managed-by") === managedBy) {
+      metaTheme.removeAttribute("data-managed-by");
+    }
+    return;
+  }
+  if (!metaTheme) {
+    metaTheme = document.createElement("meta");
+    metaTheme.setAttribute("name", "theme-color");
+    document.head.appendChild(metaTheme);
+  }
+  metaTheme.setAttribute("data-managed-by", managedBy);
+  metaTheme.setAttribute("content", color);
 }
 
 export interface ThemeProviderProps {
@@ -179,6 +209,8 @@ export interface ThemeProviderProps {
   defaultGlassEffects?: boolean;
   defaultAnimations?: boolean;
   defaultSidebarCollapsed?: boolean;
+  /** Set false when the host app/Foundation owns `<meta name="theme-color">`. */
+  manageThemeColor?: boolean;
   onUserThemeChange?: (mode: ThemeMode) => void;
   onUserAccentChange?: (accent: string | null) => void;
 }
@@ -191,6 +223,7 @@ export function ThemeProvider({
   defaultGlassEffects = true,
   defaultAnimations = true,
   defaultSidebarCollapsed = true,
+  manageThemeColor = true,
   onUserThemeChange,
   onUserAccentChange,
 }: ThemeProviderProps) {
@@ -240,9 +273,9 @@ export function ThemeProvider({
   useEffect(() => {
     const nextResolved = resolveThemeMode(theme);
     setResolvedTheme(nextResolved);
-    applyAppearanceToDom(theme, nextResolved, density, glassEffects, animations);
+    applyAppearanceToDom(theme, nextResolved, density, glassEffects, animations, manageThemeColor);
     applyAccentTokensToDom(accentColor, nextResolved);
-  }, [theme, accentColor, density, glassEffects, animations]);
+  }, [theme, accentColor, density, glassEffects, animations, manageThemeColor]);
 
   useEffect(() => {
     if (theme !== "system" || typeof window.matchMedia !== "function") {
@@ -252,12 +285,12 @@ export function ThemeProvider({
     const handleChange = () => {
       const updated: ResolvedTheme = mq.matches ? "dark" : "light";
       setResolvedTheme(updated);
-      applyAppearanceToDom("system", updated, density, glassEffects, animations);
+      applyAppearanceToDom("system", updated, density, glassEffects, animations, manageThemeColor);
       applyAccentTokensToDom(accentColor, updated);
     };
     mq.addEventListener("change", handleChange);
     return () => mq.removeEventListener("change", handleChange);
-  }, [theme, accentColor, density, glassEffects, animations]);
+  }, [theme, accentColor, density, glassEffects, animations, manageThemeColor]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

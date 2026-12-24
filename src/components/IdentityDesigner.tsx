@@ -12,6 +12,13 @@ import {
   type IconColorPalette,
   type IconPresetId,
 } from "./AppIdentity";
+import {
+  ACCENT_PRESETS,
+  DEFAULT_ACCENT_COLOR,
+  deriveAccentTokens,
+  normalizeHexColor,
+} from "../theme/accent";
+import { useOptionalTheme } from "../theme/ThemeProvider";
 import { Alert } from "./Alert";
 import { Button } from "./Button";
 import { Card } from "./Card";
@@ -20,6 +27,7 @@ import { Input } from "./Input";
 import { Inline, Stack } from "./Layout";
 import { SearchInput } from "./SearchInput";
 import { SegmentedControl } from "./SegmentedControl";
+import { Switch } from "./Switch";
 
 export interface IconComposition {
   source: "library" | "initials" | "svg" | "png";
@@ -43,6 +51,19 @@ export interface IconComposition {
   preset?: IconPresetId | null;
 }
 
+export type IdentityThemeMode = "light" | "dark";
+export type AccentSyncMode = "synced" | "independent";
+
+export interface IdentityThemeIcons {
+  light: IconComposition;
+  dark: IconComposition;
+}
+
+export interface IdentityAccentConfig {
+  mode: AccentSyncMode;
+  color: string | null;
+}
+
 export interface IdentityDesignerProps {
   value: IconComposition;
   onChange: (value: IconComposition) => void;
@@ -50,6 +71,20 @@ export interface IdentityDesignerProps {
   disabled?: boolean;
   previewUrl?: string;
   appName?: string;
+  /** Optional dual-theme icon map for unified light/dark editing. */
+  themeIcons?: IdentityThemeIcons;
+  onThemeIconsChange?: (next: IdentityThemeIcons) => void;
+  /** Sync edits across both light and dark themes. */
+  syncThemes?: boolean;
+  onSyncThemesChange?: (sync: boolean) => void;
+  /** Currently edited theme tab; defaults to active app theme. */
+  activeTheme?: IdentityThemeMode;
+  onActiveThemeChange?: (theme: IdentityThemeMode) => void;
+  /** Optional interface accent configuration (synced with icon primary or independent). */
+  accentConfig?: IdentityAccentConfig;
+  onAccentConfigChange?: (next: IdentityAccentConfig) => void;
+  lightPreviewUrl?: string;
+  darkPreviewUrl?: string;
 }
 
 export function createDefaultEcosystemIcon(
@@ -328,9 +363,24 @@ export function IdentityDesigner({
   disabled,
   previewUrl,
   appName = "Приложение",
+  themeIcons,
+  onThemeIconsChange,
+  syncThemes,
+  onSyncThemesChange,
+  activeTheme,
+  onActiveThemeChange,
+  accentConfig,
+  onAccentConfigChange,
+  lightPreviewUrl,
+  darkPreviewUrl,
 }: IdentityDesignerProps) {
   const fieldId = useId();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const optionalTheme = useOptionalTheme();
+  const [internalTheme, setInternalTheme] = useState<IdentityThemeMode>(
+    () => activeTheme ?? optionalTheme?.resolvedTheme ?? "light",
+  );
+  const [internalSyncThemes, setInternalSyncThemes] = useState<boolean>(true);
   const [preview, setPreview] = useState<{ id: string; url?: string }>();
   const [error, setError] = useState<string>();
   const [uploading, setUploading] = useState(false);
@@ -338,11 +388,81 @@ export function IdentityDesigner({
   const [iconCategory, setIconCategory] = useState<"all" | IconCategoryId>("all");
   const [visibleCount, setVisibleCount] = useState(ICON_BATCH_SIZE);
 
-  const resolvedSrc = preview?.id === value.upload_id ? preview.url : previewUrl;
-  const activePreset: IconPresetId = value.preset ?? (value.source === "initials" ? "monogram" : value.fill === "transparent" ? "minimal" : value.fill === "solid" ? "solid" : "ecosystem");
+  const editingTheme: IdentityThemeMode = activeTheme ?? internalTheme;
+  const setEditingTheme = (next: IdentityThemeMode) => {
+    setInternalTheme(next);
+    onActiveThemeChange?.(next);
+  };
+
+  const isDualThemeMode = Boolean(themeIcons && onThemeIconsChange);
+  const effectiveSyncThemes = syncThemes ?? internalSyncThemes;
+  const setEffectiveSyncThemes = (next: boolean) => {
+    setInternalSyncThemes(next);
+    onSyncThemesChange?.(next);
+    if (next && themeIcons && onThemeIconsChange) {
+      const sourceIcon = themeIcons[editingTheme];
+      onThemeIconsChange({ light: sourceIcon, dark: sourceIcon });
+    }
+  };
+
+  const activeValue: IconComposition = isDualThemeMode
+    ? themeIcons![editingTheme]
+    : value;
+
+  const emitChange = (nextIcon: IconComposition) => {
+    if (isDualThemeMode && themeIcons && onThemeIconsChange) {
+      if (effectiveSyncThemes) {
+        onThemeIconsChange({ light: nextIcon, dark: nextIcon });
+      } else {
+        onThemeIconsChange({ ...themeIcons, [editingTheme]: nextIcon });
+      }
+      if (accentConfig?.mode === "synced" && onAccentConfigChange) {
+        onAccentConfigChange({
+          mode: "synced",
+          color: normalizeHexColor(nextIcon.background) ?? nextIcon.background,
+        });
+      }
+      return;
+    }
+    onChange(nextIcon);
+    if (accentConfig?.mode === "synced" && onAccentConfigChange) {
+      onAccentConfigChange({
+        mode: "synced",
+        color: normalizeHexColor(nextIcon.background) ?? nextIcon.background,
+      });
+    }
+  };
+
+  const themePreviewUrl =
+    editingTheme === "dark" ? (darkPreviewUrl ?? previewUrl) : (lightPreviewUrl ?? previewUrl);
+  const resolvedSrc = preview?.id === activeValue.upload_id ? preview.url : themePreviewUrl;
+  const activePreset: IconPresetId =
+    activeValue.preset ??
+    (activeValue.source === "initials"
+      ? "monogram"
+      : activeValue.fill === "transparent"
+        ? "minimal"
+        : activeValue.fill === "solid"
+          ? "solid"
+          : "ecosystem");
 
   const change = <K extends keyof IconComposition>(key: K, next: IconComposition[K]) =>
-    onChange({ ...value, [key]: next });
+    emitChange({ ...activeValue, [key]: next });
+
+  const effectiveAccentHex = useMemo(() => {
+    if (accentConfig?.mode === "synced") {
+      return normalizeHexColor(activeValue.background) ?? DEFAULT_ACCENT_COLOR;
+    }
+    if (accentConfig?.color) {
+      return normalizeHexColor(accentConfig.color) ?? DEFAULT_ACCENT_COLOR;
+    }
+    return normalizeHexColor(activeValue.background) ?? DEFAULT_ACCENT_COLOR;
+  }, [accentConfig, activeValue.background]);
+
+  const previewAccentTokens = useMemo(
+    () => deriveAccentTokens(effectiveAccentHex, editingTheme),
+    [effectiveAccentHex, editingTheme],
+  );
 
   const filteredIcons = useMemo(() => {
     const q = iconQuery.trim().toLowerCase();
@@ -365,8 +485,8 @@ export function IdentityDesigner({
       }
       const result = await onUpload(file);
       setPreview({ id: result.id, url: result.preview });
-      onChange({
-        ...value,
+      emitChange({
+        ...activeValue,
         source: file.type === "image/png" ? "png" : "svg",
         upload_id: result.id,
       });
@@ -389,9 +509,46 @@ export function IdentityDesigner({
             </div>
 
             {/* Large main preview */}
-            <div className="orb:flex orb:items-center orb:justify-center orb:rounded-[18px] orb:p-6 orb:border orb:border-[var(--border)] orb:bg-[var(--input)]">
-              <IdentityIconPreview value={value} size={144} src={resolvedSrc} />
+            <div
+              className={cn(
+                "orb:flex orb:items-center orb:justify-center orb:rounded-[18px] orb:p-6 orb:border",
+                editingTheme === "dark"
+                  ? "orb:bg-[#0F172A] orb:border-white/10"
+                  : "orb:bg-[var(--input)] orb:border-[var(--border)]",
+              )}
+            >
+              <IdentityIconPreview value={activeValue} size={144} src={resolvedSrc} />
             </div>
+
+            {accentConfig ? (
+              <div
+                className={cn(
+                  "orb:rounded-[14px] orb:p-3 orb:border orb:flex orb:items-center orb:justify-between orb:gap-2",
+                  editingTheme === "dark"
+                    ? "orb:bg-[#191a1d] orb:border-white/10 orb:text-[#F8FAFC]"
+                    : "orb:bg-white orb:border-black/10 orb:text-[#0F172A]",
+                )}
+              >
+                <span
+                  className="orb:inline-flex orb:items-center orb:rounded-[10px] orb:px-3 orb:py-1.5 orb:text-xs orb:font-semibold"
+                  style={{
+                    backgroundColor: previewAccentTokens.accentSolid,
+                    color: previewAccentTokens.onAccent,
+                  }}
+                >
+                  Основная кнопка
+                </span>
+                <span
+                  className="orb:inline-flex orb:items-center orb:rounded-[10px] orb:px-2.5 orb:py-1.5 orb:text-xs orb:font-medium"
+                  style={{
+                    backgroundColor: previewAccentTokens.accentSoft,
+                    color: previewAccentTokens.accentInk,
+                  }}
+                >
+                  Активный элемент
+                </span>
+              </div>
+            ) : null}
 
             {/* Sizes 16, 32, 48, 64 */}
             <div>
@@ -399,7 +556,7 @@ export function IdentityDesigner({
               <div className="orb:flex orb:items-end orb:justify-between orb:gap-3 orb:rounded-[14px] orb:px-3 orb:py-2.5 orb:bg-[var(--input)] orb:border orb:border-[var(--border)]">
                 {[16, 32, 48, 64].map((sz) => (
                   <div key={sz} className="orb:flex orb:flex-col orb:items-center orb:gap-1.5">
-                    <IdentityIconPreview value={value} size={sz} src={resolvedSrc} />
+                    <IdentityIconPreview value={activeValue} size={sz} src={resolvedSrc} />
                     <span className="orb:text-[11px] orb:font-mono orb:text-[var(--muted)]">{sz}px</span>
                   </div>
                 ))}
@@ -409,11 +566,19 @@ export function IdentityDesigner({
             {/* Light & Dark environments */}
             <div className="orb:grid orb:grid-cols-2 orb:gap-2.5">
               <div className="orb:rounded-[14px] orb:p-3 orb:bg-white orb:text-[#0F172A] orb:border orb:border-black/10 orb:flex orb:flex-col orb:items-center orb:gap-1.5">
-                <IdentityIconPreview value={value} size={48} src={resolvedSrc} />
+                <IdentityIconPreview
+                  value={isDualThemeMode ? themeIcons!.light : activeValue}
+                  size={48}
+                  src={lightPreviewUrl ?? resolvedSrc}
+                />
                 <span className="orb:text-[11px] orb:font-medium orb:text-[#475569]">Светлый фон</span>
               </div>
               <div className="orb:rounded-[14px] orb:p-3 orb:bg-[#0F172A] orb:text-[#F8FAFC] orb:border orb:border-white/10 orb:flex orb:flex-col orb:items-center orb:gap-1.5">
-                <IdentityIconPreview value={value} size={48} src={resolvedSrc} />
+                <IdentityIconPreview
+                  value={isDualThemeMode ? themeIcons!.dark : activeValue}
+                  size={48}
+                  src={darkPreviewUrl ?? resolvedSrc}
+                />
                 <span className="orb:text-[11px] orb:font-medium orb:text-[#94A3B8]">Тёмный фон</span>
               </div>
             </div>
@@ -422,23 +587,23 @@ export function IdentityDesigner({
             <Stack gap="sm">
               <div className="orb:text-xs orb:font-medium orb:text-[var(--muted)]">В интерфейсе</div>
               <div className="orb:rounded-[12px] orb:px-3 orb:py-2 orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:flex orb:items-center orb:gap-2">
-                <IdentityIconPreview value={value} size={16} src={resolvedSrc} />
+                <IdentityIconPreview value={activeValue} size={16} src={resolvedSrc} />
                 <span className="orb:text-xs orb:text-[var(--text)] orb:truncate orb:flex-1">{appName}</span>
                 <span className="orb:text-[10px] orb:text-[var(--muted)]">Вкладка</span>
               </div>
               <div className="orb:rounded-[12px] orb:px-3 orb:py-2 orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:flex orb:items-center orb:gap-2.5">
-                <IdentityIconPreview value={value} size={28} src={resolvedSrc} />
+                <IdentityIconPreview value={activeValue} size={28} src={resolvedSrc} />
                 <span className="orb:text-sm orb:font-semibold orb:text-[var(--text)] orb:truncate orb:flex-1">{appName}</span>
                 <span className="orb:text-[10px] orb:text-[var(--muted)]">Header</span>
               </div>
               <div className="orb:grid orb:grid-cols-2 orb:gap-2.5">
                 <div className="orb:rounded-[12px] orb:p-2.5 orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:flex orb:flex-col orb:items-center orb:gap-1.5">
-                  <IdentityIconPreview value={value} size={40} src={resolvedSrc} />
+                  <IdentityIconPreview value={activeValue} size={40} src={resolvedSrc} />
                   <span className="orb:text-[11px] orb:text-[var(--secondary)] orb:truncate orb:max-w-full">Вход · {appName}</span>
                 </div>
                 <div className="orb:rounded-[12px] orb:p-2.5 orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:flex orb:flex-col orb:items-center orb:gap-1.5">
                   <div className="orb:rounded-full orb:overflow-hidden orb:ring-1 orb:ring-[var(--border)]">
-                    <IdentityIconPreview value={value} size={40} src={resolvedSrc} maskable />
+                    <IdentityIconPreview value={activeValue} size={40} src={resolvedSrc} maskable />
                   </div>
                   <span className="orb:text-[11px] orb:text-[var(--secondary)]">PWA Maskable</span>
                 </div>
@@ -450,18 +615,47 @@ export function IdentityDesigner({
 
       {/* Right column: Editing controls */}
       <Stack gap="card" className="orb:min-w-0">
+        {isDualThemeMode ? (
+          <Card>
+            <Stack gap="sm">
+              <div className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-3">
+                <SegmentedControl
+                  aria-label="Тема редактируемой иконки"
+                  value={editingTheme}
+                  onChange={(next) => setEditingTheme(next as IdentityThemeMode)}
+                  options={[
+                    { id: "light", label: "Светлая тема" },
+                    { id: "dark", label: "Тёмная тема" },
+                  ]}
+                />
+                <label className="orb:flex orb:items-center orb:gap-2.5 orb:cursor-pointer">
+                  <Switch
+                    checked={effectiveSyncThemes}
+                    disabled={disabled}
+                    onCheckedChange={setEffectiveSyncThemes}
+                    aria-label="Единая иконка для обеих тем"
+                  />
+                  <span className="orb:text-xs orb:font-medium orb:text-[var(--text)]">
+                    Единая иконка для обеих тем
+                  </span>
+                </label>
+              </div>
+            </Stack>
+          </Card>
+        ) : null}
+
         {/* Presets & Ecosystem Palettes */}
         <Card>
           <Stack gap="md">
             <div className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2">
               <div>
-                <div className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">Стиль и палитра экосистемы</div>
-                <div className="orb:text-xs orb:text-[var(--muted)]">Единые пропорции и готовые цветовые палитры</div>
+                <div className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">Стиль и палитра иконки</div>
+                <div className="orb:text-xs orb:text-[var(--muted)]">Пропорции и готовые цветовые палитры иконки</div>
               </div>
               <Button
                 variant="ghost"
                 disabled={disabled}
-                onClick={() => onChange(applyIconPreset(activePreset, value, undefined, appName))}
+                onClick={() => emitChange(applyIconPreset(activePreset, activeValue, undefined, appName))}
               >
                 <RotateCcw className="orb:w-3.5 orb:h-3.5" aria-hidden="true" />
                 Восстановить пресет
@@ -473,18 +667,18 @@ export function IdentityDesigner({
               value={activePreset}
               onChange={(next) => {
                 if (disabled) return;
-                onChange(applyIconPreset(next as IconPresetId, value, undefined, appName));
+                emitChange(applyIconPreset(next as IconPresetId, activeValue, undefined, appName));
               }}
               options={ICON_PRESETS.map((p) => ({ id: p.id, label: p.label }))}
             />
 
             <div>
-              <div className="orb:text-xs orb:font-medium orb:text-[var(--secondary)] orb:mb-2">Палитры</div>
+              <div className="orb:text-xs orb:font-medium orb:text-[var(--secondary)] orb:mb-2">Палитра иконки</div>
               <div className="orb:grid orb:grid-cols-2 orb:sm:grid-cols-4 orb:gap-2">
                 {ICON_COLOR_PALETTES.map((palette) => {
                   const selected =
-                    value.background.toLowerCase() === palette.primary.toLowerCase() &&
-                    value.background_end.toLowerCase() === palette.secondary.toLowerCase();
+                    activeValue.background.toLowerCase() === palette.primary.toLowerCase() &&
+                    activeValue.background_end.toLowerCase() === palette.secondary.toLowerCase();
                   return (
                     <button
                       key={palette.id}
@@ -492,11 +686,11 @@ export function IdentityDesigner({
                       disabled={disabled}
                       aria-pressed={selected}
                       onClick={() =>
-                        onChange({
-                          ...value,
+                        emitChange({
+                          ...activeValue,
                           background: palette.primary,
                           background_end: palette.secondary,
-                          foreground: value.fill === "transparent" ? palette.primary : "#FFFFFF",
+                          foreground: activeValue.fill === "transparent" ? palette.primary : "#FFFFFF",
                         })
                       }
                       className={cn(
@@ -527,23 +721,23 @@ export function IdentityDesigner({
               <div className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">Источник символа</div>
               <SegmentedControl
                 aria-label="Источник символа"
-                value={value.source}
+                value={activeValue.source}
                 onChange={(next) => {
                   if (disabled || uploading) return;
                   const source = next as IconComposition["source"];
-                  onChange({
-                    ...value,
+                  emitChange({
+                    ...activeValue,
                     source,
                     symbol:
                       source === "library"
-                        ? getAppIdentityIcon(value.symbol)
-                          ? value.symbol
+                        ? getAppIdentityIcon(activeValue.symbol)
+                          ? activeValue.symbol
                           : (APP_IDENTITY_ICON_NAMES[0] ?? "layers")
                         : source === "initials"
-                          ? value.source === "initials" && value.symbol.trim()
-                            ? value.symbol.slice(0, 3)
+                          ? activeValue.source === "initials" && activeValue.symbol.trim()
+                            ? activeValue.symbol.slice(0, 3)
                             : (appName.trim().match(/[\p{L}\p{N}]/u)?.[0] ?? "F").toUpperCase()
-                          : value.symbol,
+                          : activeValue.symbol,
                   });
                 }}
                 options={[
@@ -555,7 +749,7 @@ export function IdentityDesigner({
               />
             </div>
 
-            {value.source === "library" ? (
+            {activeValue.source === "library" ? (
               <Stack gap="sm">
                 <SearchInput
                   aria-label="Поиск иконки"
@@ -620,7 +814,7 @@ export function IdentityDesigner({
                   >
                     {visibleIcons.map((entry) => {
                       const IconComp = entry.icon;
-                      const selected = value.symbol === entry.id;
+                      const selected = activeValue.symbol === entry.id;
                       return (
                         <button
                           key={entry.id}
@@ -658,12 +852,12 @@ export function IdentityDesigner({
               </Stack>
             ) : null}
 
-            {value.source === "initials" ? (
+            {activeValue.source === "initials" ? (
               <div className="orb:grid orb:grid-cols-1 orb:sm:grid-cols-2 orb:gap-3 orb:items-end">
                 <Input
                   id={`${fieldId}-initials`}
                   label="Буквы (1–3 символа)"
-                  value={value.symbol}
+                  value={activeValue.symbol}
                   maxLength={3}
                   disabled={disabled}
                   placeholder="Например: ФН или AI"
@@ -673,7 +867,7 @@ export function IdentityDesigner({
                   <span className="orb:text-xs orb:font-medium orb:text-[var(--secondary)]">Насыщенность шрифта</span>
                   <SegmentedControl
                     aria-label="Насыщенность шрифта"
-                    value={String(value.font_weight ?? 700)}
+                    value={String(activeValue.font_weight ?? 700)}
                     onChange={(w) => change("font_weight", Number(w) as 400 | 500 | 600 | 700)}
                     options={[
                       { id: "400", label: "400" },
@@ -686,13 +880,13 @@ export function IdentityDesigner({
               </div>
             ) : null}
 
-            {value.source === "svg" || value.source === "png" ? (
+            {activeValue.source === "svg" || activeValue.source === "png" ? (
               <div className="orb:flex orb:flex-col orb:gap-2.5">
                 <input
                   ref={fileInputRef}
                   type="file"
                   aria-label="Загрузить изображение"
-                  accept={value.source === "svg" ? "image/svg+xml" : "image/png"}
+                  accept={activeValue.source === "svg" ? "image/svg+xml" : "image/png"}
                   disabled={disabled || uploading}
                   onChange={(e) => {
                     void upload(e.target.files?.[0]);
@@ -708,7 +902,7 @@ export function IdentityDesigner({
                     <Upload className="orb:w-4 orb:h-4" aria-hidden="true" />
                     {uploading
                       ? "Загрузка…"
-                      : value.source === "svg"
+                      : activeValue.source === "svg"
                         ? "Выбрать SVG-файл (до 512 КБ)"
                         : "Выбрать PNG-файл (до 512 КБ)"}
                   </Button>
@@ -730,7 +924,7 @@ export function IdentityDesigner({
               <div className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">Фон и цвета</div>
               <SegmentedControl
                 aria-label="Тип фона"
-                value={value.fill}
+                value={activeValue.fill}
                 onChange={(fill) => {
                   if (!disabled) change("fill", fill as IconComposition["fill"]);
                 }}
@@ -746,32 +940,32 @@ export function IdentityDesigner({
             <div className="orb:grid orb:grid-cols-1 orb:sm:grid-cols-3 orb:gap-3">
               <ColorPicker
                 label="Цвет символа"
-                value={value.foreground}
+                value={activeValue.foreground}
                 disabled={disabled}
                 onChange={(hex) => change("foreground", hex)}
               />
-              {value.fill !== "transparent" ? (
+              {activeValue.fill !== "transparent" ? (
                 <ColorPicker
-                  label={value.fill === "solid" ? "Цвет фона" : "Основной цвет"}
-                  value={value.background}
+                  label={activeValue.fill === "solid" ? "Цвет фона" : "Основной цвет"}
+                  value={activeValue.background}
                   disabled={disabled}
                   onChange={(hex) => change("background", hex)}
                 />
               ) : null}
-              {value.fill === "linear" || value.fill === "radial" ? (
+              {activeValue.fill === "linear" || activeValue.fill === "radial" ? (
                 <ColorPicker
                   label="Второй цвет"
-                  value={value.background_end}
+                  value={activeValue.background_end}
                   disabled={disabled}
                   onChange={(hex) => change("background_end", hex)}
                 />
               ) : null}
             </div>
 
-            {value.fill === "linear" ? (
+            {activeValue.fill === "linear" ? (
               <RangeSliderField
                 label="Направление градиента"
-                value={value.angle}
+                value={activeValue.angle}
                 min={0}
                 max={360}
                 step={1}
@@ -781,11 +975,11 @@ export function IdentityDesigner({
               />
             ) : null}
 
-            {value.fill === "radial" ? (
+            {activeValue.fill === "radial" ? (
               <div className="orb:grid orb:grid-cols-1 orb:sm:grid-cols-2 orb:gap-3">
                 <RangeSliderField
                   label="Центр градиента X"
-                  value={value.gradient_cx ?? 50}
+                  value={activeValue.gradient_cx ?? 50}
                   min={0}
                   max={100}
                   unit="%"
@@ -794,7 +988,7 @@ export function IdentityDesigner({
                 />
                 <RangeSliderField
                   label="Центр градиента Y"
-                  value={value.gradient_cy ?? 50}
+                  value={activeValue.gradient_cy ?? 50}
                   min={0}
                   max={100}
                   unit="%"
@@ -806,6 +1000,95 @@ export function IdentityDesigner({
           </Stack>
         </Card>
 
+        {/* Interface Accent Color */}
+        {accentConfig && onAccentConfigChange ? (
+          <Card>
+            <Stack gap="md">
+              <div className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2">
+                <div>
+                  <div className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">
+                    Акцентный цвет интерфейса
+                  </div>
+                  <div className="orb:text-xs orb:text-[var(--muted)]">
+                    Применяется к кнопкам, переключателям и активным элементам меню
+                  </div>
+                </div>
+                <label className="orb:flex orb:items-center orb:gap-2.5 orb:cursor-pointer">
+                  <Switch
+                    checked={accentConfig.mode === "synced"}
+                    disabled={disabled}
+                    onCheckedChange={(synced) => {
+                      const nextMode: AccentSyncMode = synced ? "synced" : "independent";
+                      onAccentConfigChange({
+                        mode: nextMode,
+                        color: synced
+                          ? (normalizeHexColor(activeValue.background) ?? DEFAULT_ACCENT_COLOR)
+                          : (accentConfig.color ??
+                            normalizeHexColor(activeValue.background) ??
+                            DEFAULT_ACCENT_COLOR),
+                      });
+                    }}
+                    aria-label="Использовать основной цвет иконки"
+                  />
+                  <span className="orb:text-xs orb:font-medium orb:text-[var(--text)]">
+                    Использовать основной цвет иконки
+                  </span>
+                </label>
+              </div>
+
+              {accentConfig.mode === "independent" ? (
+                <Stack gap="sm">
+                  <div className="orb:flex orb:flex-wrap orb:gap-2">
+                    {ACCENT_PRESETS.map((preset) => {
+                      const selected = effectiveAccentHex.toLowerCase() === preset.hex.toLowerCase();
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          disabled={disabled}
+                          aria-pressed={selected}
+                          aria-label={`Акцент ${preset.label}`}
+                          onClick={() =>
+                            onAccentConfigChange({ mode: "independent", color: preset.hex })
+                          }
+                          className={cn(
+                            "orb:flex orb:items-center orb:gap-1.5 orb:px-2.5 orb:py-1.5 orb:rounded-[10px] orb:border orb:text-xs orb:cursor-pointer orb:transition-colors",
+                            selected
+                              ? "orb:border-[var(--accent-solid)] orb:bg-[var(--accent-soft)] orb:text-[var(--text)]"
+                              : "orb:border-[var(--border)] orb:bg-[var(--input)] orb:text-[var(--secondary)]",
+                          )}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="orb:w-3.5 orb:h-3.5 orb:rounded-full orb:border orb:border-black/10"
+                            style={{ backgroundColor: preset.hex }}
+                          />
+                          <span>{preset.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <ColorPicker
+                    label="Акцентный цвет"
+                    value={effectiveAccentHex}
+                    disabled={disabled}
+                    onChange={(hex) =>
+                      onAccentConfigChange({
+                        mode: "independent",
+                        color: normalizeHexColor(hex) ?? hex,
+                      })
+                    }
+                  />
+                </Stack>
+              ) : (
+                <div className="orb:text-xs orb:text-[var(--secondary)]">
+                  Акцент синхронизирован с основным цветом иконки ({effectiveAccentHex}).
+                </div>
+              )}
+            </Stack>
+          </Card>
+        ) : null}
+
         {/* Geometry */}
         <Card>
           <Stack gap="md">
@@ -813,7 +1096,7 @@ export function IdentityDesigner({
             <div className="orb:grid orb:grid-cols-1 orb:sm:grid-cols-2 orb:gap-4">
               <RangeSliderField
                 label="Скругление углов"
-                value={value.radius}
+                value={activeValue.radius}
                 min={0}
                 max={50}
                 unit="%"
@@ -822,7 +1105,7 @@ export function IdentityDesigner({
               />
               <RangeSliderField
                 label="Размер символа"
-                value={value.size}
+                value={activeValue.size}
                 min={10}
                 max={100}
                 unit="%"
@@ -831,7 +1114,7 @@ export function IdentityDesigner({
               />
               <RangeSliderField
                 label="Масштаб"
-                value={value.scale}
+                value={activeValue.scale}
                 min={0.1}
                 max={2}
                 step={0.1}
@@ -841,7 +1124,7 @@ export function IdentityDesigner({
               />
               <RangeSliderField
                 label="Внутренние отступы"
-                value={value.padding}
+                value={activeValue.padding}
                 min={0}
                 max={40}
                 unit="%"
@@ -850,7 +1133,7 @@ export function IdentityDesigner({
               />
               <RangeSliderField
                 label="Положение X"
-                value={value.position_x}
+                value={activeValue.position_x}
                 min={0}
                 max={100}
                 unit="%"
@@ -859,17 +1142,17 @@ export function IdentityDesigner({
               />
               <RangeSliderField
                 label="Положение Y"
-                value={value.position_y}
+                value={activeValue.position_y}
                 min={0}
                 max={100}
                 unit="%"
                 disabled={disabled}
                 onChange={(v) => change("position_y", v)}
               />
-              {value.source === "library" || value.source === "svg" ? (
+              {activeValue.source === "library" || activeValue.source === "svg" ? (
                 <RangeSliderField
                   label="Толщина линий"
-                  value={value.stroke_width}
+                  value={activeValue.stroke_width}
                   min={0.5}
                   max={5}
                   step={0.5}

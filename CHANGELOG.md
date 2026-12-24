@@ -1,3 +1,15 @@
+## 0.32.0 — PULSE-M08: Dual-Theme IdentityDesigner, Accent Sync, and Safe `theme-color` Contract
+
+- **Dual-theme editing & synchronization (`IdentityDesigner`):**
+  - Added optional props `themeIcons`, `onThemeIconsChange`, `syncThemes`, `onSyncThemesChange`, `activeTheme`, `onActiveThemeChange`, `lightPreviewUrl`, and `darkPreviewUrl` while keeping `value` / `onChange` 100% backward compatible.
+  - Initializes the editing tab to the active application theme (`useOptionalTheme()?.resolvedTheme`) when `activeTheme` is omitted.
+  - Preserves unsaved edits when switching between light and dark themes; supports synchronized editing (`Единая иконка для обеих тем`) and independent per-theme editing.
+- **Interface accent separation & sync (`IdentityDesigner`):**
+  - Clarified icon palette section (`Палитра иконки`) and added a separate `Акцентный цвет интерфейса` section via `accentConfig` / `onAccentConfigChange` (`mode: "synced" | "independent"`).
+  - Preview column renders live UI accent elements (`Основная кнопка`, `Активный элемент`) using `deriveAccentTokens()` with WCAG contrast guarantees in both light and dark themes.
+- **Document `theme-color` contract (`ThemeProvider`):**
+  - Added `manageThemeColor?: boolean` prop to `ThemeProviderProps` and exported `setDocumentThemeColor(color, managedBy)` so Foundation/applications can own `<meta name="theme-color">` without `ThemeProvider` overwriting it.
+
 ## 0.31.0 — UI-01: Unified Sidebar AppShell, Logo ServiceSwitcher, Bottom GlobalSearch, and Avatar System Status
 
 - Removed the top utility controls bar and reserved top space from `AppShell` so workspace content starts directly at the top and uses full available width (preserving `layoutMode` constraints and preventing horizontal page overflow).

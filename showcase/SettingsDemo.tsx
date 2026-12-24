@@ -3,6 +3,7 @@ import {
   AppShell,
   AppearanceSettings,
   GeneralSettings,
+  IdentityDesigner,
   OrbitProvider,
   SettingsPage,
   SettingsRegistry,
@@ -10,9 +11,22 @@ import {
   SystemStatusSettings,
   AuthSettings,
   SettingRow,
+  createDefaultEcosystemIcon,
+  type IdentityAccentConfig,
+  type IdentityThemeIcons,
 } from "../src";
-import { Settings } from "lucide-react";
-const registry = new SettingsRegistry({ authenticated: true, auth: true });
+import { Palette, Settings } from "lucide-react";
+const registry = new SettingsRegistry({ authenticated: true, auth: true }, [
+  {
+    id: "identity",
+    group: "system",
+    order: 5,
+    title: "Идентификация",
+    description: "Иконка приложения для тем и акцентный цвет",
+    icon: Palette,
+    tone: "accent",
+  },
+]);
 export default function SettingsDemo() {
   const [active, setActive] = useState<string | null>(() =>
     new URLSearchParams(location.search).get("section"),
@@ -24,6 +38,15 @@ export default function SettingsDemo() {
     return () => window.removeEventListener("popstate", changed);
   }, []);
   const [timezone, setTimezone] = useState("UTC");
+  const [themeIcons, setThemeIcons] = useState<IdentityThemeIcons>(() => {
+    const def = createDefaultEcosystemIcon("radio", "amber");
+    return { light: def, dark: def };
+  });
+  const [syncThemes, setSyncThemes] = useState(true);
+  const [accentConfig, setAccentConfig] = useState<IdentityAccentConfig>({
+    mode: "synced",
+    color: "#D97706",
+  });
   const navigate = (id: string | null) => {
     history.pushState(
       {},
@@ -52,6 +75,22 @@ export default function SettingsDemo() {
           renderSection={(s) =>
             s.id === "appearance" ? (
               <AppearanceSettings />
+            ) : s.id === "identity" ? (
+              <IdentityDesigner
+                value={themeIcons.light}
+                onChange={() => undefined}
+                themeIcons={themeIcons}
+                onThemeIconsChange={setThemeIcons}
+                syncThemes={syncThemes}
+                onSyncThemesChange={setSyncThemes}
+                accentConfig={accentConfig}
+                onAccentConfigChange={setAccentConfig}
+                appName="Pulse"
+                onUpload={async (file) => ({
+                  id: file.name,
+                  preview: URL.createObjectURL(file),
+                })}
+              />
             ) : s.id === "general" ? (
               <GeneralSettings
                 timezone={timezone}
