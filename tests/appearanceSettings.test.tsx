@@ -21,7 +21,8 @@ describe("AppearanceSettings standard", () => {
     );
 
     expect(screen.getByText("Оформление")).toBeInTheDocument();
-    expect(screen.getByText("Тема, акцентный цвет, плотность и визуальные эффекты")).toBeInTheDocument();
+    expect(screen.getByText("Тема, плотность и визуальные эффекты")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Свой цвет" })).not.toBeInTheDocument();
 
     // APP-01: 3 theme cards
     const lightBtn = screen.getByRole("button", { name: "Светлая" });
@@ -34,15 +35,6 @@ describe("AppearanceSettings standard", () => {
     fireEvent.click(sysBtn);
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ theme: "system" }));
     expect(screen.queryByText(/синхронизируется между устройствами/)).not.toBeInTheDocument();
-
-    // APP-03/04/05: preset accent, custom HEX via popover, reset
-    fireEvent.click(screen.getByRole("button", { name: "Свой цвет" }));
-    const hexInput = screen.getByPlaceholderText("#1677FF");
-    fireEvent.change(hexInput, { target: { value: "#722ED1" } });
-    fireEvent.click(screen.getByRole("button", { name: "Применить" }));
-    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ accentColor: "#722ED1" }));
-    fireEvent.click(screen.getByRole("button", { name: "Сбросить" }));
-    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ accentColor: null }));
 
     // APP-06: SegmentedControl density (no Select)
     const compactBtn = screen.getByRole("button", { name: "Компактная" });

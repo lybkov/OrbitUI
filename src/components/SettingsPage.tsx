@@ -34,7 +34,6 @@ import { Alert } from "./Alert";
 import { EmptyState } from "./States";
 import { PageSkeleton } from "./PageSkeleton";
 import { ThemeSelector } from "./ThemeSelector";
-import { AccentColorPicker } from "./AccentColorPicker";
 import { SegmentedControl } from "./SegmentedControl";
 import { Select, type SelectOption } from "./Select";
 import { Switch } from "./Switch";
@@ -147,7 +146,6 @@ export const STANDARD_SETTINGS_PARAMETERS: readonly SettingsParameter[] = [
     title: "Тема",
     keywords: ["Светлая", "Тёмная", "Системная"],
   },
-  { id: "accent", sectionId: "appearance", title: "Акцентный цвет" },
   { id: "density", sectionId: "appearance", title: "Плотность интерфейса" },
   { id: "glass", sectionId: "appearance", title: "Эффект матового стекла" },
   { id: "animations", sectionId: "appearance", title: "Плавные переходы" },
@@ -473,7 +471,7 @@ export function SettingsPage({
 }
 export interface AppearancePreferences {
   theme: "light" | "dark" | "system";
-  accentColor: string | null;
+  accentColor?: string | null;
   density: Density;
   glassEffects: boolean;
   animations: boolean;
@@ -508,7 +506,6 @@ export function AppearanceSettings({
   const changed = (patch: Partial<AppearancePreferences>) =>
     onChange?.({
       theme: value?.theme ?? t.theme,
-      accentColor: value?.accentColor !== undefined ? value.accentColor : t.accentColor,
       density: effectiveDensity,
       glassEffects: effectiveGlass,
       animations: effectiveAnimations,
@@ -523,7 +520,7 @@ export function AppearanceSettings({
   return (
     <SettingsCard
       title="Оформление"
-      description="Тема, акцентный цвет, плотность и визуальные эффекты"
+      description="Тема, плотность и визуальные эффекты"
       icon={Palette}
       iconTone="accent"
       end={
@@ -533,7 +530,6 @@ export function AppearanceSettings({
             disabled={disabled}
             onClick={() => {
               t.setThemeMode("system");
-              t.setAccentColor(null);
               t.setDensity("normal");
               t.setGlassEffects(true);
               t.setAnimations(true);
@@ -553,12 +549,6 @@ export function AppearanceSettings({
           disabled={disabled}
           syncNote={syncNote}
           onSelect={(theme) => changed({ theme })}
-        />
-      </div>
-      <div className="orb:px-4 orb:md:px-6 orb:py-4">
-        <AccentColorPicker
-          disabled={disabled}
-          onSelect={(accentColor) => changed({ accentColor })}
         />
       </div>
       <SettingRow
