@@ -43,8 +43,8 @@ it("renders live identity previews without mutating configuration", () => {
       onUpload={async () => ({ id: "test" })}
     />,
   );
-  // Large + 4 sizes (16/32/48/64) + light/dark + tab/header/login/maskable = 11 previews
-  expect(screen.getAllByRole("img", { name: "Предпросмотр иконки" }).length).toBeGreaterThanOrEqual(11);
+  // Large + 4 sizes (16/24/32/48) + light/dark + header/maskable = 9 previews
+  expect(screen.getAllByRole("img", { name: "Предпросмотр иконки" }).length).toBeGreaterThanOrEqual(9);
   fireEvent.change(screen.getByLabelText("Буквы (1–3 символа)"), { target: { value: "CD" } });
   expect(change).toHaveBeenCalledWith({ ...icon, symbol: "CD" });
   expect(JSON.stringify(icon)).toBe(original);

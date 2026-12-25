@@ -354,7 +354,7 @@ function RangeSliderField({
   );
 }
 
-const ICON_BATCH_SIZE = 36;
+const ICON_BATCH_SIZE = 72;
 
 export function IdentityDesigner({
   value,
@@ -498,168 +498,133 @@ export function IdentityDesigner({
   }
 
   return (
-    <div className="orb:grid orb:grid-cols-1 orb:lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] orb:gap-5 orb:items-start">
-      {/* Left column: Sticky multi-context preview */}
-      <div className="orb:lg:sticky orb:lg:top-24 orb:flex orb:flex-col orb:gap-4 orb:min-w-0">
-        <Card>
-          <Stack gap="md">
-            <div className="orb:flex orb:items-center orb:justify-between">
+    <div className="orb:grid orb:grid-cols-1 orb:lg:grid-cols-[minmax(250px,310px)_minmax(0,1fr)] orb:gap-4 orb:items-start">
+      {/* Left column: Sticky compact preview (~1/3 width) */}
+      <div className="orb:lg:sticky orb:lg:top-20 orb:min-w-0">
+        <Card className="orb:p-4">
+          <Stack gap="sm">
+            <div className="orb:flex orb:items-center orb:justify-between orb:gap-2">
               <span className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">Предпросмотр</span>
-              <span className="orb:text-xs orb:text-[var(--muted)]">1:1 · Мгновенное обновление</span>
+              <span className="orb:text-[11px] orb:text-[var(--muted)]">1:1</span>
             </div>
+            {isDualThemeMode ? (
+              <SegmentedControl
+                aria-label="Тема редактируемой иконки"
+                value={editingTheme}
+                onChange={(next) => setEditingTheme(next as IdentityThemeMode)}
+                options={[
+                  { id: "light", label: "Светлая тема" },
+                  { id: "dark", label: "Тёмная тема" },
+                ]}
+              />
+            ) : null}
 
-            {/* Large main preview */}
             <div
               className={cn(
-                "orb:flex orb:items-center orb:justify-center orb:rounded-[18px] orb:p-6 orb:border",
+                "orb:flex orb:items-center orb:justify-center orb:rounded-[14px] orb:p-4 orb:border",
                 editingTheme === "dark"
                   ? "orb:bg-[#0F172A] orb:border-white/10"
                   : "orb:bg-[var(--input)] orb:border-[var(--border)]",
               )}
             >
-              <IdentityIconPreview value={activeValue} size={144} src={resolvedSrc} />
+              <IdentityIconPreview value={activeValue} size={96} src={resolvedSrc} />
             </div>
 
-            {accentConfig ? (
-              <div
-                className={cn(
-                  "orb:rounded-[14px] orb:p-3 orb:border orb:flex orb:items-center orb:justify-between orb:gap-2",
-                  editingTheme === "dark"
-                    ? "orb:bg-[#191a1d] orb:border-white/10 orb:text-[#F8FAFC]"
-                    : "orb:bg-white orb:border-black/10 orb:text-[#0F172A]",
-                )}
-              >
-                <span
-                  className="orb:inline-flex orb:items-center orb:rounded-[10px] orb:px-3 orb:py-1.5 orb:text-xs orb:font-semibold"
-                  style={{
-                    backgroundColor: previewAccentTokens.accentSolid,
-                    color: previewAccentTokens.onAccent,
-                  }}
-                >
-                  Основная кнопка
-                </span>
-                <span
-                  className="orb:inline-flex orb:items-center orb:rounded-[10px] orb:px-2.5 orb:py-1.5 orb:text-xs orb:font-medium"
-                  style={{
-                    backgroundColor: previewAccentTokens.accentSoft,
-                    color: previewAccentTokens.accentInk,
-                  }}
-                >
-                  Активный элемент
-                </span>
-              </div>
-            ) : null}
-
-            {/* Sizes 16, 32, 48, 64 */}
-            <div>
-              <div className="orb:text-xs orb:font-medium orb:text-[var(--muted)] orb:mb-2">Размеры</div>
-              <div className="orb:flex orb:items-end orb:justify-between orb:gap-3 orb:rounded-[14px] orb:px-3 orb:py-2.5 orb:bg-[var(--input)] orb:border orb:border-[var(--border)]">
-                {[16, 32, 48, 64].map((sz) => (
-                  <div key={sz} className="orb:flex orb:flex-col orb:items-center orb:gap-1.5">
-                    <IdentityIconPreview value={activeValue} size={sz} src={resolvedSrc} />
-                    <span className="orb:text-[11px] orb:font-mono orb:text-[var(--muted)]">{sz}px</span>
-                  </div>
-                ))}
-              </div>
+            <div className="orb:flex orb:items-end orb:justify-between orb:gap-2 orb:rounded-[12px] orb:px-3 orb:py-2 orb:bg-[var(--input)] orb:border orb:border-[var(--border)]">
+              {[16, 24, 32, 48].map((sz) => (
+                <div key={sz} className="orb:flex orb:flex-col orb:items-center orb:gap-1">
+                  <IdentityIconPreview value={activeValue} size={sz} src={resolvedSrc} />
+                  <span className="orb:text-[10px] orb:font-mono orb:text-[var(--muted)]">{sz}</span>
+                </div>
+              ))}
             </div>
 
-            {/* Light & Dark environments */}
-            <div className="orb:grid orb:grid-cols-2 orb:gap-2.5">
-              <div className="orb:rounded-[14px] orb:p-3 orb:bg-white orb:text-[#0F172A] orb:border orb:border-black/10 orb:flex orb:flex-col orb:items-center orb:gap-1.5">
+            <div className="orb:grid orb:grid-cols-2 orb:gap-2">
+              <div className="orb:rounded-[12px] orb:p-2 orb:bg-white orb:text-[#0F172A] orb:border orb:border-black/10 orb:flex orb:items-center orb:justify-center orb:gap-2">
                 <IdentityIconPreview
                   value={isDualThemeMode ? themeIcons!.light : activeValue}
-                  size={48}
+                  size={28}
                   src={lightPreviewUrl ?? resolvedSrc}
                 />
-                <span className="orb:text-[11px] orb:font-medium orb:text-[#475569]">Светлый фон</span>
+                <span className="orb:text-[11px] orb:font-medium orb:text-[#475569]">Светлая</span>
               </div>
-              <div className="orb:rounded-[14px] orb:p-3 orb:bg-[#0F172A] orb:text-[#F8FAFC] orb:border orb:border-white/10 orb:flex orb:flex-col orb:items-center orb:gap-1.5">
+              <div className="orb:rounded-[12px] orb:p-2 orb:bg-[#0F172A] orb:text-[#F8FAFC] orb:border orb:border-white/10 orb:flex orb:items-center orb:justify-center orb:gap-2">
                 <IdentityIconPreview
                   value={isDualThemeMode ? themeIcons!.dark : activeValue}
-                  size={48}
+                  size={28}
                   src={darkPreviewUrl ?? resolvedSrc}
                 />
-                <span className="orb:text-[11px] orb:font-medium orb:text-[#94A3B8]">Тёмный фон</span>
+                <span className="orb:text-[11px] orb:font-medium orb:text-[#94A3B8]">Тёмная</span>
               </div>
             </div>
 
-            {/* Context previews: Browser tab, Header, Login, PWA/Maskable */}
-            <Stack gap="sm">
-              <div className="orb:text-xs orb:font-medium orb:text-[var(--muted)]">В интерфейсе</div>
-              <div className="orb:rounded-[12px] orb:px-3 orb:py-2 orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:flex orb:items-center orb:gap-2">
-                <IdentityIconPreview value={activeValue} size={16} src={resolvedSrc} />
-                <span className="orb:text-xs orb:text-[var(--text)] orb:truncate orb:flex-1">{appName}</span>
-                <span className="orb:text-[10px] orb:text-[var(--muted)]">Вкладка</span>
-              </div>
-              <div className="orb:rounded-[12px] orb:px-3 orb:py-2 orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:flex orb:items-center orb:gap-2.5">
-                <IdentityIconPreview value={activeValue} size={28} src={resolvedSrc} />
-                <span className="orb:text-sm orb:font-semibold orb:text-[var(--text)] orb:truncate orb:flex-1">{appName}</span>
-                <span className="orb:text-[10px] orb:text-[var(--muted)]">Header</span>
-              </div>
-              <div className="orb:grid orb:grid-cols-2 orb:gap-2.5">
-                <div className="orb:rounded-[12px] orb:p-2.5 orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:flex orb:flex-col orb:items-center orb:gap-1.5">
-                  <IdentityIconPreview value={activeValue} size={40} src={resolvedSrc} />
-                  <span className="orb:text-[11px] orb:text-[var(--secondary)] orb:truncate orb:max-w-full">Вход · {appName}</span>
-                </div>
-                <div className="orb:rounded-[12px] orb:p-2.5 orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:flex orb:flex-col orb:items-center orb:gap-1.5">
-                  <div className="orb:rounded-full orb:overflow-hidden orb:ring-1 orb:ring-[var(--border)]">
-                    <IdentityIconPreview value={activeValue} size={40} src={resolvedSrc} maskable />
-                  </div>
-                  <span className="orb:text-[11px] orb:text-[var(--secondary)]">PWA Maskable</span>
+            <div className="orb:rounded-[12px] orb:px-3 orb:py-2 orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:space-y-2">
+              <div className="orb:flex orb:items-center orb:gap-2">
+                <IdentityIconPreview value={activeValue} size={20} src={resolvedSrc} />
+                <span className="orb:text-xs orb:font-semibold orb:text-[var(--text)] orb:truncate orb:flex-1">
+                  {appName}
+                </span>
+                <div className="orb:rounded-full orb:overflow-hidden orb:ring-1 orb:ring-[var(--border)]" title="PWA Maskable">
+                  <IdentityIconPreview value={activeValue} size={20} src={resolvedSrc} maskable />
                 </div>
               </div>
-            </Stack>
+              {accentConfig ? (
+                <div className="orb:flex orb:items-center orb:justify-between orb:gap-2">
+                  <span
+                    className="orb:inline-flex orb:items-center orb:rounded-[8px] orb:px-2.5 orb:py-1 orb:text-[11px] orb:font-semibold"
+                    style={{
+                      backgroundColor: previewAccentTokens.accentSolid,
+                      color: previewAccentTokens.onAccent,
+                    }}
+                  >
+                    Основная кнопка
+                  </span>
+                  <span
+                    className="orb:inline-flex orb:items-center orb:rounded-[8px] orb:px-2 orb:py-1 orb:text-[11px] orb:font-medium"
+                    style={{
+                      backgroundColor: previewAccentTokens.accentSoft,
+                      color: previewAccentTokens.accentInk,
+                    }}
+                  >
+                    Активный элемент
+                  </span>
+                </div>
+              ) : null}
+            </div>
           </Stack>
         </Card>
       </div>
 
-      {/* Right column: Editing controls */}
-      <Stack gap="card" className="orb:min-w-0">
-        {isDualThemeMode ? (
-          <Card>
-            <Stack gap="sm">
-              <div className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-3">
-                <SegmentedControl
-                  aria-label="Тема редактируемой иконки"
-                  value={editingTheme}
-                  onChange={(next) => setEditingTheme(next as IdentityThemeMode)}
-                  options={[
-                    { id: "light", label: "Светлая тема" },
-                    { id: "dark", label: "Тёмная тема" },
-                  ]}
-                />
-                <label className="orb:flex orb:items-center orb:gap-2.5 orb:cursor-pointer">
-                  <Switch
-                    checked={effectiveSyncThemes}
-                    disabled={disabled}
-                    onCheckedChange={setEffectiveSyncThemes}
-                    aria-label="Единая иконка для обеих тем"
-                  />
-                  <span className="orb:text-xs orb:font-medium orb:text-[var(--text)]">
-                    Единая иконка для обеих тем
-                  </span>
-                </label>
-              </div>
-            </Stack>
-          </Card>
-        ) : null}
-
-        {/* Presets & Ecosystem Palettes */}
-        <Card>
-          <Stack gap="md">
+      {/* Right column: Compact editing controls */}
+      <Stack gap="sm" className="orb:min-w-0">
+        {/* Icon Style, Palette & Theme Sync */}
+        <Card className="orb:p-4">
+          <Stack gap="sm">
             <div className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2">
-              <div>
-                <div className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">Стиль и палитра иконки</div>
-                <div className="orb:text-xs orb:text-[var(--muted)]">Пропорции и готовые цветовые палитры иконки</div>
+              <div className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">Настройки иконки</div>
+              <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-3">
+                {isDualThemeMode ? (
+                  <label className="orb:flex orb:items-center orb:gap-2 orb:cursor-pointer">
+                    <Switch
+                      checked={effectiveSyncThemes}
+                      disabled={disabled}
+                      onCheckedChange={setEffectiveSyncThemes}
+                      aria-label="Единая иконка для обеих тем"
+                    />
+                    <span className="orb:text-xs orb:font-medium orb:text-[var(--text)]">
+                      Единая иконка для обеих тем
+                    </span>
+                  </label>
+                ) : null}
+                <Button
+                  variant="ghost"
+                  disabled={disabled}
+                  onClick={() => emitChange(applyIconPreset(activePreset, activeValue, undefined, appName))}
+                >
+                  <RotateCcw className="orb:w-3.5 orb:h-3.5" aria-hidden="true" />
+                  Восстановить пресет
+                </Button>
               </div>
-              <Button
-                variant="ghost"
-                disabled={disabled}
-                onClick={() => emitChange(applyIconPreset(activePreset, activeValue, undefined, appName))}
-              >
-                <RotateCcw className="orb:w-3.5 orb:h-3.5" aria-hidden="true" />
-                Восстановить пресет
-              </Button>
             </div>
 
             <SegmentedControl
@@ -672,51 +637,49 @@ export function IdentityDesigner({
               options={ICON_PRESETS.map((p) => ({ id: p.id, label: p.label }))}
             />
 
-            <div>
-              <div className="orb:text-xs orb:font-medium orb:text-[var(--secondary)] orb:mb-2">Палитра иконки</div>
-              <div className="orb:grid orb:grid-cols-2 orb:sm:grid-cols-4 orb:gap-2">
-                {ICON_COLOR_PALETTES.map((palette) => {
-                  const selected =
-                    activeValue.background.toLowerCase() === palette.primary.toLowerCase() &&
-                    activeValue.background_end.toLowerCase() === palette.secondary.toLowerCase();
-                  return (
-                    <button
-                      key={palette.id}
-                      type="button"
-                      disabled={disabled}
-                      aria-pressed={selected}
-                      onClick={() =>
-                        emitChange({
-                          ...activeValue,
-                          background: palette.primary,
-                          background_end: palette.secondary,
-                          foreground: activeValue.fill === "transparent" ? palette.primary : "#FFFFFF",
-                        })
-                      }
-                      className={cn(
-                        "orb:flex orb:items-center orb:gap-2 orb:px-2.5 orb:py-2 orb:rounded-[12px] orb:border orb:text-left orb:transition-colors orb:cursor-pointer",
-                        selected
-                          ? "orb:border-[var(--accent-solid)] orb:bg-[var(--accent-soft)] orb:text-[var(--text)]"
-                          : "orb:border-[var(--border)] orb:bg-[var(--input)] orb:text-[var(--secondary)] orb:hover:text-[var(--text)]",
-                      )}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="orb:w-5 orb:h-5 orb:rounded-full orb:shrink-0 orb:border orb:border-black/10"
-                        style={{ backgroundImage: `linear-gradient(145deg, ${palette.primary}, ${palette.secondary})` }}
-                      />
-                      <span className="orb:text-xs orb:font-medium orb:truncate">{palette.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="orb:grid orb:grid-cols-4 orb:sm:grid-cols-8 orb:gap-1.5">
+              {ICON_COLOR_PALETTES.map((palette) => {
+                const selected =
+                  activeValue.background.toLowerCase() === palette.primary.toLowerCase() &&
+                  activeValue.background_end.toLowerCase() === palette.secondary.toLowerCase();
+                return (
+                  <button
+                    key={palette.id}
+                    type="button"
+                    disabled={disabled}
+                    aria-pressed={selected}
+                    title={palette.label}
+                    onClick={() =>
+                      emitChange({
+                        ...activeValue,
+                        background: palette.primary,
+                        background_end: palette.secondary,
+                        foreground: activeValue.fill === "transparent" ? palette.primary : "#FFFFFF",
+                      })
+                    }
+                    className={cn(
+                      "orb:flex orb:items-center orb:gap-1.5 orb:px-2 orb:py-1.5 orb:rounded-[10px] orb:border orb:text-left orb:transition-colors orb:cursor-pointer orb:min-w-0",
+                      selected
+                        ? "orb:border-[var(--accent-solid)] orb:bg-[var(--accent-soft)] orb:text-[var(--text)]"
+                        : "orb:border-[var(--border)] orb:bg-[var(--input)] orb:text-[var(--secondary)] orb:hover:text-[var(--text)]",
+                    )}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="orb:w-4 orb:h-4 orb:rounded-full orb:shrink-0 orb:border orb:border-black/10"
+                      style={{ backgroundImage: `linear-gradient(145deg, ${palette.primary}, ${palette.secondary})` }}
+                    />
+                    <span className="orb:text-[11px] orb:font-medium orb:truncate">{palette.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </Stack>
         </Card>
 
         {/* Symbol source */}
-        <Card>
-          <Stack gap="md">
+        <Card className="orb:p-4">
+          <Stack gap="sm">
             <div className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2">
               <div className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">Источник символа</div>
               <SegmentedControl
@@ -810,7 +773,7 @@ export function IdentityDesigner({
                   <div
                     role="listbox"
                     aria-label="Сетка иконок"
-                    className="orb:grid orb:grid-cols-6 orb:sm:grid-cols-9 orb:gap-1.5 orb:max-h-[260px] orb:overflow-y-auto orb:p-1"
+                    className="orb:grid orb:grid-cols-6 orb:sm:grid-cols-10 orb:xl:grid-cols-12 orb:gap-1.5 orb:max-h-[300px] orb:overflow-y-auto orb:p-0.5"
                   >
                     {visibleIcons.map((entry) => {
                       const IconComp = entry.icon;
@@ -918,8 +881,8 @@ export function IdentityDesigner({
         </Card>
 
         {/* Background & Colors */}
-        <Card>
-          <Stack gap="md">
+        <Card className="orb:p-4">
+          <Stack gap="sm">
             <div className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2">
               <div className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">Фон и цвета</div>
               <SegmentedControl
@@ -1090,10 +1053,10 @@ export function IdentityDesigner({
         ) : null}
 
         {/* Geometry */}
-        <Card>
-          <Stack gap="md">
+        <Card className="orb:p-4">
+          <Stack gap="sm">
             <div className="orb:text-sm orb:font-semibold orb:text-[var(--text)]">Геометрия</div>
-            <div className="orb:grid orb:grid-cols-1 orb:sm:grid-cols-2 orb:gap-4">
+            <div className="orb:grid orb:grid-cols-2 orb:sm:grid-cols-3 orb:gap-3">
               <RangeSliderField
                 label="Скругление углов"
                 value={activeValue.radius}
