@@ -25,7 +25,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const inputEl = (
     <div
       className={cn(
-        "orb:relative orb:flex orb:items-center orb:w-full orb:min-h-[44px] orb:md:min-h-[var(--input-h)] orb:rounded-[var(--control-radius)] orb:border orb:bg-[var(--input)] orb:transition-colors orb:duration-[120ms]",
+        "orb:relative orb:flex orb:items-center orb:w-full orb:min-h-[44px] orb:md:min-h-[var(--input-h)] orb:rounded-[var(--control-radius)] orb:border orb:bg-[var(--input)] orb:overflow-hidden orb:transition-colors orb:duration-[120ms]",
         error
           ? "orb:border-[var(--danger)]"
           : "orb:border-[var(--border)] orb:focus-within:border-[var(--accent-ink)]",
