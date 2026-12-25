@@ -1,3 +1,14 @@
+## 0.33.0 — FOUNDATION-UI-ERROR-01: Redesigned GeneralSettings, TimezoneSelect, and Unified ErrorPage
+
+- **GeneralSettings & TimezoneSelect:**
+  - Split `GeneralSettings` into two compact `SettingsGroup` blocks (`Язык и регион` and `Дата и время`) with `dividers={false}` to reduce visual noise.
+  - Added `TimezoneSelect` component with searchable dropdown by city (RU/EN), IANA identifier, and UTC offset.
+  - Added live date/time preview reflecting selected language, region, timezone, date format, time format, and first day of week.
+  - Added optional `dividers?: boolean` prop to `SettingsGroup`.
+- **Unified ErrorPage & Standalone HTML:**
+  - Added `405`, `409`, and `422` variants to `ErrorPageCode` / `ERROR_PAGE_VARIANTS` and aligned all F04 titles (`401`, `502`, `unknown`, etc.).
+  - Added HTTP status badge, `correlationId` support, collapsible technical details block, copy-diagnostics button, and live `Retry-After` countdown to both `ErrorPage` and `renderErrorPageHtml` / `renderErrorPageTemplate`.
+
 ## 0.32.0 — PULSE-M08: Dual-Theme IdentityDesigner, Accent Sync, and Safe `theme-color` Contract
 
 - **Dual-theme editing & synchronization (`IdentityDesigner`):**

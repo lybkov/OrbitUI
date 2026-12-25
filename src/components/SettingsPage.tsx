@@ -14,6 +14,7 @@ import {
   Info,
   LayoutGrid,
   Lock,
+  MapPin,
   Palette,
   PanelLeft,
   RotateCcw,
@@ -24,7 +25,8 @@ import {
   Wind,
   type LucideIcon,
 } from "lucide-react";
-import { SettingsCard, SettingRow } from "./SettingsGroup";
+import { SettingsCard, SettingsGroup, SettingRow } from "./SettingsGroup";
+import { TimezoneSelect } from "./TimezoneSelect";
 import { PageContainer } from "./PageContainer";
 import { PageHeading } from "./PageHeading";
 import { IconTile, type IconTileTone } from "./IconTile";
@@ -663,12 +665,22 @@ const DEFAULT_DATE_FORMAT_OPTIONS: readonly SelectOption[] = [
   { value: "MM/DD/YYYY", label: "12/31/2026" },
 ];
 
+const DEFAULT_REGION_OPTIONS: readonly SelectOption[] = [
+  { value: "RU", label: "Россия (RU)" },
+  { value: "US", label: "США (US)" },
+  { value: "GB", label: "Великобритания (GB)" },
+  { value: "DE", label: "Германия (DE)" },
+];
+
 export interface GeneralSettingsProps {
   timezone: string;
   onTimezoneChange: (value: string) => void;
   language?: string;
   onLanguageChange?: (value: string) => void;
   languageOptions?: readonly SelectOption[];
+  region?: string;
+  onRegionChange?: (value: string) => void;
+  regionOptions?: readonly SelectOption[];
   dateFormat?: string;
   onDateFormatChange?: (value: string) => void;
   dateFormatOptions?: readonly SelectOption[];
@@ -676,9 +688,65 @@ export interface GeneralSettingsProps {
   onTimeFormatChange?: (value: "12h" | "24h") => void;
   firstDayOfWeek?: "monday" | "sunday";
   onFirstDayOfWeekChange?: (value: "monday" | "sunday") => void;
+  fieldErrors?: Readonly<Record<string, string>>;
+  previewDate?: Date;
   onReset?: () => void;
   disabled?: boolean;
   children?: ReactNode;
+}
+
+function formatRegionalPreview(params: {
+  date: Date;
+  language: string;
+  region: string;
+  timezone: string;
+  dateFormat: string;
+  timeFormat: "12h" | "24h";
+  firstDayOfWeek: "monday" | "sunday";
+}): { dateText: string; timeText: string; weekStartLabel: string } {
+  const locale = `${params.language || "ru"}-${params.region || "RU"}`;
+  let resolvedTz = params.timezone || "UTC";
+  try {
+    new Intl.DateTimeFormat(locale, { timeZone: resolvedTz }).format(params.date);
+  } catch {
+    resolvedTz = "UTC";
+  }
+
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: resolvedTz,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(params.date);
+  const year = parts.find((p) => p.type === "year")?.value ?? "2026";
+  const month = parts.find((p) => p.type === "month")?.value ?? "01";
+  const day = parts.find((p) => p.type === "day")?.value ?? "01";
+
+  let dateText: string;
+  if (params.dateFormat === "YYYY-MM-DD") {
+    dateText = `${year}-${month}-${day}`;
+  } else if (params.dateFormat === "MM/DD/YYYY") {
+    dateText = `${month}/${day}/${year}`;
+  } else {
+    dateText = `${day}.${month}.${year}`;
+  }
+
+  const weekday = new Intl.DateTimeFormat(locale, {
+    timeZone: resolvedTz,
+    weekday: "short",
+  }).format(params.date);
+
+  const timeText = new Intl.DateTimeFormat(locale, {
+    timeZone: resolvedTz,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: params.timeFormat === "12h",
+  }).format(params.date);
+
+  const weekStartLabel =
+    params.firstDayOfWeek === "sunday" ? "Неделя с воскресенья" : "Неделя с понедельника";
+
+  return { dateText: `${weekday}, ${dateText}`, timeText, weekStartLabel };
 }
 
 export function GeneralSettings({
@@ -687,6 +755,9 @@ export function GeneralSettings({
   language,
   onLanguageChange,
   languageOptions = DEFAULT_LANGUAGE_OPTIONS,
+  region,
+  onRegionChange,
+  regionOptions = DEFAULT_REGION_OPTIONS,
   dateFormat,
   onDateFormatChange,
   dateFormatOptions = DEFAULT_DATE_FORMAT_OPTIONS,
@@ -694,106 +765,181 @@ export function GeneralSettings({
   onTimeFormatChange,
   firstDayOfWeek,
   onFirstDayOfWeekChange,
+  fieldErrors,
+  previewDate,
   onReset,
   disabled = false,
   children,
 }: GeneralSettingsProps) {
+  const effLang = language ?? "ru";
+  const effRegion = region ?? "RU";
+  const effDateFormat = dateFormat ?? "DD.MM.YYYY";
+  const effTimeFormat = timeFormat ?? "24h";
+  const effFirstDay = firstDayOfWeek ?? "monday";
+  const preview = formatRegionalPreview({
+    date: previewDate ?? new Date(),
+    language: effLang,
+    region: effRegion,
+    timezone,
+    dateFormat: effDateFormat,
+    timeFormat: effTimeFormat,
+    firstDayOfWeek: effFirstDay,
+  });
+
   return (
-    <SettingsCard
-      title="Основные"
-      description="Региональные параметры, формат даты и времени"
-      icon={Settings}
-      iconTone="neutral"
-      end={
-        onReset && (
-          <Button variant="ghost" disabled={disabled} onClick={onReset}>
-            <RotateCcw className="orb:w-4 orb:h-4" aria-hidden="true" />
-            <span>Сбросить</span>
-          </Button>
-        )
-      }
-    >
-      <SettingRow title="Часовой пояс">
-        <Input
-          id="settings-timezone"
-          aria-label="Часовой пояс"
-          value={timezone}
-          disabled={disabled}
-          onChange={(e) => onTimezoneChange(e.target.value)}
-        />
-      </SettingRow>
-      {(language !== undefined || onLanguageChange) && (
+    <div className="orb:space-y-4">
+      <SettingsGroup
+        title="Язык и регион"
+        description="Язык интерфейса и региональные стандарты"
+        icon={Globe}
+        iconTone="neutral"
+        dividers={false}
+        end={
+          onReset && (
+            <Button variant="ghost" disabled={disabled} onClick={onReset}>
+              <RotateCcw className="orb:w-4 orb:h-4" aria-hidden="true" />
+              <span>Сбросить</span>
+            </Button>
+          )
+        }
+      >
+        {(language !== undefined || onLanguageChange) && (
+          <SettingRow
+            icon={Globe}
+            title="Язык интерфейса"
+            className="orb:py-2.5"
+            control={
+              <Select
+                aria-label="Язык интерфейса"
+                variant="compact"
+                value={effLang}
+                disabled={disabled}
+                error={fieldErrors?.language}
+                options={languageOptions}
+                onValueChange={(v) => onLanguageChange?.(v)}
+              />
+            }
+          />
+        )}
+        {(region !== undefined || onRegionChange) && (
+          <SettingRow
+            icon={MapPin}
+            title="Регион"
+            className="orb:py-2.5"
+            control={
+              <Select
+                aria-label="Регион"
+                variant="compact"
+                value={effRegion}
+                disabled={disabled}
+                error={fieldErrors?.region}
+                options={regionOptions}
+                onValueChange={(v) => onRegionChange?.(v)}
+              />
+            }
+          />
+        )}
+      </SettingsGroup>
+
+      <SettingsGroup
+        title="Дата и время"
+        description="Часовой пояс, форматы отображения и календарная неделя"
+        icon={Clock}
+        iconTone="neutral"
+        dividers={false}
+      >
         <SettingRow
           icon={Globe}
-          title="Язык интерфейса"
+          title="Часовой пояс"
+          className="orb:py-2.5"
           control={
-            <Select
-              aria-label="Язык интерфейса"
-              variant="compact"
-              value={language ?? "ru"}
+            <TimezoneSelect
+              id="settings-timezone"
+              aria-label="Часовой пояс"
+              value={timezone}
               disabled={disabled}
-              options={languageOptions}
-              onValueChange={(v) => onLanguageChange?.(v)}
+              error={fieldErrors?.timezone}
+              onValueChange={onTimezoneChange}
+              className="orb:w-full orb:sm:w-[280px]"
             />
           }
         />
-      )}
-      {(dateFormat !== undefined || onDateFormatChange) && (
-        <SettingRow
-          icon={Calendar}
-          title="Формат даты"
-          control={
-            <Select
-              aria-label="Формат даты"
-              variant="compact"
-              value={dateFormat ?? "DD.MM.YYYY"}
-              disabled={disabled}
-              options={dateFormatOptions}
-              onValueChange={(v) => onDateFormatChange?.(v)}
-            />
-          }
-        />
-      )}
-      {(timeFormat !== undefined || onTimeFormatChange) && (
-        <SettingRow
-          icon={Clock}
-          title="Формат времени"
-          control={
-            <SegmentedControl
-              aria-label="Формат времени"
-              value={timeFormat ?? "24h"}
-              onChange={(v) => {
-                if (!disabled) onTimeFormatChange?.(v as "12h" | "24h");
-              }}
-              options={[
-                { id: "24h", label: "24 часа", disabled },
-                { id: "12h", label: "12 часов", disabled },
-              ]}
-            />
-          }
-        />
-      )}
-      {(firstDayOfWeek !== undefined || onFirstDayOfWeekChange) && (
-        <SettingRow
-          icon={Calendar}
-          title="Первый день недели"
-          control={
-            <SegmentedControl
-              aria-label="Первый день недели"
-              value={firstDayOfWeek ?? "monday"}
-              onChange={(v) => {
-                if (!disabled) onFirstDayOfWeekChange?.(v as "monday" | "sunday");
-              }}
-              options={[
-                { id: "monday", label: "Понедельник", disabled },
-                { id: "sunday", label: "Воскресенье", disabled },
-              ]}
-            />
-          }
-        />
-      )}
-      {children}
-    </SettingsCard>
+        {(dateFormat !== undefined || onDateFormatChange) && (
+          <SettingRow
+            icon={Calendar}
+            title="Формат даты"
+            className="orb:py-2.5"
+            control={
+              <Select
+                aria-label="Формат даты"
+                variant="compact"
+                value={effDateFormat}
+                disabled={disabled}
+                error={fieldErrors?.date_format}
+                options={dateFormatOptions}
+                onValueChange={(v) => onDateFormatChange?.(v)}
+              />
+            }
+          />
+        )}
+        {(timeFormat !== undefined || onTimeFormatChange) && (
+          <SettingRow
+            icon={Clock}
+            title="Формат времени"
+            className="orb:py-2.5"
+            control={
+              <SegmentedControl
+                aria-label="Формат времени"
+                value={effTimeFormat}
+                onChange={(v) => {
+                  if (!disabled) onTimeFormatChange?.(v as "12h" | "24h");
+                }}
+                options={[
+                  { id: "24h", label: "24 часа", disabled },
+                  { id: "12h", label: "12 часов", disabled },
+                ]}
+              />
+            }
+          />
+        )}
+        {(firstDayOfWeek !== undefined || onFirstDayOfWeekChange) && (
+          <SettingRow
+            icon={Calendar}
+            title="Первый день недели"
+            className="orb:py-2.5"
+            control={
+              <SegmentedControl
+                aria-label="Первый день недели"
+                value={effFirstDay}
+                onChange={(v) => {
+                  if (!disabled) onFirstDayOfWeekChange?.(v as "monday" | "sunday");
+                }}
+                options={[
+                  { id: "monday", label: "Понедельник", disabled },
+                  { id: "sunday", label: "Воскресенье", disabled },
+                ]}
+              />
+            }
+          />
+        )}
+        <div
+          data-testid="general-datetime-preview"
+          className="orb:mx-4 orb:md:mx-6 orb:mb-3.5 orb:mt-1 orb:rounded-[12px] orb:bg-[var(--input)] orb:px-3.5 orb:py-2.5 orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2"
+        >
+          <span className="orb:text-[12px] orb:text-[var(--muted)]">
+            Предварительный просмотр
+          </span>
+          <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-x-3 orb:gap-y-1 orb:text-[13px] orb:font-medium orb:text-[var(--text)] tabular-nums">
+            <span>{preview.dateText}</span>
+            <span>{preview.timeText}</span>
+            <span className="orb:text-[12px] orb:font-normal orb:text-[var(--secondary)]">
+              {preview.weekStartLabel}
+            </span>
+          </div>
+        </div>
+        {children}
+      </SettingsGroup>
+    </div>
   );
 }
 export function IntegrationSettingsCard({

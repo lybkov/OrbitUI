@@ -11,6 +11,7 @@ export interface SettingsGroupProps {
   icon?: LucideIcon;
   iconTone?: IconTileTone;
   end?: ReactNode;
+  dividers?: boolean;
   children: ReactNode;
   className?: string;
 }
@@ -21,6 +22,7 @@ export function SettingsGroup({
   icon,
   iconTone = "accent",
   end,
+  dividers = true,
   children,
   className,
 }: SettingsGroupProps) {
@@ -33,7 +35,7 @@ export function SettingsGroup({
       )}
     >
       {sectionTitle !== title && (
-        <div className="orb:px-4 orb:md:px-6 orb:py-4 orb:border-b orb:border-[var(--divider)]">
+        <div className="orb:px-4 orb:md:px-6 orb:py-3.5 orb:border-b orb:border-[var(--divider)]">
           <CardHeader
             title={title}
             description={description}
@@ -46,7 +48,7 @@ export function SettingsGroup({
           />
         </div>
       )}
-      <div className="orb:divide-y orb:divide-[var(--divider)]">{children}</div>
+      <div className={dividers ? "orb:divide-y orb:divide-[var(--divider)]" : undefined}>{children}</div>
     </section>
   );
 }

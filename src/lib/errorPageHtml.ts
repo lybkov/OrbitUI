@@ -3,6 +3,9 @@ export type ErrorPageCode =
   | 401
   | 403
   | 404
+  | 405
+  | 409
+  | 422
   | 429
   | 500
   | 502
@@ -31,8 +34,8 @@ export const ERROR_PAGE_VARIANTS: Record<ErrorPageCode, ErrorPageVariantSpec> = 
   },
   401: {
     code: 401,
-    title: "Сессия завершена",
-    description: "Для продолжения работы необходимо выполнить повторный вход.",
+    title: "Необходимо авторизоваться",
+    description: "Для продолжения работы необходимо выполнить вход в систему.",
     defaultActionLabel: "Войти",
     tone: "warning",
     retryable: false,
@@ -53,6 +56,30 @@ export const ERROR_PAGE_VARIANTS: Record<ErrorPageCode, ErrorPageVariantSpec> = 
     tone: "neutral",
     retryable: false,
   },
+  405: {
+    code: 405,
+    title: "Действие недоступно",
+    description: "Выбранный метод или действие не поддерживается для этого ресурса.",
+    defaultActionLabel: "Вернуться назад",
+    tone: "warning",
+    retryable: false,
+  },
+  409: {
+    code: 409,
+    title: "Конфликт данных",
+    description: "Состояние ресурса изменилось. Обновите данные и повторите попытку.",
+    defaultActionLabel: "Обновить",
+    tone: "warning",
+    retryable: false,
+  },
+  422: {
+    code: 422,
+    title: "Ошибка проверки данных",
+    description: "Переданные данные не прошли проверку. Проверьте значения и повторите запрос.",
+    defaultActionLabel: "Вернуться назад",
+    tone: "warning",
+    retryable: false,
+  },
   429: {
     code: 429,
     title: "Слишком много запросов",
@@ -71,7 +98,7 @@ export const ERROR_PAGE_VARIANTS: Record<ErrorPageCode, ErrorPageVariantSpec> = 
   },
   502: {
     code: 502,
-    title: "Сервис временно недоступен",
+    title: "Ошибка соединения",
     description: "Не удалось получить корректный ответ от вышестоящего сервиса.",
     defaultActionLabel: "Повторить попытку",
     tone: "danger",
@@ -103,7 +130,7 @@ export const ERROR_PAGE_VARIANTS: Record<ErrorPageCode, ErrorPageVariantSpec> = 
   },
   unknown: {
     code: "unknown",
-    title: "Что-то пошло не так",
+    title: "Универсальная страница ошибки",
     description: "Произошла непредвиденная ошибка при работе приложения.",
     defaultActionLabel: "Повторить попытку",
     tone: "danger",
@@ -118,6 +145,7 @@ export interface ErrorPageHtmlOptions {
   appName?: string;
   technicalCode?: string;
   requestId?: string;
+  correlationId?: string;
   retryAfter?: number;
   primaryLabel?: string;
   primaryHref?: string;
@@ -308,16 +336,59 @@ export function renderErrorPageTemplate(): string {
       color: var(--text);
       border-color: var(--border);
     }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--input);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 8px;
+    }
     .meta {
       margin-top: 18px;
       padding-top: 12px;
       border-top: 1px solid var(--divider);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 16px;
       font-size: 12px;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
+    }
+    details.tech summary {
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+      color: var(--secondary);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    details.tech summary::-webkit-details-marker { display: none; }
+    .tech-body {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--input);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      word-break: break-word;
+    }
+    .copy-btn {
+      margin-top: 8px;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -334,15 +405,53 @@ export function renderErrorPageTemplate(): string {
         <line x1="12" y1="16" x2="12.01" y2="16"></line>
       </svg>
     </div>
+    <!--IF:STATUS_BADGE--><div class="status-badge">HTTP {{STATUS_CODE}}</div><!--ENDIF:STATUS_BADGE-->
     <h1>{{TITLE}}</h1>
     <p>{{DESCRIPTION}}</p>
-    <!--IF:RETRY_AFTER--><div class="retry-note">Повторная попытка будет доступна через {{RETRY_AFTER}} сек.</div><!--ENDIF:RETRY_AFTER-->
+    <!--IF:RETRY_AFTER--><div class="retry-note" id="retry-note" data-retry-after="{{RETRY_AFTER}}">Повторная попытка будет доступна через <span id="retry-sec">{{RETRY_AFTER}}</span> сек.</div><!--ENDIF:RETRY_AFTER-->
     <!--IF:ACTIONS--><div class="actions"><!--IF:PRIMARY--><a class="btn btn-primary" href="{{PRIMARY_HREF}}">{{PRIMARY_LABEL}}</a><!--ENDIF:PRIMARY--><!--IF:SECONDARY--><a class="btn btn-secondary" href="{{SECONDARY_HREF}}">{{SECONDARY_LABEL}}</a><!--ENDIF:SECONDARY--></div><!--ENDIF:ACTIONS-->
     <div class="meta">
-      <span>Код: {{TECHNICAL_CODE}}</span>
-      <!--IF:REQUEST_ID--><span>Запрос: {{REQUEST_ID}}</span><!--ENDIF:REQUEST_ID-->
+      <details class="tech">
+        <summary><span>Технические сведения</span><span>▾</span></summary>
+        <div class="tech-body" id="tech-info">
+          <span>Код: {{TECHNICAL_CODE}}</span>
+          <!--IF:REQUEST_ID--><span>Request ID: {{REQUEST_ID}}</span><!--ENDIF:REQUEST_ID-->
+          <!--IF:CORRELATION_ID--><span>Correlation ID: {{CORRELATION_ID}}</span><!--ENDIF:CORRELATION_ID-->
+          <button type="button" class="copy-btn" id="copy-diag">Скопировать диагностику</button>
+        </div>
+      </details>
     </div>
   </main>
+  <script>
+    (function () {
+      var note = document.getElementById("retry-note");
+      var secEl = document.getElementById("retry-sec");
+      if (note && secEl) {
+        var left = parseInt(note.getAttribute("data-retry-after") || "0", 10);
+        if (left > 0) {
+          var timer = setInterval(function () {
+            left -= 1;
+            if (left <= 0) {
+              clearInterval(timer);
+              note.textContent = "Можно повторить попытку.";
+            } else {
+              secEl.textContent = String(left);
+            }
+          }, 1000);
+        }
+      }
+      var btn = document.getElementById("copy-diag");
+      if (btn && navigator.clipboard) {
+        btn.addEventListener("click", function () {
+          var box = document.getElementById("tech-info");
+          var text = box ? box.innerText.replace("Скопировать диагностику", "").trim() : "";
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = "Скопировано";
+          }).catch(function () {});
+        });
+      }
+    })();
+  </script>
 </body>
 </html>`;
 }
@@ -365,6 +474,8 @@ export function renderErrorPageHtml(options: ErrorPageHtmlOptions = {}): string 
       : String(code).toUpperCase(),
   );
   const requestId = options.requestId ? escapeHtml(options.requestId) : "";
+  const correlationId = options.correlationId ? escapeHtml(options.correlationId) : "";
+  const statusCodeStr = typeof code === "number" ? String(code) : "";
   const retryAfterSec =
     typeof options.retryAfter === "number" && options.retryAfter > 0
       ? String(Math.ceil(options.retryAfter))
@@ -378,11 +489,13 @@ export function renderErrorPageHtml(options: ErrorPageHtmlOptions = {}): string 
   const hasSecondary = Boolean(secondaryHref && secondaryLabel);
 
   let out = renderErrorPageTemplate();
+  out = applySection(out, "STATUS_BADGE", Boolean(statusCodeStr));
   out = applySection(out, "RETRY_AFTER", Boolean(retryAfterSec));
   out = applySection(out, "ACTIONS", hasPrimary || hasSecondary);
   out = applySection(out, "PRIMARY", hasPrimary);
   out = applySection(out, "SECONDARY", hasSecondary);
   out = applySection(out, "REQUEST_ID", Boolean(requestId));
+  out = applySection(out, "CORRELATION_ID", Boolean(correlationId));
 
   return out
     .replaceAll("{{LANG}}", escapeHtml(options.lang ?? "ru"))
@@ -390,6 +503,7 @@ export function renderErrorPageHtml(options: ErrorPageHtmlOptions = {}): string 
     .replaceAll("{{APP_NAME}}", appName)
     .replaceAll("{{APP_INITIAL}}", appInitial)
     .replaceAll("{{TONE}}", spec.tone)
+    .replaceAll("{{STATUS_CODE}}", statusCodeStr)
     .replaceAll("{{DESCRIPTION}}", description)
     .replaceAll("{{RETRY_AFTER}}", retryAfterSec)
     .replaceAll("{{PRIMARY_HREF}}", escapeHtml(primaryHref ?? ""))
@@ -397,5 +511,6 @@ export function renderErrorPageHtml(options: ErrorPageHtmlOptions = {}): string 
     .replaceAll("{{SECONDARY_HREF}}", escapeHtml(secondaryHref ?? ""))
     .replaceAll("{{SECONDARY_LABEL}}", secondaryLabel)
     .replaceAll("{{TECHNICAL_CODE}}", technical)
-    .replaceAll("{{REQUEST_ID}}", requestId);
+    .replaceAll("{{REQUEST_ID}}", requestId)
+    .replaceAll("{{CORRELATION_ID}}", correlationId);
 }

@@ -445,6 +445,9 @@ describe("ErrorPage React & Standalone HTML", () => {
       401,
       403,
       404,
+      405,
+      409,
+      422,
       429,
       500,
       502,
@@ -461,6 +464,7 @@ describe("ErrorPage React & Standalone HTML", () => {
           appName="My"
           technicalCode="rate_limited"
           requestId="req-123"
+          correlationId="corr-456"
           retryAfter={15}
           primaryAction={{ onClick: onPrimary, loading: true }}
         />
@@ -469,8 +473,11 @@ describe("ErrorPage React & Standalone HTML", () => {
 
     expect(screen.getByRole("heading", { name: ERROR_PAGE_VARIANTS[429].title })).toBeInTheDocument();
     expect(screen.getByText(/15 сек\./)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Технические сведения/i }));
     expect(screen.getByText(/429 · rate_limited/)).toBeInTheDocument();
     expect(screen.getByText(/req-123/)).toBeInTheDocument();
+    expect(screen.getByText(/corr-456/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Скопировать диагностику/i })).toBeInTheDocument();
     expect(document.querySelector(".orbit-fluid-shape")).toBeInTheDocument();
 
     for (const c of codes) {
@@ -489,6 +496,7 @@ describe("ErrorPage React & Standalone HTML", () => {
       appName: "My <App>",
       technicalCode: 'rate_limited"><script>alert(1)</script>',
       requestId: "req-<b>1</b>",
+      correlationId: "corr-99",
       retryAfter: 12,
       primaryHref: "/auth/login",
       secondaryHref: "javascript:alert(1)",
@@ -499,9 +507,10 @@ describe("ErrorPage React & Standalone HTML", () => {
     expect(html).not.toContain("<script>alert(1)</script>");
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
     expect(html).toContain("&lt;b&gt;1&lt;/b&gt;");
+    expect(html).toContain("corr-99");
     expect(html).toContain('href="/auth/login"');
     expect(html).not.toContain("javascript:alert(1)");
-    expect(html).toContain("12 сек.");
+    expect(html).toContain('>12</span> сек.');
   });
 
   it("applies Elevated Glass (.orb-popover) on Popover/DropdownMenu/Select", async () => {

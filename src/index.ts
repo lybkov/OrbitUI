@@ -13,6 +13,7 @@ export {
   type ActionMenuProps,
   type ActionMenuQuickAction,
 } from "./components/ActionMenu";
+export { TimezoneSelect, type TimezoneSelectProps, type TimezoneOption } from "./components/TimezoneSelect";
 export { OrbitProvider, type OrbitProviderProps } from "./components/OrbitProvider";
 export {
   AppIcon,
