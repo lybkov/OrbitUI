@@ -637,7 +637,7 @@ export function IdentityDesigner({
               options={ICON_PRESETS.map((p) => ({ id: p.id, label: p.label }))}
             />
 
-            <div className="orb:grid orb:grid-cols-4 orb:sm:grid-cols-8 orb:gap-1.5">
+            <div className="orb:grid orb:grid-cols-2 orb:sm:grid-cols-4 orb:gap-1.5">
               {ICON_COLOR_PALETTES.map((palette) => {
                 const selected =
                   activeValue.background.toLowerCase() === palette.primary.toLowerCase() &&
@@ -669,7 +669,7 @@ export function IdentityDesigner({
                       className="orb:w-4 orb:h-4 orb:rounded-full orb:shrink-0 orb:border orb:border-black/10"
                       style={{ backgroundImage: `linear-gradient(145deg, ${palette.primary}, ${palette.secondary})` }}
                     />
-                    <span className="orb:text-[11px] orb:font-medium orb:truncate">{palette.label}</span>
+                    <span className="orb:text-[11px] orb:font-medium orb:leading-tight">{palette.label}</span>
                   </button>
                 );
               })}
