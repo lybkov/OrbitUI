@@ -1040,16 +1040,25 @@ export function AppShell({
       ? window.matchMedia("(min-width: 768px) and (max-width: 1023px)").matches
       : false,
   );
+  const [tabletOverride, setTabletOverride] = useState<boolean | null>(null);
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
     const mq = window.matchMedia("(min-width: 768px) and (max-width: 1023px)");
-    const onChange = () => setIsTabletWidth(mq.matches);
+    const onChange = () => {
+      setIsTabletWidth(mq.matches);
+      setTabletOverride(null);
+    };
     onChange();
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
-  const resolvedSidebarCollapsed = sidebarCollapsedProp ?? (isTabletWidth ? true : themeSidebarCollapsed);
+  const userPreferredCollapsed = sidebarCollapsedProp ?? themeSidebarCollapsed;
+  const resolvedSidebarCollapsed = isTabletWidth ? (tabletOverride ?? true) : userPreferredCollapsed;
   const handleSidebarCollapsedChange = (next: boolean) => {
+    if (isTabletWidth) {
+      setTabletOverride(next);
+      return;
+    }
     if (sidebarCollapsedProp === undefined) {
       setThemeSidebarCollapsed(next);
     }

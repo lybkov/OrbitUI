@@ -47,7 +47,7 @@ describe("OrbitUI mobile acceptance fixes", () => {
     expect(screen.getByRole("tab", { name: "Tab A" }).className).toContain("orb:min-h-[44px]");
   });
 
-  it("protects SectionCard heading from mid-word squeeze beside actions (F009)", () => {
+  it("protects SectionCard heading from mid-word squeeze beside actions without hardcoded min-w (F009)", () => {
     render(
       <OrbitProvider>
         <SectionCard title="Последние события безопасности" actions={<button type="button">Журнал</button>}>
@@ -56,7 +56,46 @@ describe("OrbitUI mobile acceptance fixes", () => {
       </OrbitProvider>,
     );
     const h3 = screen.getByRole("heading", { level: 3, name: "Последние события безопасности" });
-    expect(h3.parentElement?.parentElement?.className).toContain("orb:min-w-[160px]");
+    const headerRow = h3.parentElement?.parentElement?.parentElement;
+    expect(headerRow?.className).toContain("orb:flex-col");
+    expect(headerRow?.className).toContain("orb:min-[480px]:flex-row");
+    expect(h3.parentElement?.parentElement?.className).not.toContain("orb:min-w-[160px]");
+  });
+
+  it("collapses AppShell sidebar on tablet width even when sidebarCollapsed prop is false without mutating user preference (F008)", () => {
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("768px") && query.includes("1023px"),
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
+    try {
+      let prefCalled = false;
+      render(
+        <OrbitProvider>
+          <AppShell
+            appName="Auth"
+            sidebarCollapsed={false}
+            onSidebarCollapsedChange={() => {
+              prefCalled = true;
+            }}
+            navigation={[{ id: "overview", label: "Обзор", icon: Home, to: "/admin" }]}
+          >
+            <div>Content</div>
+          </AppShell>
+        </OrbitProvider>,
+      );
+      const aside = screen.getByLabelText("Основная навигация");
+      expect(aside.className).toContain("orb:w-[82px]");
+      expect(prefCalled).toBe(false);
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
   });
 
   it("supports landscape sidebar scrolling and mobile nav wrapping in AppShell (F002/F003)", () => {
