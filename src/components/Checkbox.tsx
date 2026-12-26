@@ -40,18 +40,25 @@ export function Checkbox({
       aria-label={!label ? ariaLabel : undefined}
       onCheckedChange={(val) => onCheckedChange?.(val === true)}
       className={cn(
-        "checkbox-control orb:cursor-pointer orb:shrink-0",
-        error && "orb:!border-[var(--danger)]",
+        "orb:inline-grid orb:place-items-center orb:min-w-[44px] orb:min-h-[44px] orb:md:min-w-[18px] orb:md:min-h-[18px] orb:-m-[13px] orb:md:m-0 orb:bg-transparent orb:border-0 orb:p-0 orb:cursor-pointer orb:shrink-0 orb:disabled:opacity-55 orb:disabled:cursor-not-allowed",
         !label && className,
       )}
     >
-      <CheckboxPrimitive.Indicator className="orb:grid orb:place-items-center">
-        {checked === "indeterminate" ? (
-          <Minus className="orb:w-3 orb:h-3" strokeWidth={2.25} aria-hidden="true" />
-        ) : (
-          <Check className="orb:w-[13px] orb:h-[13px]" strokeWidth={2.25} aria-hidden="true" />
+      <span
+        data-state={checked === "indeterminate" ? "indeterminate" : checked ? "checked" : "unchecked"}
+        className={cn(
+          "checkbox-control",
+          error && "orb:!border-[var(--danger)]",
         )}
-      </CheckboxPrimitive.Indicator>
+      >
+        <CheckboxPrimitive.Indicator className="orb:grid orb:place-items-center">
+          {checked === "indeterminate" ? (
+            <Minus className="orb:w-3 orb:h-3" strokeWidth={2.25} aria-hidden="true" />
+          ) : (
+            <Check className="orb:w-[13px] orb:h-[13px]" strokeWidth={2.25} aria-hidden="true" />
+          )}
+        </CheckboxPrimitive.Indicator>
+      </span>
     </CheckboxPrimitive.Root>
   );
 

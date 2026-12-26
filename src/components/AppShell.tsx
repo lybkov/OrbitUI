@@ -526,7 +526,7 @@ function OrbitSidebar({
   return (
     <aside
       className={cn(
-        "orb:hidden orb:md:flex orb:md:flex-col orb:fixed orb:left-[18px] orb:top-[18px] orb:bottom-[18px] orb:z-[var(--z-shell)] orb:rounded-[28px] glass orb:transition-[width] orb:duration-[240ms] orb:ease-[var(--ease)]",
+        "orb:hidden orb:md:flex orb:md:flex-col orb:fixed orb:left-[18px] orb:top-[18px] orb:bottom-[18px] orb:z-[var(--z-shell)] orb:rounded-[28px] glass orb:transition-[width] orb:duration-[240ms] orb:ease-[var(--ease)] orb:[@media(max-height:540px)]:overflow-y-auto orb-scrollbar",
         compactMode ? "orb:py-3" : "orb:py-4",
         sidebarCollapsed ? "orb:w-[82px]" : "orb:w-[256px]",
       )}
@@ -551,7 +551,7 @@ function OrbitSidebar({
         ref={navRef}
         onKeyDown={handleNavKeyDown}
         className={cn(
-          "orb:flex orb:flex-col orb:flex-1 orb:min-h-0 orb:overflow-y-auto orb:overflow-x-hidden orb-scrollbar",
+          "orb:flex orb:flex-col orb:flex-1 orb:min-h-0 orb:overflow-y-auto orb:overflow-x-hidden orb-scrollbar orb:[@media(max-height:540px)]:flex-none orb:[@media(max-height:540px)]:overflow-visible",
           sidebarCollapsed
             ? "orb:gap-[14px] orb:px-2"
             : compactMode
@@ -713,7 +713,7 @@ function OrbitMobileNav({
   return (
     <>
       <nav
-        className="orb:md:hidden orb:fixed orb:bottom-[calc(8px+env(safe-area-inset-bottom,0px))] orb:inset-x-[12px] orb:z-[var(--z-shell)] orb:h-[64px] orb:rounded-[28px] orb-dock orb:px-[6px] orb:flex orb:items-center"
+        className="orb:md:hidden orb:fixed orb:bottom-[calc(8px+env(safe-area-inset-bottom,0px))] orb:inset-x-2 orb:min-[390px]:inset-x-[12px] orb:z-[var(--z-shell)] orb:min-h-[64px] orb:py-1 orb:rounded-[28px] orb-dock orb:px-1 orb:min-[375px]:px-[6px] orb:flex orb:items-center"
         aria-label="Мобильная навигация"
       >
         <div
@@ -730,14 +730,14 @@ function OrbitMobileNav({
                 onClick={() => onSelect(item)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "orb:flex orb:flex-col orb:items-center orb:justify-center orb:gap-0.5 orb:min-w-0 orb:min-h-[48px] orb:rounded-[16px] orb:px-1 orb:text-[10px] orb:leading-[14px] orb:font-medium orb:transition-colors orb:cursor-pointer",
+                  "orb:flex orb:flex-col orb:items-center orb:justify-center orb:gap-0.5 orb:min-w-0 orb:min-h-[48px] orb:rounded-[16px] orb:px-0.5 orb:text-[10px] orb:leading-[12px] orb:font-medium orb:transition-colors orb:cursor-pointer",
                   active
                     ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
                     : "orb:text-[var(--secondary)]",
                 )}
               >
-                <Icon className="orb:w-[21px] orb:h-[21px]" strokeWidth={1.8} aria-hidden="true" />
-                <span className="orb:truncate orb:max-w-full">{item.mobileLabel ?? item.label}</span>
+                <Icon className="orb:w-[21px] orb:h-[21px] orb:shrink-0" strokeWidth={1.8} aria-hidden="true" />
+                <span className="orb:max-w-full orb:text-center orb:line-clamp-2 orb:break-words">{item.mobileLabel ?? item.label}</span>
               </button>
             );
           })}
@@ -1035,7 +1035,20 @@ export function AppShell({
     sidebarCollapsed: themeSidebarCollapsed,
     setSidebarCollapsed: setThemeSidebarCollapsed,
   } = useTheme();
-  const resolvedSidebarCollapsed = sidebarCollapsedProp ?? themeSidebarCollapsed;
+  const [isTabletWidth, setIsTabletWidth] = useState(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(min-width: 768px) and (max-width: 1023px)").matches
+      : false,
+  );
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(min-width: 768px) and (max-width: 1023px)");
+    const onChange = () => setIsTabletWidth(mq.matches);
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  const resolvedSidebarCollapsed = sidebarCollapsedProp ?? (isTabletWidth ? true : themeSidebarCollapsed);
   const handleSidebarCollapsedChange = (next: boolean) => {
     if (sidebarCollapsedProp === undefined) {
       setThemeSidebarCollapsed(next);

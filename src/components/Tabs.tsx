@@ -40,8 +40,8 @@ export function TabsTrigger({
       className={cn(
         "orb:inline-flex orb:items-center orb:justify-center orb:gap-2 orb:whitespace-nowrap orb:font-medium orb:transition-all orb:cursor-pointer orb:disabled:opacity-50 orb:disabled:pointer-events-none",
         variant === "pill"
-          ? "orb:min-h-[34px] orb:px-3 orb:py-1.5 orb:rounded-[10px] orb:text-[13px] orb:text-[var(--secondary)] orb:hover:text-[var(--text)] orb:data-[state=active]:bg-[var(--raised)] orb:data-[state=active]:text-[var(--text)] orb:data-[state=active]:shadow-xs"
-          : "orb:pb-2.5 orb:-mb-px orb:border-b-2 orb:border-transparent orb:text-[14px] orb:text-[var(--secondary)] orb:hover:text-[var(--text)] orb:data-[state=active]:border-[var(--accent-ink)] orb:data-[state=active]:text-[var(--accent-ink)]",
+          ? "orb:min-h-[44px] orb:md:min-h-[34px] orb:px-3 orb:py-1.5 orb:rounded-[10px] orb:text-[13px] orb:text-[var(--secondary)] orb:hover:text-[var(--text)] orb:data-[state=active]:bg-[var(--raised)] orb:data-[state=active]:text-[var(--text)] orb:data-[state=active]:shadow-xs"
+          : "orb:min-h-[44px] orb:md:min-h-0 orb:pb-2.5 orb:-mb-px orb:border-b-2 orb:border-transparent orb:text-[14px] orb:text-[var(--secondary)] orb:hover:text-[var(--text)] orb:data-[state=active]:border-[var(--accent-ink)] orb:data-[state=active]:text-[var(--accent-ink)]",
         className,
       )}
       {...props}

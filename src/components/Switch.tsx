@@ -34,19 +34,25 @@ export function Switch({
       aria-label={!label ? ariaLabel : undefined}
       onCheckedChange={onCheckedChange}
       className={cn(
-        "orb:relative orb:inline-flex orb:h-[25px] orb:w-[42px] orb:shrink-0 orb:items-center orb:rounded-full orb:border orb:p-[3px] orb:transition-colors orb:duration-[180ms] orb:ease-[var(--ease)] orb:cursor-pointer orb:disabled:opacity-50 orb:disabled:cursor-not-allowed",
-        checked
-          ? "orb:bg-[var(--accent-solid)] orb:border-transparent"
-          : "orb:bg-[var(--input)] orb:border-[var(--border)]",
+        "orb:relative orb:inline-flex orb:min-h-[44px] orb:min-w-[44px] orb:md:min-h-0 orb:md:min-w-0 orb:shrink-0 orb:items-center orb:justify-center orb:bg-transparent orb:border-0 orb:p-0 orb:cursor-pointer orb:disabled:opacity-50 orb:disabled:cursor-not-allowed",
         !label && className,
       )}
     >
-      <SwitchPrimitive.Thumb
+      <span
         className={cn(
-          "orb:block orb:h-[19px] orb:w-[19px] orb:rounded-full orb:bg-[var(--on-accent)] orb:shadow-sm orb:transition-transform orb:duration-[180ms] orb:ease-[var(--ease)]",
-          checked ? "orb:translate-x-[17px]" : "orb:translate-x-0 orb:bg-[var(--raised)]",
+          "orb:relative orb:inline-flex orb:h-[25px] orb:w-[42px] orb:items-center orb:rounded-full orb:border orb:p-[3px] orb:transition-colors orb:duration-[180ms] orb:ease-[var(--ease)]",
+          checked
+            ? "orb:bg-[var(--accent-solid)] orb:border-transparent"
+            : "orb:bg-[var(--input)] orb:border-[var(--border)]",
         )}
-      />
+      >
+        <SwitchPrimitive.Thumb
+          className={cn(
+            "orb:block orb:h-[19px] orb:w-[19px] orb:rounded-full orb:bg-[var(--on-accent)] orb:shadow-sm orb:transition-transform orb:duration-[180ms] orb:ease-[var(--ease)]",
+            checked ? "orb:translate-x-[17px]" : "orb:translate-x-0 orb:bg-[var(--raised)]",
+          )}
+        />
+      </span>
     </SwitchPrimitive.Root>
   );
 

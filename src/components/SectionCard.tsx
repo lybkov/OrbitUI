@@ -51,7 +51,7 @@ export function SectionCard({
     >
       {hasHeader && (
         <div className="orb:flex orb:flex-wrap orb:items-start orb:justify-between orb:gap-3 orb:min-w-0">
-          <div className="orb:flex orb:items-start orb:gap-3 orb:min-w-0 orb:flex-1">
+          <div className="orb:flex orb:items-start orb:gap-3 orb:min-w-[160px] orb:flex-1">
             {icon && <div className="orb:shrink-0 orb:mt-0.5">{icon}</div>}
             <div className="orb:min-w-0 orb:flex-1">
               {title && (

@@ -81,9 +81,11 @@ export function AuthScreen({
     <main className={cn("orb:min-h-[100dvh] orb-canvas orb:flex orb:items-center orb:justify-center orb:px-4 orb:py-6", className)}>
       <Card radius="hero" className="orb:w-full orb:max-w-[420px] orb:p-6 orb:sm:p-8 orb:space-y-6">
         <header className="orb:space-y-2">
-          <div className="orb:flex orb:items-center orb:gap-3">
-            {logo}
-            <h1 className="orb:text-[42px] orb:leading-[48px] orb:font-bold orb:tracking-tight orb:text-[var(--text)]">{appName}</h1>
+          <div className="orb:flex orb:items-center orb:gap-3 orb:min-w-0">
+            <div className="orb:shrink-0">{logo}</div>
+            <h1 className="orb:min-w-0 orb:flex-1 orb:text-[24px] orb:leading-[30px] orb:min-[390px]:text-[28px] orb:min-[390px]:leading-[34px] orb:sm:text-[42px] orb:sm:leading-[48px] orb:font-bold orb:tracking-tight orb:text-[var(--text)] orb:break-words">
+              {appName}
+            </h1>
           </div>
           {subtitle && (
             <p className="orb:text-[15px] orb:leading-[22px] orb:text-[var(--secondary)]">{subtitle}</p>

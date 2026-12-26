@@ -10,8 +10,8 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 const SIZE_CLASSES = {
-  sm: "orb:w-8 orb:h-8 orb:min-w-[32px] orb:min-h-[32px]",
-  md: "orb:w-10 orb:h-10 orb:min-w-[40px] orb:min-h-[40px]",
+  sm: "orb:w-11 orb:h-11 orb:min-w-[44px] orb:min-h-[44px] orb:md:w-8 orb:md:h-8 orb:md:min-w-[32px] orb:md:min-h-[32px]",
+  md: "orb:w-11 orb:h-11 orb:min-w-[44px] orb:min-h-[44px] orb:md:w-10 orb:md:h-10 orb:md:min-w-[40px] orb:md:min-h-[40px]",
   lg: "orb:w-11 orb:h-11 orb:min-w-[44px] orb:min-h-[44px]",
 };
 

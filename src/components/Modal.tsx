@@ -193,7 +193,7 @@ export function Modal({
               style={{ "--modal-width": MODAL_WIDTHS[size] } as CSSProperties}
             >
               {!hideHeader && (
-                <div className="modal-header orb:flex orb:items-start orb:justify-between orb:gap-3 orb:pb-4 orb:sm:pb-6">
+                <div className="modal-header orb:flex orb:items-start orb:justify-between orb:gap-3 orb:pb-3 orb:sm:pb-5 orb:[@media(max-height:520px)]:pb-2">
                   <div className="orb:min-w-0 orb:flex-1">
                     <DialogPrimitive.Title className="orb:text-[20px] orb:leading-[26px] orb:sm:text-[22px] orb:sm:leading-[28px] orb:font-semibold orb:text-[var(--text)] orb:break-words">
                       {title}
@@ -223,7 +223,7 @@ export function Modal({
               </div>
 
               {footer && (
-                <div className="modal-footer orb:pt-4 orb:sm:pt-6 orb:flex orb:flex-col-reverse orb:sm:flex-row orb:sm:flex-wrap orb:sm:items-center orb:sm:justify-end orb:gap-2.5 orb:sm:gap-3">
+                <div className="modal-footer orb:pt-3 orb:sm:pt-5 orb:[@media(max-height:520px)]:pt-2 orb:flex orb:flex-col-reverse orb:sm:flex-row orb:sm:flex-wrap orb:sm:items-center orb:sm:justify-end orb:gap-2 orb:sm:gap-3">
                   {footer}
                 </div>
               )}
