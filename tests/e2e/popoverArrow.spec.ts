@@ -75,8 +75,11 @@ test.describe("OrbitUI Popover Arrow Visual & Geometry Verification", () => {
       await expect(arrow).toBeVisible();
       const box = await arrow.boundingBox();
       expect(box).not.toBeNull();
-      expect(Math.max(box!.width, box!.height)).toBeGreaterThan(8);
-      expect(Math.min(box!.width, box!.height)).toBeGreaterThan(4);
+      expect(Math.max(box!.width, box!.height)).toBeGreaterThanOrEqual(24);
+      expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(13);
+
+      const triggerBgOpen = await btn.evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(triggerBgOpen).not.toBe("rgba(0, 0, 0, 0)");
 
       if (dir.expectedSide === "bottom" && testInfo.project.name === "chromium-desktop") {
         await page.waitForTimeout(200);

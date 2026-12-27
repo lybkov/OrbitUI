@@ -16,22 +16,22 @@ export interface PopoverProps {
   className?: string;
 }
 
-export function PopoverArrow({ width = 14, height = 7 }: { width?: number; height?: number }) {
+export function PopoverArrow({ width = 28, height = 16 }: { width?: number; height?: number }) {
   return (
     <PopoverPrimitive.Arrow asChild width={width} height={height}>
       <svg
         width={width}
         height={height}
-        viewBox="0 0 14 7"
+        viewBox="0 0 28 16"
         aria-hidden="true"
         className="orb-popover-arrow"
       >
         <path
-          d="M 0.5 0 L 13.5 0 L 8.2 5.8 Q 7 7 5.8 5.8 Z"
+          d="M 0.5 0 L 27.5 0 L 27.5 0.5 C 22.5 0.5, 19.5 6.8, 16.6 12.2 Q 14 16.8, 11.4 12.2 C 8.5 6.8, 5.5 0.5, 0.5 0.5 Z"
           className="orb-popover-arrow-fill"
         />
         <path
-          d="M 0.5 0.5 L 5.8 5.8 Q 7 7 8.2 5.8 L 13.5 0.5"
+          d="M 0.5 0.5 C 5.5 0.5, 8.5 6.8, 11.4 12.2 Q 14 16.8, 16.6 12.2 C 19.5 6.8, 22.5 0.5, 27.5 0.5"
           className="orb-popover-arrow-stroke"
         />
       </svg>
@@ -47,7 +47,7 @@ export function Popover({
   align = "end",
   side = "bottom",
   showArrow = false,
-  arrowPadding = 14,
+  arrowPadding = 6,
   sideOffset,
   className,
 }: PopoverProps) {
@@ -77,7 +77,7 @@ export function Popover({
           align={align}
           side={side}
           {...overlayGeometry}
-          sideOffset={sideOffset ?? (showArrow ? 10 : overlayGeometry.sideOffset)}
+          sideOffset={sideOffset ?? (showArrow ? 18 : overlayGeometry.sideOffset)}
           arrowPadding={arrowPadding}
           data-orb-arrow={showArrow ? "true" : undefined}
           style={{ zIndex }}

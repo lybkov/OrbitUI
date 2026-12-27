@@ -473,8 +473,8 @@ export function ActionMenu({
               align={align}
               side={side}
               {...overlayGeometry}
-              sideOffset={showArrow ? 10 : overlayGeometry.sideOffset}
-              arrowPadding={14}
+              sideOffset={showArrow ? 18 : overlayGeometry.sideOffset}
+              arrowPadding={6}
               data-orb-arrow={showArrow ? "true" : undefined}
               aria-label={ariaLabel ?? header?.title}
               style={{ zIndex }}

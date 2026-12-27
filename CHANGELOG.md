@@ -1,3 +1,9 @@
+## 0.37.0 — ORBITUI_POPOVER_ARROW_01.1: Liquid Glass Popover Arrow
+
+- Redesigned `PopoverArrow` to Liquid Glass geometry: `28px` base width, `14px` protrusion, `3–4px` rounded tip, smooth cubic-Bezier fillets into the panel contour, expressive translucent border, and subtle inner rim highlight.
+- Updated `sideOffset` to `18px` and `arrowPadding` to `6px` when `showArrow` is enabled so the arrow never overlaps triggers or hides on compact sidebar buttons.
+- Enabled soft `--accent-soft` active highlight on open Popover/ProfileMenu/ServiceSwitcher triggers without changing element dimensions.
+
 ## 0.36.0 — ORBITUI_POPOVER_ARROW_01: Popover Arrow
 
 - Added `showArrow`, `arrowPadding`, and `sideOffset` support to `Popover` (disabled by default for backward compatibility) and exported `PopoverArrow`.
