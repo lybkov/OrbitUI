@@ -460,3 +460,4 @@ export {
 } from "./components/IdentityDesigner";
 
 export * from "./components/ContextMenu";
+export * from "./components/UnsavedChangesBar";

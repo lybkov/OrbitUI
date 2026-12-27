@@ -480,7 +480,7 @@ function ToolbarRowView({ row }: { row: ToolbarRow }) {
       <div ref={rowRef} className="orb:relative orb:flex orb:flex-col orb:items-stretch orb:gap-2 orb:min-h-[var(--button-h)] orb:min-w-0">
         <div className="orb:flex orb:items-center orb:justify-between orb:gap-2 orb:w-full orb:min-w-0">
           {row.start && (
-            <div ref={startRef} className="orb:flex orb:items-center orb:gap-2 orb:min-w-0 orb:shrink-0 orb:max-w-full">
+            <div ref={startRef} className="orb:flex orb:flex-wrap orb:items-center orb:gap-2 orb:min-w-0 orb:shrink-0 orb:max-w-full">
               {row.start}
             </div>
           )}
@@ -512,7 +512,7 @@ function ToolbarRowView({ row }: { row: ToolbarRow }) {
       )}
     >
       {row.start && (
-        <div ref={startRef} className="orb:flex orb:items-center orb:gap-2 orb:min-w-0 orb:shrink-0 orb:max-w-full">
+        <div ref={startRef} className="orb:flex orb:flex-wrap orb:items-center orb:gap-2 orb:min-w-0 orb:shrink-0 orb:max-w-full">
           {row.start}
         </div>
       )}
