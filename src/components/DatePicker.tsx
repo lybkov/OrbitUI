@@ -284,7 +284,7 @@ function MonthGrid({
                     isSelected
                       ? "orb:bg-[var(--accent-solid)] orb:text-[var(--on-accent)] orb:font-semibold"
                       : isToday
-                        ? "orb:border orb:border-[var(--accent)] orb:text-[var(--accent)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
+                        ? "orb:border orb:border-[var(--accent-ink)] orb:text-[var(--accent-ink)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
                         : "orb:text-[var(--text)] orb:bg-[var(--input)] orb:hover:bg-[var(--raised)]",
                     isDisabled && "orb:opacity-30 orb:cursor-not-allowed orb:pointer-events-none",
                   )}
@@ -322,7 +322,7 @@ function MonthGrid({
                 isSelected
                   ? "orb:bg-[var(--accent-solid)] orb:text-[var(--on-accent)] orb:font-semibold"
                   : isToday
-                    ? "orb:border orb:border-[var(--accent)] orb:text-[var(--accent)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
+                    ? "orb:border orb:border-[var(--accent-ink)] orb:text-[var(--accent-ink)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
                     : inMonth
                       ? "orb:text-[var(--text)] orb:hover:bg-[var(--input)]"
                       : "orb:text-[var(--muted)] orb:opacity-55 orb:hover:bg-[var(--input)]",
@@ -550,7 +550,7 @@ export function DateRangePicker({
               className={cn(
                 "orb:justify-start orb:text-[13px] orb:font-medium",
                 selected &&
-                  "orb:bg-[var(--accent-soft)] orb:text-[var(--accent)] orb:border-[color-mix(in_srgb,var(--accent)_35%,transparent)]",
+                  "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:border-[color-mix(in_srgb,var(--accent)_35%,transparent)]",
               )}
             >
               {PRESET_LABELS[presetId] ?? presetId}

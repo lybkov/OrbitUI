@@ -223,7 +223,7 @@ export function BentoCard({
     <a
       href={href}
       onClick={handleLinkClick}
-      className="orb:inline-flex orb:items-center orb:min-w-0 orb:max-w-full orb:min-h-[44px] orb:md:min-h-0 orb:-my-2.5 orb:md:my-0 orb:hover:text-[var(--accent)] orb:transition-colors orb:focus:outline-none orb:break-words"
+      className="orb:inline-flex orb:items-center orb:min-w-0 orb:max-w-full orb:min-h-[44px] orb:md:min-h-0 orb:-my-2.5 orb:md:my-0 orb:hover:text-[var(--accent-ink)] orb:transition-colors orb:focus:outline-none orb:break-words"
     >
       <span>{title}</span>
     </a>
@@ -335,7 +335,7 @@ export function BentoMetric({
                 <a
                   href={href}
                   onClick={handleLinkClick}
-                  className="orb:inline-flex orb:items-center orb:min-h-[44px] orb:-my-2 orb:hover:text-[var(--accent)] orb:transition-colors orb:focus:outline-none orb:break-words"
+                  className="orb:inline-flex orb:items-center orb:min-h-[44px] orb:-my-2 orb:hover:text-[var(--accent-ink)] orb:transition-colors orb:focus:outline-none orb:break-words"
                 >
                   <span>{title}</span>
                 </a>

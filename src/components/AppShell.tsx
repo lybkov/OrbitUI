@@ -459,7 +459,7 @@ function OrbitSidebar({
               e.stopPropagation();
               onToggleExpand(item.id);
             }}
-            className="orb:mr-1 orb:w-7 orb:h-8 orb:rounded-[10px] orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--muted)] orb:hover:bg-[var(--raised)] orb:hover:text-[var(--text)] orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)] orb:transition-colors orb:cursor-pointer orb:shrink-0"
+            className="orb:mr-1 orb:w-7 orb:h-8 orb:rounded-[10px] orb:inline-flex orb:items-center orb:justify-center orb:text-[var(--muted)] orb:hover:bg-[var(--raised)] orb:hover:text-[var(--text)] orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent-ink)] orb:transition-colors orb:cursor-pointer orb:shrink-0"
           >
             {isExpanded ? (
               <ChevronDown className="orb:w-4 orb:h-4" strokeWidth={1.75} aria-hidden="true" />

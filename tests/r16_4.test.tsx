@@ -1,6 +1,8 @@
 import {render,screen,fireEvent,cleanup} from "@testing-library/react";
 import {it,expect,afterEach,vi} from "vitest";
 import {ServiceStatus,ThemeProvider} from "../src";
+import { installOverlayGeometry } from "./overlayGeometry";
+installOverlayGeometry();
 afterEach(cleanup);
 it.each(["unknown","paused","stale"] as const)("never calls %s healthy with healthy cached checks",async state=>{
  render(<ThemeProvider><ServiceStatus state={state} problems={[{id:"db",name:"DB",status:"healthy",message:"OK"}]} onDiagnostics={()=>{}}/></ThemeProvider>);
@@ -8,7 +10,7 @@ it.each(["unknown","paused","stale"] as const)("never calls %s healthy with heal
  fireEvent.click(screen.getByRole("button",{name:"Состояние системы: 0"}));
  expect(await screen.findByText(state==="stale"?"Диагностические данные устарели":"Нет актуальных данных")).toBeInTheDocument();
  expect(screen.queryByText("Все системы работают")).toBeNull();
- expect(screen.getByRole("button",{name:"Открыть диагностику"})).toBeInTheDocument();
+ expect(await screen.findByRole("button",{name:"Открыть диагностику"})).toBeVisible();
 });
 
 it.each([false,true])("keeps long diagnostic action within its container, mobile=%s",async mobile=>{

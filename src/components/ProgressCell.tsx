@@ -16,7 +16,7 @@ export interface ProgressBarProps {
 }
 
 const FILL_CLASSES: Record<ProgressTone, string> = {
-  accent: "orb:bg-[var(--accent)]",
+  accent: "orb:bg-[var(--accent-ink)]",
   success: "orb:bg-[var(--success)]",
   warning: "orb:bg-[var(--warning)]",
   danger: "orb:bg-[var(--danger)]",
@@ -49,7 +49,7 @@ export function ProgressBar({
       )}
     >
       {indeterminate ? (
-        <div className="orb:h-full orb:w-1/3 orb:rounded-full orb:bg-[var(--accent)] orb:animate-pulse" />
+        <div className="orb:h-full orb:w-1/3 orb:rounded-full orb:bg-[var(--accent-ink)]" />
       ) : clamped !== null && clamped > 0 ? (
         <div
           className={cn("orb:h-full orb:rounded-full orb:transition-[width] orb:duration-[220ms] orb:ease-[var(--ease)]", FILL_CLASSES[tone])}

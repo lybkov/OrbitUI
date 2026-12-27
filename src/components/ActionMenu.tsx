@@ -249,7 +249,7 @@ export function ActionMenu({
           {quickActions.map((qa) => {
             const isBlocked = Boolean(qa.disabled || qa.loading);
             const sharedClass = cn(
-              "orb:flex orb:flex-col orb:items-center orb:justify-center orb:gap-1 orb:min-h-[60px] orb:px-2 orb:py-2 orb:rounded-[12px] orb:text-[12px] orb:leading-[16px] orb:font-medium orb:transition-[background-color,color,opacity,transform] orb:duration-[120ms] orb:ease-[var(--ease)] orb:select-none orb:focus-visible:outline-2 orb:focus-visible:outline-offset-1 orb:focus-visible:outline-[var(--accent)]",
+              "orb:flex orb:flex-col orb:items-center orb:justify-center orb:gap-1 orb:min-h-[60px] orb:px-2 orb:py-2 orb:rounded-[12px] orb:text-[12px] orb:leading-[16px] orb:font-medium orb:transition-[background-color,color,opacity,transform] orb:duration-[120ms] orb:ease-[var(--ease)] orb:select-none orb:focus-visible:outline-2 orb:focus-visible:outline-offset-1 orb:focus-visible:outline-[var(--accent-ink)]",
               qa.active
                 ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
                 : "orb:bg-[var(--input)]/70 orb:text-[var(--text)] orb:hover:bg-[var(--input)]",
@@ -301,7 +301,7 @@ export function ActionMenu({
   const renderActionRow = (item: ActionMenuItem, danger: boolean) => {
     const isBlocked = Boolean(item.disabled || item.loading);
     const sharedClass = cn(
-      "orb:w-full orb:flex orb:items-center orb:gap-2.5 orb:min-h-[38px] orb:px-2.5 orb:py-1.5 orb:rounded-[12px] orb:text-[14px] orb:leading-[20px] orb:text-left orb:transition-colors orb:select-none orb:focus-visible:outline-2 orb:focus-visible:outline-offset-1 orb:focus-visible:outline-[var(--accent)]",
+      "orb:w-full orb:flex orb:items-center orb:gap-2.5 orb:min-h-[38px] orb:px-2.5 orb:py-1.5 orb:rounded-[12px] orb:text-[14px] orb:leading-[20px] orb:text-left orb:transition-colors orb:select-none orb:focus-visible:outline-2 orb:focus-visible:outline-offset-1 orb:focus-visible:outline-[var(--accent-ink)]",
       danger
         ? "orb:text-[var(--danger)] orb:hover:bg-[var(--icon-danger-bg)]/60"
         : item.active
@@ -381,7 +381,7 @@ export function ActionMenu({
                     data-action-menu-item="true"
                     onClick={() => handleActionActivate(ctrl, false)}
                     className={cn(
-                      "orb:w-10 orb:h-10 orb:rounded-[12px] orb:inline-flex orb:items-center orb:justify-center orb:shrink-0 orb:transition-colors orb:select-none orb:focus-visible:outline-2 orb:focus-visible:outline-offset-1 orb:focus-visible:outline-[var(--accent)]",
+                      "orb:w-10 orb:h-10 orb:rounded-[12px] orb:inline-flex orb:items-center orb:justify-center orb:shrink-0 orb:transition-colors orb:select-none orb:focus-visible:outline-2 orb:focus-visible:outline-offset-1 orb:focus-visible:outline-[var(--accent-ink)]",
                       ctrl.active
                         ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
                         : "orb:bg-[var(--input)]/60 orb:text-[var(--secondary)] orb:hover:bg-[var(--input)] orb:hover:text-[var(--text)]",

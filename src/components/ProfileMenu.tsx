@@ -59,7 +59,7 @@ export function ProfileMenuContent({
     : null;
 
   return <div className="orb:space-y-2">
-    {safeUrl ? <a href={safeUrl} target="_blank" rel="noopener noreferrer" className={style}>{profile}</a> : <button type="button" className={style} onClick={onEditProfile} disabled={!onEditProfile}>{profile}</button>}
+    {safeUrl ? <a href={safeUrl} target="_blank" rel="noopener noreferrer" className={style}>{profile}</a> : <button type="button" className={style} aria-label={onEditProfile ? "Редактировать профиль" : undefined} onClick={() => { onClose?.(); onEditProfile?.(); }} disabled={!onEditProfile}>{profile}</button>}
     {serviceStatus && statusSummary && statusText && (
       <>
         <div role="separator" className="orb:h-px orb:bg-[var(--divider)]" />

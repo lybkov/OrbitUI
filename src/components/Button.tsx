@@ -19,7 +19,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "orb:bg-[var(--button-primary-bg)] orb:text-[var(--button-primary-text)] orb:font-medium orb:hover:brightness-95",
+    "orb:bg-[var(--button-primary-bg)] orb:text-[var(--button-primary-text)] orb:font-medium orb:hover:brightness-[.98]",
   secondary:
     "orb:bg-[var(--raised)] orb:border orb:border-[var(--border)] orb:text-[var(--button-secondary-text)] orb:font-medium orb:hover:bg-[var(--input)]",
   outline:
@@ -31,7 +31,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   danger:
     "orb:bg-[var(--danger)] orb:text-[var(--button-danger-text)] orb:font-medium orb:hover:brightness-95",
   quick:
-    "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:font-medium orb:hover:brightness-95",
+    "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:font-medium orb:hover:brightness-[.98]",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(

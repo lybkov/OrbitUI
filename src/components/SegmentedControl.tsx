@@ -1,6 +1,6 @@
 import { KeyboardEvent, ReactNode, useRef } from "react";
 import { cn } from "../lib/cn";
-import { Tooltip } from "./Tooltip";
+import { Tooltip, TooltipProvider } from "./Tooltip";
 
 export interface SegmentedOption<T extends string = string> {
   id: T;
@@ -108,9 +108,9 @@ export function SegmentedControl<T extends string = string>({
         );
         if (showIconOnly || opt.tooltip) {
           return (
-            <Tooltip key={opt.id} content={opt.tooltip ?? opt.label}>
+            <TooltipProvider key={opt.id}><Tooltip content={opt.tooltip ?? opt.label}>
               {btn}
-            </Tooltip>
+            </Tooltip></TooltipProvider>
           );
         }
         return btn;

@@ -24,7 +24,8 @@ describe("Diagnostics Workspace",()=>{
   const panel=screen.getByRole("region",{name:"Alpha"});
   expect(within(panel).queryByText("Технические подробности")).toBeNull();
   expect(within(panel).queryByText("0")).toBeNull();
-  expect(within(panel).getAllByText("—").length).toBe(6);
+  expect(within(panel).queryByRole("term")).toBeNull();
+  expect(panel.querySelector("dl")?.children).toHaveLength(0);
  });
  it("keeps info summary semantic and interactive zero counters enabled",()=>{
   render(<ResourceSummary items={[{id:"info",label:"Info",value:2},{id:"zero",label:"Zero",value:0,onSelect:vi.fn()}]}/>);
@@ -41,7 +42,7 @@ describe("Diagnostics Workspace",()=>{
   const copy=vi.fn(),check=vi.fn();
   render(<OrbitProvider><DiagnosticDetails item={{...records[1]!,onCheck:check}} onCopy={copy}/></OrbitProvider>);
   fireEvent.click(screen.getByRole("button",{name:"Копировать"}));fireEvent.click(screen.getByRole("button",{name:"Повторить проверку"}));
-  expect(copy).toHaveBeenCalledOnce();expect(check).toHaveBeenCalledOnce();expect(screen.getByText("safe_code")).toBeVisible();expect(screen.getByText("Failed")).toBeVisible();
+  expect(copy).toHaveBeenCalledOnce();expect(check).toHaveBeenCalledOnce();fireEvent.click(screen.getByText("Технические подробности"));expect(screen.getByText("Технический код: safe_code")).toBeVisible();expect(screen.getByText("Failed")).toBeVisible();
  });
  it("lets only selected settings sections use full width and own heading",()=>{
   render(<SettingsPage registry={new SettingsRegistry({diagnostics:true})} activeId="diagnostics" href={String} onNavigate={vi.fn()} sectionLayout={()=>({contentWidth:"full",heading:"content"})} renderSection={()=> <span>Workspace</span>}/>);

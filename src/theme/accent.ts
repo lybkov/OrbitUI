@@ -144,6 +144,7 @@ export function deriveAccentTokens(
 
   if (resolvedTheme === "light") {
     const surfaceBg = "#F7F8FB";
+    const inkSurface = "#E8EBF0";
     const softRgb = mixRgb(baseRgb, { r: 255, g: 255, b: 255 }, 0.14);
     const accentSoft = rgbToHex(softRgb);
 
@@ -151,7 +152,7 @@ export function deriveAccentTokens(
     let accentInk = rgbToHex(hslToRgb({ h: baseHsl.h, s: Math.min(1, baseHsl.s * 1.05), l: inkL }));
     while (
       inkL > 0.05 &&
-      (contrastRatio(accentInk, accentSoft) < 4.75 || contrastRatio(accentInk, surfaceBg) < 4.75)
+      (contrastRatio(accentInk, accentSoft) < 4.75 || contrastRatio(accentInk, inkSurface) < 4.75)
     ) {
       inkL -= 0.01;
       accentInk = rgbToHex(hslToRgb({ h: baseHsl.h, s: Math.min(1, baseHsl.s * 1.05), l: inkL }));
@@ -196,7 +197,7 @@ export function deriveAccentTokens(
   let accentInk = rgbToHex(hslToRgb({ h: baseHsl.h, s: Math.min(1, baseHsl.s * 0.9), l: inkL }));
   while (
     inkL < 0.96 &&
-    (contrastRatio(accentInk, accentSoft) < 4.75 || contrastRatio(accentInk, darkSurface) < 4.75)
+    (contrastRatio(accentInk, accentSoft) < 4.75 || contrastRatio(accentInk, "#2D2F33") < 4.75)
   ) {
     inkL += 0.01;
     accentInk = rgbToHex(hslToRgb({ h: baseHsl.h, s: Math.min(1, baseHsl.s * 0.9), l: inkL }));

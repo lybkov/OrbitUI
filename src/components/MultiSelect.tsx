@@ -78,7 +78,7 @@ export function MultiSelect({
             aria-expanded={open}
             className={cn(
               "orb:w-full orb:min-h-[var(--input-h)] orb:px-3 orb:py-1.5 orb:rounded-[12px] orb:bg-[var(--input)] orb:border orb:text-left orb:flex orb:items-center orb:justify-between orb:gap-2 orb:transition-colors orb:cursor-pointer",
-              "orb:min-h-[44px] orb:md:min-h-[var(--input-h)] orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)]",
+              "orb:min-h-[44px] orb:md:min-h-[var(--input-h)] orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent-ink)]",
               error ? "orb:border-[var(--danger)]" : "orb:border-[var(--border)] orb:hover:border-[var(--secondary)]/50",
               unavailable && "orb:opacity-55 orb:cursor-not-allowed orb:pointer-events-none",
             )}

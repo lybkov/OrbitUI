@@ -48,6 +48,7 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    css: { include: /tokens\.css/ },
     globals: true,
     setupFiles: "./tests/setup.ts",
     exclude: ["node_modules/**", "tests/e2e/**"],

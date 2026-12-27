@@ -29,7 +29,7 @@ export function ChoiceItem({ title, description, icon, disabled, onSelect }: Cho
       type="button"
       disabled={disabled}
       onClick={onSelect}
-      className="orb:w-full orb:min-h-[56px] orb:px-3 orb:py-2 orb:rounded-[14px] orb:border orb:border-[var(--border)] orb:bg-[var(--input)] orb:flex orb:items-center orb:gap-3 orb:text-left orb:cursor-pointer orb:transition-colors orb:duration-[120ms] orb:hover:border-[var(--accent)] orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)] orb:disabled:opacity-50 orb:disabled:cursor-not-allowed"
+      className="orb:w-full orb:min-h-[56px] orb:px-3 orb:py-2 orb:rounded-[14px] orb:border orb:border-[var(--border)] orb:bg-[var(--input)] orb:flex orb:items-center orb:gap-3 orb:text-left orb:cursor-pointer orb:transition-colors orb:duration-[120ms] orb:hover:border-[var(--accent-ink)] orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent-ink)] orb:disabled:opacity-50 orb:disabled:cursor-not-allowed"
     >
       {icon && (
         <span aria-hidden="true" className="orb:shrink-0 orb:w-9 orb:h-9 orb:rounded-[10px] orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)] orb:inline-flex orb:items-center orb:justify-center">

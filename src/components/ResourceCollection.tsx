@@ -54,9 +54,9 @@ export interface ResourceSummaryItem { id: string; label: string; value: number;
 export function ResourceSummary({ items, label = "Сводка" }: { items: readonly ResourceSummaryItem[]; label?: string }) {
   return <div role="group" aria-label={label} className={items.length === 5 ? "orb-diagnostic-summary" : "orb:grid orb:grid-cols-2 orb:md:grid-cols-4 orb:gap-3"}>{items.map(item => {
     const content = <><span className="orb:text-2xl orb:font-semibold">{item.value}</span><span className="orb:text-xs">{item.label}</span></>;
-    const color = item.tone === "success" ? "orb:text-[var(--success)]" : item.tone === "warning" ? "orb:text-[var(--warning)]" : item.tone === "danger" ? "orb:text-[var(--danger)]" : "orb:text-[var(--secondary)]";
+    const color = item.active ? "orb:text-[var(--accent-ink)]" : item.tone === "success" ? "orb:text-[var(--success)]" : item.tone === "warning" ? "orb:text-[var(--warning)]" : item.tone === "danger" ? "orb:text-[var(--danger)]" : "orb:text-[var(--secondary)]";
     const cls = `orb:flex orb:flex-col orb:items-start orb:gap-1 orb:p-4 orb:rounded-[var(--r-lg)] orb:border orb:border-[var(--border)] ${color} ${item.active ? "orb:bg-[var(--accent-soft)]" : "orb:bg-[var(--raised)]"}`;
-    return item.onSelect ? <button type="button" key={item.id} aria-pressed={!!item.active} onClick={item.onSelect} className={`${cls} orb:cursor-pointer orb:hover:bg-[var(--input)] orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)]`}>{content}</button> : <div key={item.id} className={cls}>{content}</div>;
+    return item.onSelect ? <button type="button" key={item.id} aria-pressed={!!item.active} onClick={item.onSelect} className={`${cls} orb:cursor-pointer orb:hover:bg-[var(--input)] orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent-ink)]`}>{content}</button> : <div key={item.id} className={cls}>{content}</div>;
   })}</div>;
 }
 export interface OperationProgressProps {

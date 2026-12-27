@@ -129,9 +129,10 @@ describe("OrbitUI 0.26.0 R18.2 — Sidebar tooltips, Favorites removal, Icon Con
     expect(mono.source).toBe("initials");
     expect(mono.symbol).toBe("О");
 
-    // Multi-size previews 16/32/48/64 & context labels
-    for (const label of ["16px", "32px", "48px", "64px", "Вкладка", "Header", "PWA Maskable"]) {
+    // Compact previews, both theme surfaces and the maskable icon.
+    for (const label of ["16", "24", "32", "48", "Светлая", "Тёмная", "Orbit App"]) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
+    expect(screen.getByTitle("PWA Maskable")).toBeInTheDocument();
   });
 });

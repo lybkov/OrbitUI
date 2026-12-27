@@ -48,7 +48,7 @@ const STATE_META: Record<
   },
   syncing: {
     colorClass: "orb:text-[var(--accent-ink)]",
-    dotClass: "orb:bg-[var(--accent)]",
+    dotClass: "orb:bg-[var(--accent-ink)]",
     haloClass: "orb:bg-[var(--accent)]/20",
     outerClass: "orb:bg-[var(--accent)]/10",
     shortLabel: "Синхронизация",
@@ -151,7 +151,7 @@ function ServiceStatusValue({
       </span>
       {pendingCount > 0 && (
         <span
-          className="orb:w-1.5 orb:h-1.5 orb:rounded-full orb:bg-[var(--accent)] orb:shrink-0"
+          className="orb:w-1.5 orb:h-1.5 orb:rounded-full orb:bg-[var(--accent-ink)] orb:shrink-0"
           aria-hidden="true"
         />
       )}
@@ -249,7 +249,7 @@ export function SystemStatusPopover({
                 <div className="orb:min-w-0">
                   <button
                     type="button"
-                    className="orb:text-xs orb:font-medium orb:text-left orb:text-[var(--text)] orb:cursor-pointer orb:hover:underline orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)]"
+                    className="orb:text-xs orb:font-medium orb:text-left orb:text-[var(--text)] orb:cursor-pointer orb:hover:underline orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent-ink)]"
                     onClick={() => onDiagnostics?.(item.id)}
                   >
                     {item.name}
@@ -341,7 +341,7 @@ export function ServiceStatus(props: ServiceStatusProps) {
   const { items, applicable, active, state } = resolveServiceStatusSummary(props);
   const labels = props.labels ?? { title: "Состояние системы", diagnostics: "Открыть диагностику", normal: "Всё работает", problems: "Проблем" };
   const trigger = <button type="button" aria-label={`${labels.title}: ${active.length}`} aria-expanded={open}
-    className="orb:cursor-pointer orb:rounded-full orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)]" onClick={mobile ? () => setOpen(true) : undefined}>
+    className="orb:cursor-pointer orb:rounded-full orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent-ink)]" onClick={mobile ? () => setOpen(true) : undefined}>
     <ServiceStatusValue state={state} displayLabel={!applicable.length || state === "stale" || state === "unknown" || state === "paused" ? labels.unknown ?? "Нет данных" : active.length ? `${labels.problems}: ${active.length}` : labels.normal} />
   </button>;
   const content = <SystemStatusPopover items={items} state={state} detail={props.detail} title={labels.title} diagnosticsLabel={labels.diagnostics} onDiagnostics={props.onDiagnostics ? (id) => { setOpen(false); props.onDiagnostics?.(id); } : undefined} />;

@@ -111,7 +111,7 @@ export function AppLoader({
       ) : appName ? (
         <p className="orb:mb-6 orb:text-[32px] orb:leading-[36px] orb:font-bold orb:tracking-tight orb:text-[var(--text)]">
           {appName}
-          <span className="orb:text-[var(--accent)]">.</span>
+          <span className="orb:text-[var(--accent-ink)]">.</span>
         </p>
       ) : null}
 

@@ -76,7 +76,7 @@ function renderInline(
             href={safeUrl}
             target={isExternal && externalLinksNewTab ? "_blank" : undefined}
             rel={isExternal ? "noopener noreferrer nofollow" : undefined}
-            className="orb:text-[var(--accent-ink)] orb:underline orb:underline-offset-2 hover:orb:opacity-80"
+            className="orb:text-[var(--accent-ink)] orb:underline orb:underline-offset-2 orb:hover:decoration-2"
           >
             {label}
           </a>,

@@ -105,7 +105,7 @@ export function MetricCard({
     <a
       href={href}
       onClick={handleLinkClick}
-      className="orb:hover:text-[var(--accent)] orb:transition-colors orb:no-underline orb:text-inherit"
+      className="orb:hover:text-[var(--accent-ink)] orb:transition-colors orb:no-underline orb:text-inherit"
     >
       {title}
     </a>

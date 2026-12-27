@@ -37,7 +37,7 @@ describe("OrbitUI R09.0.1: O01 Controlled Sidebar & O04 Layout", () => {
 
     const { unmount } = render(<ControlledShell />);
     const aside = screen.getByLabelText("Основная навигация");
-    expect(aside.className).toContain("orb:w-[224px]");
+    expect(aside.className).toContain("orb:w-[256px]");
 
     fireEvent.click(screen.getByLabelText("Свернуть меню"));
     expect(onCollapsed).toHaveBeenCalledWith(true);
@@ -45,7 +45,7 @@ describe("OrbitUI R09.0.1: O01 Controlled Sidebar & O04 Layout", () => {
 
     fireEvent.click(screen.getByLabelText("Развернуть меню"));
     expect(onCollapsed).toHaveBeenCalledWith(false);
-    expect(aside.className).toContain("orb:w-[224px]");
+    expect(aside.className).toContain("orb:w-[256px]");
     unmount();
 
     // OT02 + OT05: uncontrolled mode backward compatibility
@@ -66,7 +66,7 @@ describe("OrbitUI R09.0.1: O01 Controlled Sidebar & O04 Layout", () => {
     fireEvent.click(
       screen.getByLabelText(wasCollapsed ? "Развернуть меню" : "Свернуть меню"),
     );
-    expect(legacyAside.className).toContain(wasCollapsed ? "orb:w-[224px]" : "orb:w-[82px]");
+    expect(legacyAside.className).toContain(wasCollapsed ? "orb:w-[256px]" : "orb:w-[82px]");
   });
 });
 

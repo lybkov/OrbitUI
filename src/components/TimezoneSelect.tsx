@@ -203,7 +203,7 @@ export function TimezoneSelect({
               "orb:max-w-full orb:min-w-0 orb:min-h-[44px] orb:md:min-h-[var(--button-h)] orb:rounded-[12px] orb:border orb:bg-[var(--input)] orb:pl-3.5 orb:pr-3 orb:py-1 orb:text-[14px] orb:leading-[20px] orb:text-[var(--text)] orb:flex orb:items-center orb:justify-between orb:gap-2 orb:text-left orb:outline-none orb:transition-colors orb:duration-[120ms] orb:cursor-pointer orb:disabled:opacity-55 orb:disabled:cursor-not-allowed",
               error
                 ? "orb:border-[var(--danger)]"
-                : "orb:border-[var(--border)] orb:focus-visible:ring-2 orb:focus-visible:ring-[var(--accent)]/30",
+                : "orb:border-[var(--border)] orb:focus-visible:ring-2 orb:focus-visible:ring-[var(--accent-ink)]",
             )}
           >
             <Globe className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" aria-hidden="true" />

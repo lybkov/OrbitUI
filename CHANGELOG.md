@@ -1,3 +1,9 @@
+## 0.34.2 — Accent contrast and control regressions
+
+- Preserve contrast on hover and apply contrast-aware ink to calendar text, links, focus rings, status indicators and selected summaries.
+- Cover arbitrary HEX values and rendered states in Vitest and Playwright.
+- Support standalone segmented controls and accessible profile editing.
+
 ## 0.34.0 — TELY-M03: ContextRail, MediaLightbox, SafeMarkdown, and Dev-only DebugLayoutOverlay
 
 - **ContextRail & `AppShell` slot (`contextRail`):**

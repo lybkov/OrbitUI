@@ -89,13 +89,13 @@ export function DateTile({ date, isToday = false, locale = "ru-RU", className }:
       className={cn(
         "orb:w-12 orb:h-[52px] orb:rounded-[12px] orb:flex orb:flex-col orb:items-center orb:justify-center orb:shrink-0 orb:select-none orb:border",
         isToday
-          ? "orb:bg-[var(--accent-soft)] orb:border-[color-mix(in_srgb,var(--accent)_35%,transparent)] orb:text-[var(--accent)]"
+          ? "orb:bg-[var(--accent-soft)] orb:border-[color-mix(in_srgb,var(--accent)_35%,transparent)] orb:text-[var(--accent-ink)]"
           : "orb:bg-[var(--input)] orb:border-[var(--border)] orb:text-[var(--text)]",
         className,
       )}
     >
       <span className="orb:text-[20px] orb:leading-[22px] orb:font-semibold tabular-nums">{day}</span>
-      <span className="orb:text-[11px] orb:leading-[13px] orb:font-medium orb:uppercase orb:tracking-wide orb:opacity-80">
+      <span className="orb:text-[11px] orb:leading-[13px] orb:font-medium orb:uppercase orb:tracking-wide">
         {monthLabel}
       </span>
     </div>
@@ -566,7 +566,7 @@ export function CalendarView({
                     isSelected
                       ? "orb:bg-[var(--accent-solid)] orb:text-[var(--on-accent)] orb:font-semibold"
                       : isToday
-                        ? "orb:border orb:border-[var(--accent)] orb:text-[var(--accent)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
+                        ? "orb:border orb:border-[var(--accent-ink)] orb:text-[var(--accent-ink)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
                         : "orb:bg-[var(--input)] orb:text-[var(--text)] orb:hover:bg-[var(--raised)]",
                   )}
                 >
@@ -575,7 +575,7 @@ export function CalendarView({
                     <span
                       className={cn(
                         "orb:w-1.5 orb:h-1.5 orb:rounded-full",
-                        isSelected ? "orb:bg-[var(--on-accent)]" : "orb:bg-[var(--accent)]",
+                        isSelected ? "orb:bg-[var(--on-accent)]" : "orb:bg-[var(--accent-ink)]",
                       )}
                     />
                   )}
@@ -619,7 +619,7 @@ export function CalendarView({
                   isSelected
                     ? "orb:bg-[var(--accent-solid)] orb:text-[var(--on-accent)] orb:font-semibold"
                     : isToday
-                      ? "orb:border orb:border-[var(--accent)] orb:text-[var(--accent)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
+                      ? "orb:border orb:border-[var(--accent-ink)] orb:text-[var(--accent-ink)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
                       : inMonth
                         ? "orb:text-[var(--text)] orb:hover:bg-[var(--input)]"
                         : "orb:text-[var(--muted)] orb:opacity-55 orb:hover:bg-[var(--input)]",
@@ -631,7 +631,7 @@ export function CalendarView({
                     <span
                       className={cn(
                         "orb:w-1.5 orb:h-1.5 orb:rounded-full",
-                        isSelected ? "orb:bg-[var(--on-accent)]" : "orb:bg-[var(--accent)]",
+                        isSelected ? "orb:bg-[var(--on-accent)]" : "orb:bg-[var(--accent-ink)]",
                       )}
                     />
                     {dayEvents.length > 1 && (

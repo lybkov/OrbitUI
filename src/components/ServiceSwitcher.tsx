@@ -226,7 +226,7 @@ export function ServiceSwitcher({
                 title={item.name}
                 aria-current={isCurrent ? "page" : undefined}
                 onClick={() => handleSelectItem(item)}
-                className="orb:min-w-0 orb:rounded-[14px] orb:p-1.5 orb:flex orb:flex-col orb:items-center orb:justify-start orb:gap-1 orb:text-center orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-[background-color,transform] orb:duration-[120ms] orb:ease-[var(--ease)] orb:active:scale-[0.98] orb:motion-reduce:transition-none orb:motion-reduce:active:scale-100 orb:cursor-pointer orb:focus-visible:outline-none orb:focus-visible:ring-2 orb:focus-visible:ring-[var(--accent)]"
+                className="orb:min-w-0 orb:rounded-[14px] orb:p-1.5 orb:flex orb:flex-col orb:items-center orb:justify-start orb:gap-1 orb:text-center orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-[background-color,transform] orb:duration-[120ms] orb:ease-[var(--ease)] orb:active:scale-[0.98] orb:motion-reduce:transition-none orb:motion-reduce:active:scale-100 orb:cursor-pointer orb:focus-visible:outline-none orb:focus-visible:ring-2 orb:focus-visible:ring-[var(--accent-ink)]"
               >
                 <span
                   className={cn(
@@ -245,7 +245,7 @@ export function ServiceSwitcher({
                   aria-hidden="true"
                   className={cn(
                     "orb:w-1 orb:h-1 orb:rounded-full orb:shrink-0",
-                    isCurrent ? "orb:bg-[var(--accent)]" : "orb:bg-transparent",
+                    isCurrent ? "orb:bg-[var(--accent-ink)]" : "orb:bg-transparent",
                   )}
                 />
               </button>

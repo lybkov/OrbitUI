@@ -1,6 +1,6 @@
 {
   "name": "@lybkov/orbitui",
-  "version": "0.34.1",
+  "version": "0.34.2",
   "description": "OrbitUI — standalone React + TypeScript design system and component library",
   "type": "module",
   "license": "MIT",
@@ -54,6 +54,7 @@
     "lint": "eslint .",
     "test": "vitest",
     "test:ci": "vitest run",
+    "pretest:e2e": "npm run build:lib",
     "test:e2e": "playwright test --config=playwright.config.ts",
     "release:github": "gh release create \"v$npm_package_version\" --verify-tag --title \"OrbitUI $npm_package_version\" --generate-notes"
   },

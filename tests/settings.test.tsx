@@ -145,5 +145,5 @@ describe("Central settings standard", () => {
 
 it("keeps the mandatory service menu even with the deprecated showServiceSwitcher=false",()=>{
  render(<OrbitProvider><AppShell showServiceSwitcher={false}>Content</AppShell></OrbitProvider>);
- expect(screen.getAllByRole("button",{name:"Сервисы"}).length).toBeGreaterThan(0);
+ expect(screen.getAllByRole("button",{name:"Application — сервисы"}).length).toBeGreaterThan(0);
 });

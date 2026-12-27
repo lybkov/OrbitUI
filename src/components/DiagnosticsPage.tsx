@@ -83,7 +83,7 @@ export function DiagnosticFields({ fields }: { fields: readonly DiagnosticDispla
 export function DiagnosticItem({ item, labels = diagnosticLabels, selected = false, onSelect, locale, onCopy }: { item: DiagnosticRecord; labels?: DiagnosticLabels; locale?: string; onCopy?: () => void; selected?: boolean; onSelect?: () => void }) {
   const Icon = item.icon;
   if (!onSelect) return <DiagnosticDetails item={item} labels={labels} locale={locale} onCopy={onCopy} />;
-  return <button type="button" aria-pressed={selected} onClick={onSelect} className={cn("orb:w-full orb:min-h-12 orb:flex orb:items-center orb:gap-3 orb:px-3 orb:py-3 orb:rounded-[var(--r-md)] orb:text-left orb:text-sm orb:cursor-pointer orb:transition-colors orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)]", selected ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]" : "orb:hover:bg-[var(--input)]")}>
+  return <button type="button" aria-pressed={selected} onClick={onSelect} className={cn("orb:w-full orb:min-h-12 orb:flex orb:items-center orb:gap-3 orb:px-3 orb:py-3 orb:rounded-[var(--r-md)] orb:text-left orb:text-sm orb:cursor-pointer orb:transition-colors orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent-ink)]", selected ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]" : "orb:hover:bg-[var(--input)]")}>
     {Icon && <Icon size={18} aria-hidden="true" className="orb:shrink-0" />}<span className="orb:flex-1 orb:min-w-0 orb:break-words">{item.name}</span><span title={statusLabel(labels, item.status, "summary")} aria-label={statusLabel(labels, item.status, "state")} className={cn("orb:size-2 orb:rounded-full orb:shrink-0", statusDot[item.status])} />
   </button>;
 }

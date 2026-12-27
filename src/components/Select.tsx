@@ -141,7 +141,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           "orb:max-w-full orb:min-w-0 orb:min-h-[44px] orb:rounded-[12px] orb:border orb:bg-[var(--input)] orb:pl-3.5 orb:pr-3 orb:py-1 orb:text-[14px] orb:leading-[20px] orb:text-[var(--text)] orb:flex orb:items-center orb:justify-between orb:gap-2 orb:text-left orb:outline-none orb:transition-colors orb:duration-[120ms] orb:cursor-pointer orb:disabled:opacity-55 orb:disabled:cursor-not-allowed orb:data-[placeholder]:text-[var(--muted)]",
           error
             ? "orb:border-[var(--danger)]"
-            : "orb:border-[var(--border)] orb:focus-visible:ring-2 orb:focus-visible:ring-[var(--accent)]/30",
+            : "orb:border-[var(--border)] orb:focus-visible:ring-2 orb:focus-visible:ring-[var(--accent-ink)]",
           (width ?? (variant === "field" ? "full" : "content")) === "full" ? "orb:w-full" : "orb:w-fit",
           variant === "field" ? "orb:md:min-h-[var(--input-h)]" : "orb:md:min-h-[var(--button-h)]",
           variant === "inline" && "orb:bg-transparent",

@@ -25,7 +25,7 @@ export function OptionCard({ title, description, icon, selected, disabled, onSel
   title: string; description?: string; icon?: ReactNode; selected?: boolean; disabled?: boolean; onSelect: () => void;
 }) {
   return <button type="button" aria-pressed={selected} disabled={disabled} onClick={onSelect}
-    className={cn("orb-card orb:w-full orb:text-left orb:flex orb:items-start orb:gap-3 orb:cursor-pointer orb:disabled:opacity-50 orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent)]", selected && "orb:border-[var(--accent)]")}>
+    className={cn("orb-card orb:w-full orb:text-left orb:flex orb:items-start orb:gap-3 orb:cursor-pointer orb:disabled:opacity-50 orb:focus-visible:outline-2 orb:focus-visible:outline-[var(--accent-ink)]", selected && "orb:border-[var(--accent-ink)]")}>
     {icon}<span className="orb:min-w-0"><span className="orb:block orb:font-semibold">{title}</span>{description && <span className="orb:block orb:text-sm orb:text-[var(--secondary)]">{description}</span>}</span>
   </button>;
 }
