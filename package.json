@@ -54,7 +54,7 @@
     "lint": "eslint .",
     "test": "vitest",
     "test:ci": "vitest run",
-    "pretest:e2e": "npm run build:lib",
+    "pretest:e2e": "npm run build",
     "test:e2e": "playwright test --config=playwright.config.ts",
     "release:github": "gh release create \"v$npm_package_version\" --verify-tag --title \"OrbitUI $npm_package_version\" --generate-notes"
   },
