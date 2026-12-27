@@ -1,3 +1,15 @@
+## 0.34.0 — TELY-M03: ContextRail, MediaLightbox, SafeMarkdown, and Dev-only DebugLayoutOverlay
+
+- **ContextRail & `AppShell` slot (`contextRail`):**
+  - Added `ContextRail` component (Variant C — Collapsible Rail + Compact Strip) integrated into `AppShell` via optional `contextRail`, `contextRailTitle`, `contextRailCollapsible`, `contextRailCollapsed`, `defaultContextRailCollapsed`, `onContextRailCollapsedChange`, `contextRailCompactStrip`, and `contextRailWidth` props.
+  - Zero DOM or layout impact when `contextRail` is omitted; renders inside OrbitUI `BottomSheet` on mobile/tablet (`< lg`).
+- **MediaLightbox:**
+  - Added universal gallery lightbox (`MediaLightbox`, `isSafeMediaUrl`) supporting single images, galleries, `<video>` playback, `1x–3x` zoom, keyboard navigation (`ArrowLeft`, `ArrowRight`, `+`, `-`, `0`, `Escape`), touch swipes, loading/error states, `useScrollLock`, and automatic video pause on close/slide switch.
+- **SafeMarkdown:**
+  - Added XSS-safe Markdown renderer (`SafeMarkdown`, `sanitizeMarkdownUrl`) without `dangerouslySetInnerHTML`, supporting headings, lists, tables, blockquotes, code blocks, formatting, and long-text wrapping while blocking raw HTML, `javascript:`/`data:` protocols, and uncontrolled external images.
+- **DebugLayoutOverlay (`@lybkov/orbitui/debug`):**
+  - Added dev-only layout diagnostics tool exported exclusively via `@lybkov/orbitui/debug` subpath (excluded from main `index.ts` entry and production bundles).
+
 ## 0.33.0 — FOUNDATION-UI-ERROR-01: Redesigned GeneralSettings, TimezoneSelect, and Unified ErrorPage
 
 - **GeneralSettings & TimezoneSelect:**

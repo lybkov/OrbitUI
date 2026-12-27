@@ -51,3 +51,10 @@ provide scoped system navigation. Full contracts and migration: [README](README.
 - `ColorPicker`: universal OrbitUI Popover-based color picker with 2D HSV area, hue slider, curated swatches, manual `#RRGGBB` HEX input, standard overlay positioning, and light/dark themes; reused directly in `IdentityDesigner` and Foundation PWA settings.
 - `AppIcon`: renders custom `src` images without painting fallback gradient/solid backgrounds behind user-created transparent or custom-radius icons, falling back cleanly on load error.
 - `IdentityIconPreview`: aligns maskable safe-zone clamping identically with Foundation backend `icon_safe_bounds`.
+
+## 0.34.0 — ContextRail, MediaLightbox, SafeMarkdown & DebugLayoutOverlay
+
+- `ContextRail` & `AppShell.contextRail`: collapsible right context rail with compact strip (`44px`), independent scroll, `localStorage` persistence (`orbitui:context-rail-collapsed`), and mobile/tablet `BottomSheet` trigger; zero layout impact when omitted.
+- `MediaLightbox` & `isSafeMediaUrl`: fullscreen gallery for images & video, `1x–3x` zoom, keyboard/touch navigation, loading/error states, `useScrollLock`, and automatic video pause on close/switch.
+- `SafeMarkdown` & `sanitizeMarkdownUrl`: React-tree Markdown renderer without `dangerouslySetInnerHTML`, blocking raw HTML, unsafe URL protocols, and uncontrolled external `<img>` requests.
+- `DebugLayoutOverlay` (`@lybkov/orbitui/debug`): dev-only layout bounds, breakpoint, and horizontal overflow inspector; isolated in subpath export so production bundles exclude it completely.

@@ -461,3 +461,16 @@ export {
 
 export * from "./components/ContextMenu";
 export * from "./components/UnsavedChangesBar";
+export { ContextRail, type ContextRailProps } from "./components/ContextRail";
+export {
+  MediaLightbox,
+  isSafeMediaUrl,
+  type MediaLightboxItem,
+  type MediaLightboxKind,
+  type MediaLightboxProps,
+} from "./components/MediaLightbox";
+export {
+  SafeMarkdown,
+  sanitizeMarkdownUrl,
+  type SafeMarkdownProps,
+} from "./components/SafeMarkdown";

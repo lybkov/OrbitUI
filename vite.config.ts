@@ -16,7 +16,10 @@ export default defineConfig({
     emptyOutDir: true,
     cssCodeSplit: false,
     lib: {
-      entry: resolve(__dirname, "src/index.ts"),
+      entry: {
+        index: resolve(__dirname, "src/index.ts"),
+        debug: resolve(__dirname, "src/debug.ts"),
+      },
       formats: ["es"],
       cssFileName: "styles",
     },

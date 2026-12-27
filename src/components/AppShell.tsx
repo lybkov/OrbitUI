@@ -22,6 +22,7 @@ import {
   useGlobalSearch,
 } from "./GlobalSearch";
 import { BottomSheet } from "./Modal";
+import { ContextRail } from "./ContextRail";
 import { ProfileMenuContent } from "./ProfileMenu";
 import { Popover } from "./Popover";
 import { UserProfile } from "./UserProfile";
@@ -110,6 +111,14 @@ export interface AppShellProps {
   autoExpandActiveGroup?: boolean;
   singleOpenGroup?: boolean;
   preserveScroll?: boolean;
+  contextRail?: ReactNode;
+  contextRailTitle?: string;
+  contextRailCollapsible?: boolean;
+  contextRailCollapsed?: boolean;
+  defaultContextRailCollapsed?: boolean;
+  onContextRailCollapsedChange?: (collapsed: boolean) => void;
+  contextRailCompactStrip?: ReactNode;
+  contextRailWidth?: number;
   children: ReactNode;
 }
 
@@ -878,6 +887,15 @@ function AppShellFrame({
   onSidebarCollapsedChange,
   compactMode,
   autoExpandActiveGroup,
+  contextRail,
+  contextRailTitle,
+  contextRailCollapsible = true,
+  contextRailCollapsed = false,
+  onContextRailCollapsedChange,
+  contextRailCompactStrip,
+  contextRailWidth,
+  contextRailMobileOpen = false,
+  onContextRailMobileOpenChange,
   children,
 }: {
   appName: string;
@@ -906,6 +924,15 @@ function AppShellFrame({
   onSidebarCollapsedChange: (collapsed: boolean) => void;
   compactMode?: boolean;
   autoExpandActiveGroup?: boolean;
+  contextRail?: ReactNode;
+  contextRailTitle?: string;
+  contextRailCollapsible?: boolean;
+  contextRailCollapsed?: boolean;
+  onContextRailCollapsedChange?: (collapsed: boolean) => void;
+  contextRailCompactStrip?: ReactNode;
+  contextRailWidth?: number;
+  contextRailMobileOpen?: boolean;
+  onContextRailMobileOpenChange?: (open: boolean) => void;
   children: ReactNode;
 }) {
   const { isMobileOverlayOpen } = useGlobalSearch();
@@ -963,7 +990,25 @@ function AppShellFrame({
                   : "orb:max-w-[1360px] orb:px-3 orb:min-[375px]:px-4 orb:md:px-[var(--page-padding-inline)] orb:pt-[calc(12px+env(safe-area-inset-top,0px))] orb:md:pt-6",
             )}
           >
-            {children}
+            {contextRail ? (
+              <div className="orb:flex orb:gap-6 orb:items-start orb:w-full orb:min-w-0">
+                <div className="orb:flex-1 orb:min-w-0">{children}</div>
+                <ContextRail
+                  title={contextRailTitle}
+                  collapsible={contextRailCollapsible}
+                  collapsed={contextRailCollapsed}
+                  onCollapsedChange={onContextRailCollapsedChange}
+                  compactStrip={contextRailCompactStrip}
+                  width={contextRailWidth}
+                  mobileOpen={contextRailMobileOpen}
+                  onMobileOpenChange={onContextRailMobileOpenChange}
+                >
+                  {contextRail}
+                </ContextRail>
+              </div>
+            ) : (
+              children
+            )}
           </div>
         </main>
       </div>
@@ -1028,8 +1073,46 @@ export function AppShell({
   autoExpandActiveGroup = true,
   singleOpenGroup = false,
   preserveScroll = true,
+  contextRail,
+  contextRailTitle,
+  contextRailCollapsible = true,
+  contextRailCollapsed: contextRailCollapsedProp,
+  defaultContextRailCollapsed = false,
+  onContextRailCollapsedChange,
+  contextRailCompactStrip,
+  contextRailWidth,
   children,
 }: AppShellProps) {
+  const [internalRailCollapsed, setInternalRailCollapsed] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const stored = window.localStorage.getItem("orbitui:context-rail-collapsed");
+        if (stored === "true" || stored === "false") return stored === "true";
+      } catch {
+        // ignore storage errors
+      }
+    }
+    return defaultContextRailCollapsed;
+  });
+  const [railMobileOpen, setRailMobileOpen] = useState(false);
+  const resolvedRailCollapsed =
+    contextRailCollapsedProp !== undefined ? contextRailCollapsedProp : internalRailCollapsed;
+  const handleRailCollapsedChange = useCallback(
+    (next: boolean) => {
+      if (contextRailCollapsedProp === undefined) {
+        setInternalRailCollapsed(next);
+        if (typeof window !== "undefined") {
+          try {
+            window.localStorage.setItem("orbitui:context-rail-collapsed", String(next));
+          } catch {
+            // ignore storage errors
+          }
+        }
+      }
+      onContextRailCollapsedChange?.(next);
+    },
+    [contextRailCollapsedProp, onContextRailCollapsedChange],
+  );
   const {
     setThemeMode,
     sidebarCollapsed: themeSidebarCollapsed,
@@ -1271,6 +1354,15 @@ export function AppShell({
             onSidebarCollapsedChange={handleSidebarCollapsedChange}
             compactMode={compactMode}
             autoExpandActiveGroup={autoExpandActiveGroup}
+            contextRail={contextRail}
+            contextRailTitle={contextRailTitle}
+            contextRailCollapsible={contextRailCollapsible}
+            contextRailCollapsed={resolvedRailCollapsed}
+            onContextRailCollapsedChange={handleRailCollapsedChange}
+            contextRailCompactStrip={contextRailCompactStrip}
+            contextRailWidth={contextRailWidth}
+            contextRailMobileOpen={railMobileOpen}
+            onContextRailMobileOpenChange={setRailMobileOpen}
           >
             {children}
           </AppShellFrame>
