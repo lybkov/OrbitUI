@@ -345,7 +345,7 @@ export {
   type OrbitGeometryCategory,
   type OrbitGeometryCategoryMeta,
 } from "./components/OrbitGeometryAvatars";
-export { Popover, type PopoverProps } from "./components/Popover";
+export { Popover, PopoverArrow, type PopoverProps } from "./components/Popover";
 export { ProfileMenu, getUserInitials, type ProfileMenuProps } from "./components/ProfileMenu";
 export { UserProfile, type UserProfileProps } from "./components/UserProfile";
 export {

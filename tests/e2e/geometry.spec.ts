@@ -99,7 +99,7 @@ test.describe("OrbitUI Background Geometry Stability", () => {
     const before = await captureShellGeometry(page, isMobile);
 
     // 1. Non-modal Popover: must not lock scroll or shift geometry
-    await page.getByRole("button", { name: "Popover" }).click();
+    await page.getByRole("button", { name: "Popover", exact: true }).click();
     expect(await page.evaluate(() => document.documentElement.hasAttribute("data-orbit-scroll-locked"))).toBe(false);
     assertZeroShift("Popover open", before, await captureShellGeometry(page, isMobile), isMobile);
     await page.keyboard.press("Escape");

@@ -1,3 +1,9 @@
+## 1.0.0 — ORBITUI_STABLE_RELEASE_01: First Stable Release
+
+- **Stable Public API & SemVer:** Frozen and documented the 1.0.0 Public API (`PUBLIC_API.md`, `public-api.snapshot.json` with 451 root exports and 3 debug exports) and established Semantic Versioning policy (`VERSIONING.md`).
+- **Component & Architecture Audit:** Completed full 10-category component audit (`COMPONENTS_AUDIT.md`), verified zero production vulnerabilities (`npm audit --omit=dev`), and exported `PopoverArrow` from the root entry point.
+- **Backward Compatibility:** 100% compatible with `0.37.x` (`MIGRATION_1.0.md`).
+
 ## 0.37.1 — ORBITUI_POPOVER_ARROW_01.2: Popover Arrow Audit & Unification
 
 - Enabled unified Liquid Glass `showArrow` (default `true`, configurable via `showArrow` prop) in `ColorPicker`, `AccentColorPicker`, `DatePicker`, `DateRangePicker`, `TimePicker`, and `FilterPanel` on desktop/tablet.

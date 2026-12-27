@@ -9,14 +9,21 @@
 Через GitHub с фиксацией версии (тег или commit SHA):
 
 ```bash
-npm install github:lybkov/OrbitUI#v0.12.0
+npm install github:lybkov/OrbitUI#v1.0.0
 ```
 
 Или из локального tarball (`npm pack`):
 
 ```bash
-npm install ./lybkov-orbitui-0.1.0.tgz
+npm install ./lybkov-orbitui-1.0.0.tgz
 ```
+
+## Документация 1.0.0
+
+- [PUBLIC_API.md](./PUBLIC_API.md) — стабильный публичный API (`@lybkov/orbitui`, `./styles.css`, `./debug`) и [`public-api.snapshot.json`](./public-api.snapshot.json)
+- [VERSIONING.md](./VERSIONING.md) — политика Semantic Versioning (`1.x.x`) и правила депрекации
+- [MIGRATION_1.0.md](./MIGRATION_1.0.md) — руководство по переходу с `0.37.x` на `1.0.0`
+- [COMPONENTS_AUDIT.md](./COMPONENTS_AUDIT.md) — результаты аудита всех категорий компонентов
 
 ## Быстрый старт
 
