@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { AppShell, MediaLightbox, OrbitProvider, SafeMarkdown, sanitizeMarkdownUrl } from "../src";
+import { AppShell, MediaLightbox, OrbitProvider, SafeMarkdown, Timeline, sanitizeMarkdownUrl } from "../src";
 import { DebugLayoutOverlay } from "../src/debug";
 
 describe("ContextRail in AppShell", () => {
@@ -44,6 +44,67 @@ describe("ContextRail in AppShell", () => {
 
     fireEvent.click(screen.getByLabelText("Развернуть: Обзор"));
     expect(aside?.getAttribute("data-collapsed")).toBe("false");
+  });
+
+  it("supports frameless surface and inline mobileMode in AppShell", () => {
+    const { container } = render(
+      <OrbitProvider>
+        <AppShell
+          appName="Test"
+          navigation={[]}
+          contextRail={<div>Widget 1</div>}
+          contextRailTitle="Обзор ленты"
+          contextRailSurface="frameless"
+          contextRailMobileMode="inline"
+          defaultContextRailMobileOpen={false}
+        >
+          <div>Feed content</div>
+        </AppShell>
+      </OrbitProvider>,
+    );
+    const aside = container.querySelector("[data-orbit-context-rail='true']");
+    expect(aside?.getAttribute("data-surface")).toBe("frameless");
+    const inlineBlock = container.querySelector("[data-orbit-context-rail-inline='true']");
+    expect(inlineBlock).not.toBeNull();
+    const toggleBtn = inlineBlock?.querySelector("button");
+    expect(toggleBtn?.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(toggleBtn!);
+    expect(toggleBtn?.getAttribute("aria-expanded")).toBe("true");
+  });
+});
+
+describe("Timeline feed variant and groups", () => {
+  it("renders grouped feed items with custom content and timestamps", () => {
+    const { container } = render(
+      <Timeline
+        variant="feed"
+        groups={[
+          {
+            id: "today",
+            label: "Сегодня, 27 декабря",
+            items: [
+              {
+                id: "n1",
+                timestamp: "14:05",
+                tone: "accent",
+                content: <div>Новость 1</div>,
+              },
+              {
+                id: "n2",
+                timestamp: "11:30",
+                tone: "neutral",
+                content: <div>Новость 2</div>,
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Сегодня, 27 декабря")).toBeInTheDocument();
+    expect(screen.getByText("14:05")).toBeInTheDocument();
+    expect(screen.getByText("Новость 1")).toBeInTheDocument();
+    expect(container.querySelector("[data-orbit-timeline-group='today']")).not.toBeNull();
+    expect(container.querySelector("[data-orbit-timeline-item='n1']")).not.toBeNull();
   });
 });
 

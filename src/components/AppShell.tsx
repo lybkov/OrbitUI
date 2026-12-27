@@ -22,7 +22,7 @@ import {
   useGlobalSearch,
 } from "./GlobalSearch";
 import { BottomSheet } from "./Modal";
-import { ContextRail } from "./ContextRail";
+import { ContextRail, type ContextRailMobileMode, type ContextRailSurface } from "./ContextRail";
 import { ProfileMenuContent } from "./ProfileMenu";
 import { Popover } from "./Popover";
 import { UserProfile } from "./UserProfile";
@@ -119,6 +119,9 @@ export interface AppShellProps {
   onContextRailCollapsedChange?: (collapsed: boolean) => void;
   contextRailCompactStrip?: ReactNode;
   contextRailWidth?: number;
+  contextRailSurface?: ContextRailSurface;
+  contextRailMobileMode?: ContextRailMobileMode;
+  defaultContextRailMobileOpen?: boolean;
   children: ReactNode;
 }
 
@@ -894,6 +897,8 @@ function AppShellFrame({
   onContextRailCollapsedChange,
   contextRailCompactStrip,
   contextRailWidth,
+  contextRailSurface = "panel",
+  contextRailMobileMode = "bottom-sheet",
   contextRailMobileOpen = false,
   onContextRailMobileOpenChange,
   children,
@@ -931,6 +936,8 @@ function AppShellFrame({
   onContextRailCollapsedChange?: (collapsed: boolean) => void;
   contextRailCompactStrip?: ReactNode;
   contextRailWidth?: number;
+  contextRailSurface?: ContextRailSurface;
+  contextRailMobileMode?: ContextRailMobileMode;
   contextRailMobileOpen?: boolean;
   onContextRailMobileOpenChange?: (open: boolean) => void;
   children: ReactNode;
@@ -991,8 +998,13 @@ function AppShellFrame({
             )}
           >
             {contextRail ? (
-              <div className="orb:flex orb:gap-6 orb:items-start orb:w-full orb:min-w-0">
-                <div className="orb:flex-1 orb:min-w-0">{children}</div>
+              <div
+                className={cn(
+                  "orb:flex orb:gap-6 orb:items-start orb:w-full orb:min-w-0",
+                  contextRailMobileMode === "inline" && "orb:flex-col-reverse orb:lg:flex-row",
+                )}
+              >
+                <div className="orb:flex-1 orb:min-w-0 orb:w-full">{children}</div>
                 <ContextRail
                   title={contextRailTitle}
                   collapsible={contextRailCollapsible}
@@ -1000,6 +1012,8 @@ function AppShellFrame({
                   onCollapsedChange={onContextRailCollapsedChange}
                   compactStrip={contextRailCompactStrip}
                   width={contextRailWidth}
+                  surface={contextRailSurface}
+                  mobileMode={contextRailMobileMode}
                   mobileOpen={contextRailMobileOpen}
                   onMobileOpenChange={onContextRailMobileOpenChange}
                 >
@@ -1081,6 +1095,9 @@ export function AppShell({
   onContextRailCollapsedChange,
   contextRailCompactStrip,
   contextRailWidth,
+  contextRailSurface = "panel",
+  contextRailMobileMode = "bottom-sheet",
+  defaultContextRailMobileOpen = false,
   children,
 }: AppShellProps) {
   const [internalRailCollapsed, setInternalRailCollapsed] = useState<boolean>(() => {
@@ -1094,7 +1111,7 @@ export function AppShell({
     }
     return defaultContextRailCollapsed;
   });
-  const [railMobileOpen, setRailMobileOpen] = useState(false);
+  const [railMobileOpen, setRailMobileOpen] = useState(defaultContextRailMobileOpen);
   const resolvedRailCollapsed =
     contextRailCollapsedProp !== undefined ? contextRailCollapsedProp : internalRailCollapsed;
   const handleRailCollapsedChange = useCallback(
@@ -1361,6 +1378,8 @@ export function AppShell({
             onContextRailCollapsedChange={handleRailCollapsedChange}
             contextRailCompactStrip={contextRailCompactStrip}
             contextRailWidth={contextRailWidth}
+            contextRailSurface={contextRailSurface}
+            contextRailMobileMode={contextRailMobileMode}
             contextRailMobileOpen={railMobileOpen}
             onContextRailMobileOpenChange={setRailMobileOpen}
           >

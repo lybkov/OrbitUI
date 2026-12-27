@@ -120,7 +120,14 @@ export { OTPInput, type OTPInputProps } from "./components/OTPInput";
 export { ResourceCard, type ResourceCardProps, type ResourceMetric } from "./components/ResourceCard";
 export { ScrollArea, type ScrollAreaOrientation, type ScrollAreaProps } from "./components/ScrollArea";
 export { Sparkline, type SparklineProps, type SparklineTone } from "./components/Sparkline";
-export { Timeline, type TimelineItem, type TimelineProps, type TimelineTone } from "./components/Timeline";
+export {
+  Timeline,
+  type TimelineGroup,
+  type TimelineItem,
+  type TimelineProps,
+  type TimelineTone,
+  type TimelineVariant,
+} from "./components/Timeline";
 export { TimePicker, type TimePickerProps } from "./components/TimePicker";
 
 export { AccentColorPicker } from "./components/AccentColorPicker";
@@ -461,7 +468,12 @@ export {
 
 export * from "./components/ContextMenu";
 export * from "./components/UnsavedChangesBar";
-export { ContextRail, type ContextRailProps } from "./components/ContextRail";
+export {
+  ContextRail,
+  type ContextRailMobileMode,
+  type ContextRailProps,
+  type ContextRailSurface,
+} from "./components/ContextRail";
 export {
   MediaLightbox,
   isSafeMediaUrl,
