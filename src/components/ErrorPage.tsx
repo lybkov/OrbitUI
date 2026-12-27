@@ -137,7 +137,7 @@ export function ErrorPage({
           {logo ?? (
             <span
               aria-hidden="true"
-              className="orb:w-8 orb:h-8 orb:rounded-[10px] orb:bg-[var(--accent)] orb:text-[var(--on-accent)] orb:inline-grid orb:place-items-center orb:text-[14px] orb:font-bold orb:shrink-0"
+              className="orb:w-8 orb:h-8 orb:rounded-[10px] orb:bg-[var(--accent-solid)] orb:text-[var(--on-accent)] orb:inline-grid orb:place-items-center orb:text-[14px] orb:font-bold orb:shrink-0"
             >
               {appName.slice(0, 1).toUpperCase()}
             </span>

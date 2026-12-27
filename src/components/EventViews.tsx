@@ -564,7 +564,7 @@ export function CalendarView({
                   className={cn(
                     "orb:min-h-[44px] orb:min-w-[44px] orb:rounded-[12px] orb:p-1 orb:flex orb:flex-col orb:items-center orb:justify-center orb:gap-0.5 orb:transition-colors orb:cursor-pointer",
                     isSelected
-                      ? "orb:bg-[var(--accent)] orb:text-[var(--on-accent)] orb:font-semibold"
+                      ? "orb:bg-[var(--accent-solid)] orb:text-[var(--on-accent)] orb:font-semibold"
                       : isToday
                         ? "orb:border orb:border-[var(--accent)] orb:text-[var(--accent)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
                         : "orb:bg-[var(--input)] orb:text-[var(--text)] orb:hover:bg-[var(--raised)]",
@@ -617,7 +617,7 @@ export function CalendarView({
                 className={cn(
                   "orb:min-h-[44px] orb:sm:min-h-[48px] orb:rounded-[12px] orb:p-1 orb:flex orb:flex-col orb:items-center orb:justify-center orb:gap-1 orb:transition-colors orb:cursor-pointer",
                   isSelected
-                    ? "orb:bg-[var(--accent)] orb:text-[var(--on-accent)] orb:font-semibold"
+                    ? "orb:bg-[var(--accent-solid)] orb:text-[var(--on-accent)] orb:font-semibold"
                     : isToday
                       ? "orb:border orb:border-[var(--accent)] orb:text-[var(--accent)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
                       : inMonth

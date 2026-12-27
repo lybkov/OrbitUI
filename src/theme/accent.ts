@@ -151,7 +151,7 @@ export function deriveAccentTokens(
     let accentInk = rgbToHex(hslToRgb({ h: baseHsl.h, s: Math.min(1, baseHsl.s * 1.05), l: inkL }));
     while (
       inkL > 0.05 &&
-      (contrastRatio(accentInk, accentSoft) < 4.6 || contrastRatio(accentInk, surfaceBg) < 4.6)
+      (contrastRatio(accentInk, accentSoft) < 4.75 || contrastRatio(accentInk, surfaceBg) < 4.75)
     ) {
       inkL -= 0.01;
       accentInk = rgbToHex(hslToRgb({ h: baseHsl.h, s: Math.min(1, baseHsl.s * 1.05), l: inkL }));
@@ -164,7 +164,7 @@ export function deriveAccentTokens(
     while (
       solidL > 0.05 &&
       (contrastRatio(accentSolid, surfaceBg) < 3.05 ||
-        contrastRatio(accentSolid, onAccent) < 4.6)
+        contrastRatio(accentSolid, onAccent) < 4.75)
     ) {
       solidL -= 0.01;
       accentSolid = rgbToHex(hslToRgb({ h: baseHsl.h, s: baseHsl.s, l: solidL }));
@@ -196,7 +196,7 @@ export function deriveAccentTokens(
   let accentInk = rgbToHex(hslToRgb({ h: baseHsl.h, s: Math.min(1, baseHsl.s * 0.9), l: inkL }));
   while (
     inkL < 0.96 &&
-    (contrastRatio(accentInk, accentSoft) < 4.6 || contrastRatio(accentInk, darkSurface) < 4.6)
+    (contrastRatio(accentInk, accentSoft) < 4.75 || contrastRatio(accentInk, darkSurface) < 4.75)
   ) {
     inkL += 0.01;
     accentInk = rgbToHex(hslToRgb({ h: baseHsl.h, s: Math.min(1, baseHsl.s * 0.9), l: inkL }));

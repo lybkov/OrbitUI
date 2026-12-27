@@ -282,7 +282,7 @@ function MonthGrid({
                   className={cn(
                     "orb:min-h-[44px] orb:min-w-[44px] orb:rounded-[10px] orb:text-[13px] tabular-nums orb:inline-flex orb:items-center orb:justify-center orb:transition-colors orb:cursor-pointer",
                     isSelected
-                      ? "orb:bg-[var(--accent)] orb:text-[var(--on-accent)] orb:font-semibold"
+                      ? "orb:bg-[var(--accent-solid)] orb:text-[var(--on-accent)] orb:font-semibold"
                       : isToday
                         ? "orb:border orb:border-[var(--accent)] orb:text-[var(--accent)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
                         : "orb:text-[var(--text)] orb:bg-[var(--input)] orb:hover:bg-[var(--raised)]",
@@ -320,7 +320,7 @@ function MonthGrid({
               className={cn(
                 "orb:h-9 orb:w-9 orb:mx-auto orb:rounded-[10px] orb:text-[13px] tabular-nums orb:inline-flex orb:items-center orb:justify-center orb:transition-colors orb:cursor-pointer",
                 isSelected
-                  ? "orb:bg-[var(--accent)] orb:text-[var(--on-accent)] orb:font-semibold"
+                  ? "orb:bg-[var(--accent-solid)] orb:text-[var(--on-accent)] orb:font-semibold"
                   : isToday
                     ? "orb:border orb:border-[var(--accent)] orb:text-[var(--accent)] orb:font-semibold orb:hover:bg-[var(--accent-soft)]"
                     : inMonth
