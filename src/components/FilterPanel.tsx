@@ -19,6 +19,7 @@ export interface FilterPanelProps {
   onApply?: () => void;
   children: ReactNode;
   title?: string;
+  showArrow?: boolean;
   className?: string;
 }
 
@@ -29,6 +30,7 @@ export function FilterPanel({
   onApply,
   children,
   title = "Фильтры",
+  showArrow = true,
   className,
 }: FilterPanelProps) {
   const [desktopOpen, setDesktopOpen] = useState(false);
@@ -116,6 +118,7 @@ export function FilterPanel({
           open={desktopOpen}
           onOpenChange={setDesktopOpen}
           align="start"
+          showArrow={showArrow}
           trigger={
             <Button variant="secondary" className={className}>
               {triggerLabel}

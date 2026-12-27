@@ -20,11 +20,13 @@ import { Switch } from "./Switch";
 export interface AccentColorPickerProps {
   disabled?: boolean;
   onSelect?: (color: string | null) => void;
+  showArrow?: boolean;
 }
 
 export function AccentColorPicker({
   disabled = false,
   onSelect,
+  showArrow = true,
 }: AccentColorPickerProps) {
   const {
     accentColor,
@@ -172,6 +174,7 @@ export function AccentColorPicker({
           open={customOpen}
           onOpenChange={setCustomOpen}
           align="start"
+          showArrow={showArrow}
           className="orb:w-[min(320px,calc(100vw-24px))]"
           trigger={
             <Button

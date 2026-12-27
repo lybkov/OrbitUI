@@ -67,6 +67,7 @@ export interface ColorPickerProps {
   swatches?: readonly string[];
   align?: "start" | "center" | "end";
   id?: string;
+  showArrow?: boolean;
   className?: string;
 }
 
@@ -78,6 +79,7 @@ export function ColorPicker({
   disabled = false,
   swatches = DEFAULT_COLOR_SWATCHES,
   align = "start",
+  showArrow = true,
   id,
   className,
 }: ColorPickerProps) {
@@ -141,6 +143,7 @@ export function ColorPicker({
           open={disabled ? false : open}
           onOpenChange={(next) => !disabled && setOpen(next)}
           align={align}
+          showArrow={showArrow}
           className="orb:w-[min(280px,calc(100vw-24px))]"
           trigger={
             <button
@@ -148,7 +151,7 @@ export function ColorPicker({
               disabled={disabled}
               aria-label={`${resolvedLabel} палитра`}
               aria-expanded={open}
-              className="orb:w-9 orb:h-9 orb:rounded-[10px] orb:border orb:border-[var(--border)] orb:p-1 orb:bg-[var(--input)] orb:inline-flex orb:items-center orb:justify-center orb:shrink-0 orb:cursor-pointer orb:transition-transform orb:hover:scale-[1.03] orb:disabled:opacity-50 orb:disabled:cursor-not-allowed"
+              className="orb:w-9 orb:h-9 orb:rounded-[10px] orb:border orb:border-[var(--border)] orb:p-1 orb:bg-[var(--input)] orb:data-[state=open]:bg-[var(--accent-soft)] orb:data-[state=open]:border-[var(--accent-ink)] orb:inline-flex orb:items-center orb:justify-center orb:shrink-0 orb:cursor-pointer orb:transition-[transform,background-color,border-color] orb:hover:scale-[1.03] orb:disabled:opacity-50 orb:disabled:cursor-not-allowed"
             >
               <span
                 className="orb:w-full orb:h-full orb:rounded-[6px] orb:border orb:border-black/10 orb:dark:border-white/15 orb:block"

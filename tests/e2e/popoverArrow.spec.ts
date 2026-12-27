@@ -124,7 +124,20 @@ test.describe("OrbitUI Popover Arrow Visual & Geometry Verification", () => {
     }
     await page.keyboard.press("Escape");
 
-    // 6. Scroll & Resize recalculation check
+    // 7. ColorPicker arrow & trigger highlight
+    const colorTrigger = page.getByRole("button", { name: /палитра$/i }).first();
+    await colorTrigger.scrollIntoViewIfNeeded();
+    await colorTrigger.click();
+    const colorPopover = page.locator('.orb-popover[data-orb-arrow="true"][data-state="open"]');
+    await expect(colorPopover).toBeVisible();
+    await expect(colorPopover.locator(".orb-popover-arrow")).toBeVisible();
+    if (testInfo.project.name === "chromium-desktop") {
+      await page.waitForTimeout(200);
+      await page.screenshot({ path: "test-results/orbitui-colorpicker-arrow-light.png" });
+    }
+    await page.keyboard.press("Escape");
+
+    // 8. Scroll & Resize recalculation check
     const bottomBtn = page.getByRole("button", { name: "Снизу (bottom)" });
     await bottomBtn.scrollIntoViewIfNeeded();
     await bottomBtn.click();

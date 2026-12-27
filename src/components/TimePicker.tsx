@@ -11,6 +11,7 @@ export interface TimePickerProps {
   disabled?: boolean;
   presets?: string[];
   id?: string;
+  showArrow?: boolean;
   className?: string;
 }
 
@@ -24,6 +25,7 @@ export function TimePicker({
   disabled = false,
   presets = DEFAULT_PRESETS,
   id: externalId,
+  showArrow = true,
   className,
 }: TimePickerProps) {
   const autoId = useId();
@@ -57,12 +59,13 @@ export function TimePicker({
         {presets.length > 0 && (
           <Popover
             align="end"
+            showArrow={showArrow}
             className="orb:p-2 orb:w-[200px]"
             trigger={
               <button
                 type="button"
                 disabled={disabled}
-                className="orb:h-[var(--input-h)] orb:px-3 orb:rounded-[12px] orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:text-[12px] orb:font-medium orb:text-[var(--secondary)] orb:hover:bg-[var(--raised)] orb:hover:text-[var(--text)] orb:transition-colors orb:cursor-pointer orb:shrink-0"
+                className="orb:h-[var(--input-h)] orb:px-3 orb:rounded-[12px] orb:bg-[var(--input)] orb:border orb:border-[var(--border)] orb:text-[12px] orb:font-medium orb:text-[var(--secondary)] orb:hover:bg-[var(--raised)] orb:hover:text-[var(--text)] orb:data-[state=open]:bg-[var(--accent-soft)] orb:data-[state=open]:text-[var(--accent-ink)] orb:data-[state=open]:border-[var(--accent-ink)] orb:transition-colors orb:cursor-pointer orb:shrink-0"
               >
                 Быстро
               </button>

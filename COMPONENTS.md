@@ -52,6 +52,12 @@ provide scoped system navigation. Full contracts and migration: [README](README.
 - `AppIcon`: renders custom `src` images without painting fallback gradient/solid backgrounds behind user-created transparent or custom-radius icons, falling back cleanly on load error.
 - `IdentityIconPreview`: aligns maskable safe-zone clamping identically with Foundation backend `icon_safe_bounds`.
 
+## 0.37.1 — Popover Arrow Audit & Unification (`ORBITUI_POPOVER_ARROW_01.2`)
+
+- Enabled unified Liquid Glass Popover arrows (`showArrow = true` by default, opt-out via `showArrow={false}`) on `ColorPicker`, `AccentColorPicker`, `DatePicker`, `DateRangePicker`, `TimePicker`, and `FilterPanel` (on desktop/tablet; mobile `BottomSheet` remains arrow-free).
+- Kept arrows disabled on `MultiSelect`, `TimezoneSelect`, `Select`, `DropdownMenu`, `ContextMenu`, `Modal`, `ConfirmDialog`, `BottomSheet`, `Toast`, `GlobalSearch`, and `Tooltip`.
+- Added soft `--data-[state=open]` trigger highlight on `ColorPicker` and `TimePicker` triggers without layout shift.
+
 ## 0.37.0 — Liquid Glass Popover Arrow (`ORBITUI_POPOVER_ARROW_01.1`)
 
 - `PopoverArrow`: redesigned with a smooth Liquid Glass S-curve geometry (`28px` base width, `14px` protrusion, `3–4px` rounded tip, `arrowPadding = 6`, `sideOffset = 18`), unified `--overlay-bg` / `--overlay-border` contour, subtle inner rim highlight, and zero seams.

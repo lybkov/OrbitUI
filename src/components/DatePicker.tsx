@@ -350,6 +350,7 @@ export interface DatePickerProps {
   placeholder?: string;
   id?: string;
   "aria-label"?: string;
+  showArrow?: boolean;
   className?: string;
 }
 
@@ -364,6 +365,7 @@ export function DatePicker({
   placeholder = "Выберите дату",
   id,
   "aria-label": ariaLabel,
+  showArrow = true,
   className,
 }: DatePickerProps) {
   const [open, setOpen] = useState(false);
@@ -424,7 +426,7 @@ export function DatePicker({
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen} align="start" trigger={trigger} className="orb:w-[310px] orb:p-4 orb:rounded-[16px]">
+    <Popover open={open} onOpenChange={setOpen} align="start" showArrow={showArrow} trigger={trigger} className="orb:w-[310px] orb:p-4 orb:rounded-[16px]">
       {calendar}
     </Popover>
   );
@@ -441,6 +443,7 @@ export interface DateRangePickerProps {
   min?: DateOnly;
   max?: DateOnly;
   disabled?: boolean;
+  showArrow?: boolean;
   className?: string;
 }
 
@@ -453,6 +456,7 @@ export function DateRangePicker({
   min,
   max,
   disabled = false,
+  showArrow = true,
   className,
 }: DateRangePickerProps) {
   const [open, setOpen] = useState(false);
@@ -637,6 +641,7 @@ export function DateRangePicker({
         else setOpen(true);
       }}
       align="end"
+      showArrow={showArrow}
       trigger={trigger}
       className="orb:w-[344px] orb:p-4 orb:rounded-[16px]"
     >

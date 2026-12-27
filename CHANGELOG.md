@@ -1,3 +1,9 @@
+## 0.37.1 — ORBITUI_POPOVER_ARROW_01.2: Popover Arrow Audit & Unification
+
+- Enabled unified Liquid Glass `showArrow` (default `true`, configurable via `showArrow` prop) in `ColorPicker`, `AccentColorPicker`, `DatePicker`, `DateRangePicker`, `TimePicker`, and `FilterPanel` on desktop/tablet.
+- Preserved arrow-free rendering on `MultiSelect`, `TimezoneSelect`, `Select`, `DropdownMenu`, `ContextMenu`, `Modal`, `ConfirmDialog`, `BottomSheet`, `Toast`, and `GlobalSearch`.
+- Added open-state highlight on `ColorPicker` and `TimePicker` trigger buttons without shifting layout.
+
 ## 0.37.0 — ORBITUI_POPOVER_ARROW_01.1: Liquid Glass Popover Arrow
 
 - Redesigned `PopoverArrow` to Liquid Glass geometry: `28px` base width, `14px` protrusion, `3–4px` rounded tip, smooth cubic-Bezier fillets into the panel contour, expressive translucent border, and subtle inner rim highlight.

@@ -31,6 +31,7 @@ import { useMemo, useState } from "react";
 import { StandardsDemo } from "./StandardsDemo";
 import {
   AccentColorPicker,
+  ColorPicker,
   ActionMenu,
   ActiveFilterChip,
   AdaptiveDialog,
@@ -242,6 +243,7 @@ function ShowcaseContent({
   const { density, setDensity, glassEffects, setGlassEffects, animations, setAnimations } = useTheme();
 
   const [inputVal, setInputVal] = useState("OrbitUI Design System");
+  const [demoColor, setDemoColor] = useState("#1677FF");
   const [textareaVal, setTextareaVal] = useState(
     "Самостоятельная библиотека компонентов с glassmorphism-материалами.",
   );
@@ -1101,6 +1103,7 @@ function ShowcaseContent({
                     Компактный Popover (200px) со стрелкой.
                   </div>
                 </Popover>
+                <ColorPicker value={demoColor} onChange={setDemoColor} aria-label="Цвет акцента" />
               </div>
             </Card>
 
