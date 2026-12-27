@@ -1038,6 +1038,13 @@ function ShowcaseContent({
                   </div>
                 </Popover>
 
+                <Popover showArrow trigger={<Button variant="secondary">Popover со стрелкой</Button>}>
+                  <div className="orb:text-[13px] orb:max-w-[240px] orb:space-y-1">
+                    <div className="orb:font-semibold">Контекстная панель</div>
+                    <div className="orb:text-[var(--secondary)]">Стрелочка привязана к кнопке-триггеру и поддерживает Liquid Glass.</div>
+                  </div>
+                </Popover>
+
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost">DropdownMenu</Button>
@@ -1056,6 +1063,44 @@ function ShowcaseContent({
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+              </div>
+            </Card>
+
+            <Card className="orb:space-y-4">
+              <CardHeader title="Popover Arrow: направления и края экрана" />
+              <p className="orb:text-[13px] orb:text-[var(--secondary)]">
+                По умолчанию стрелочка отключена (`showArrow=false`). При включении (`showArrow=true`) поддерживаются все 4 стороны, компактные панели, автопереворот и прижатие к границам экрана.
+              </p>
+              <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-3">
+                <Popover showArrow side="top" align="center" trigger={<Button variant="secondary">Сверху (top)</Button>}>
+                  <div className="orb:text-[13px] orb:space-y-1">
+                    <div className="orb:font-semibold">side="top"</div>
+                    <div className="orb:text-[var(--secondary)]">Стрелка направлена вниз к триггеру.</div>
+                  </div>
+                </Popover>
+                <Popover showArrow side="bottom" align="center" trigger={<Button variant="secondary">Снизу (bottom)</Button>}>
+                  <div className="orb:text-[13px] orb:space-y-1">
+                    <div className="orb:font-semibold">side="bottom"</div>
+                    <div className="orb:text-[var(--secondary)]">Стрелка направлена вверх к триггеру.</div>
+                  </div>
+                </Popover>
+                <Popover showArrow side="left" align="center" trigger={<Button variant="secondary">Слева (left)</Button>}>
+                  <div className="orb:text-[13px] orb:space-y-1">
+                    <div className="orb:font-semibold">side="left"</div>
+                    <div className="orb:text-[var(--secondary)]">Стрелка направлена вправо к триггеру.</div>
+                  </div>
+                </Popover>
+                <Popover showArrow side="right" align="center" trigger={<Button variant="secondary">Справа (right)</Button>}>
+                  <div className="orb:text-[13px] orb:space-y-1">
+                    <div className="orb:font-semibold">side="right"</div>
+                    <div className="orb:text-[var(--secondary)]">Стрелка направлена влево к триггеру.</div>
+                  </div>
+                </Popover>
+                <Popover showArrow side="bottom" align="start" className="orb:w-[200px] orb:p-2.5" trigger={<Button variant="ghost">Компактная панель</Button>}>
+                  <div className="orb:text-[12px] orb:text-[var(--secondary)]">
+                    Компактный Popover (200px) со стрелкой.
+                  </div>
+                </Popover>
               </div>
             </Card>
 

@@ -52,6 +52,12 @@ provide scoped system navigation. Full contracts and migration: [README](README.
 - `AppIcon`: renders custom `src` images without painting fallback gradient/solid backgrounds behind user-created transparent or custom-radius icons, falling back cleanly on load error.
 - `IdentityIconPreview`: aligns maskable safe-zone clamping identically with Foundation backend `icon_safe_bounds`.
 
+## 0.36.0 — Popover Arrow (`ORBITUI_POPOVER_ARROW_01`)
+
+- `Popover`: added optional `showArrow?: boolean` (default `false`), `arrowPadding?: number` (default `14`), and `sideOffset?: number` props. Renders seamless `PopoverArrow` (`14×7px`, rounded tip, unified `--overlay-bg` / `--overlay-border` across Light, Dark, and Liquid Glass themes) with automatic side flipping, resize/scroll tracking, and non-overlapping scrollable content.
+- `ProfileMenu`, `UserProfile`, `ServiceSwitcher`, `ServiceStatus`, `ActionMenu`, and `AppShell` collapsed sidebar submenu `Popover`: enable `showArrow` on desktop/tablet by default while keeping mobile `BottomSheet` arrow-free.
+- `DropdownMenu`, `Select`, `ContextMenu`, `Modal`, `ConfirmDialog`, `BottomSheet`, `Toast`, `GlobalSearch`, and `Tooltip`: unchanged (no Popover arrows).
+
 ## 0.34.0 — ContextRail, MediaLightbox, SafeMarkdown & DebugLayoutOverlay
 
 - `ContextRail` & `AppShell.contextRail`: collapsible right context rail with compact strip (`44px`), independent scroll, `localStorage` persistence (`orbitui:context-rail-collapsed`), and mobile/tablet `BottomSheet` trigger; zero layout impact when omitted.

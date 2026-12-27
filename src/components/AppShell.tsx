@@ -476,7 +476,7 @@ function OrbitSidebar({
 
     const node = hasChildren && sidebarCollapsed ? (
       <Popover key={`${keyPrefix}${item.id}`} open={popoverState?.item.id === item.id}
-        onOpenChange={open => setPopoverState(open ? { item } : null)} trigger={btn.props.children[0]} side="right" align="start" className="orb:w-[220px] orb:p-2">
+        onOpenChange={open => setPopoverState(open ? { item } : null)} trigger={btn.props.children[0]} side="right" align="start" showArrow className="orb:w-[220px] orb:p-2">
         <div role="menu" aria-label={item.label} onKeyDown={event => {
           const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
           const index = buttons.indexOf(document.activeElement as HTMLButtonElement);

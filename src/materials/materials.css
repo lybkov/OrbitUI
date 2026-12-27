@@ -181,6 +181,39 @@
     overflow-wrap: anywhere;
     transform-origin: var(--radix-popover-content-transform-origin, var(--radix-dropdown-menu-content-transform-origin, var(--radix-select-content-transform-origin, var(--radix-context-menu-content-transform-origin, var(--radix-tooltip-content-transform-origin)))));
   }
+  .orb-popover[data-orb-arrow="true"] {
+    overflow: visible;
+  }
+
+  .orb-popover-arrow {
+    display: block;
+    overflow: visible;
+    pointer-events: none;
+    transform: translateY(-1px);
+  }
+
+  .orb-popover-arrow-fill {
+    fill: var(--overlay-bg);
+  }
+
+  [data-glass="off"] .orb-popover-arrow-fill {
+    fill: var(--overlay-fallback);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .orb-popover-arrow-fill {
+      fill: var(--overlay-fallback);
+    }
+  }
+
+  .orb-popover-arrow-stroke {
+    fill: none;
+    stroke: var(--overlay-border);
+    stroke-width: 1px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   .orb-popover[data-side="bottom"], .orb-tooltip[data-side="bottom"] { --overlay-y: -4px; }
   .orb-popover[data-side="top"], .orb-tooltip[data-side="top"] { --overlay-y: 4px; }
   .orb-popover[data-side="right"], .orb-tooltip[data-side="right"] { --overlay-x: -4px; }

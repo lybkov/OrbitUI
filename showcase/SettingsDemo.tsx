@@ -19,7 +19,7 @@ import { Palette, Settings } from "lucide-react";
 const registry = new SettingsRegistry({ authenticated: true, auth: true }, [
   {
     id: "identity",
-    group: "system",
+    group: "application",
     order: 5,
     title: "Идентификация",
     description: "Иконка приложения для тем и акцентный цвет",

@@ -1,3 +1,10 @@
+## 0.36.0 — ORBITUI_POPOVER_ARROW_01: Popover Arrow
+
+- Added `showArrow`, `arrowPadding`, and `sideOffset` support to `Popover` (disabled by default for backward compatibility) and exported `PopoverArrow`.
+- Enabled contextual arrows by default on desktop/tablet for `ProfileMenu`, `UserProfile`, `ServiceSwitcher`, `ServiceStatus`, `ActionMenu`, and `AppShell` collapsed sidebar submenus (mobile `BottomSheet` remains arrow-free).
+- Seamless SVG arrow geometry (`14×7px` with rounded tip) using `--overlay-bg` and `--overlay-border` tokens without seams, double borders, or double shadows across Light, Dark, and Liquid Glass themes.
+- Added Popover Arrow examples (4 directions, default vs arrow, compact panel) to the OrbitUI showcase.
+
 ## 0.34.2 — Accent contrast and control regressions
 
 - Preserve contrast on hover and apply contrast-aware ink to calendar text, links, focus rings, status indicators and selected summaries.

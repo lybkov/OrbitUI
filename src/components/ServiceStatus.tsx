@@ -22,6 +22,7 @@ export interface ServiceStatusProps {
   pendingCount?: number;
   problems?: readonly DiagnosticRecord[];
   onDiagnostics?: (componentId?: string) => void;
+  showArrow?: boolean;
   labels?: { title: string; diagnostics: string; normal: string; problems: string; unknown?: string };
 }
 
@@ -346,5 +347,5 @@ export function ServiceStatus(props: ServiceStatusProps) {
   </button>;
   const content = <SystemStatusPopover items={items} state={state} detail={props.detail} title={labels.title} diagnosticsLabel={labels.diagnostics} onDiagnostics={props.onDiagnostics ? (id) => { setOpen(false); props.onDiagnostics?.(id); } : undefined} />;
   return mobile ? <>{trigger}<BottomSheet open={open} onOpenChange={setOpen} title={labels.title}>{content}</BottomSheet></>
-    : <Popover open={open} onOpenChange={setOpen} trigger={trigger}>{content}</Popover>;
+    : <Popover open={open} onOpenChange={setOpen} trigger={trigger} showArrow={props.showArrow ?? true}>{content}</Popover>;
 }

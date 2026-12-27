@@ -19,6 +19,7 @@ import { Divider } from "./Divider";
 import { InlineLoader } from "./FluidLoader";
 import { IconTile } from "./IconTile";
 import { BottomSheet, useIsMobileViewport } from "./Modal";
+import { PopoverArrow } from "./Popover";
 import { ScrollArea } from "./ScrollArea";
 import { Tooltip, TooltipProvider } from "./Tooltip";
 
@@ -92,6 +93,7 @@ export interface ActionMenuProps {
   dangerActions?: ActionMenuItem[];
   align?: "start" | "center" | "end";
   side?: "top" | "right" | "bottom" | "left";
+  showArrow?: boolean;
   ariaLabel?: string;
   className?: string;
 }
@@ -121,6 +123,7 @@ export function ActionMenu({
   dangerActions,
   align = "end",
   side = "bottom",
+  showArrow = true,
   ariaLabel,
   className,
 }: ActionMenuProps) {
@@ -470,7 +473,10 @@ export function ActionMenu({
               align={align}
               side={side}
               {...overlayGeometry}
-                  aria-label={ariaLabel ?? header?.title}
+              sideOffset={showArrow ? 10 : overlayGeometry.sideOffset}
+              arrowPadding={14}
+              data-orb-arrow={showArrow ? "true" : undefined}
+              aria-label={ariaLabel ?? header?.title}
               style={{ zIndex }}
               className={cn(
                 "orb-popover orb:w-[280px] orb:max-w-[calc(100vw-24px)] orb:p-3 orb:outline-none",
@@ -480,6 +486,7 @@ export function ActionMenu({
               <ScrollArea maxHeight="min(480px, calc(100dvh - 32px))" scrollbarGutter={false}>
                 {menuBody}
               </ScrollArea>
+              {showArrow && <PopoverArrow />}
             </PopoverPrimitive.Content>
           </PopoverPrimitive.Portal>
         </PopoverPrimitive.Root>

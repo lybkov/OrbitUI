@@ -16,6 +16,7 @@ export interface ProfileMenuProps {
   trigger: ReactNode;
   side?: "top" | "right" | "bottom" | "left";
   align?: "start" | "center" | "end";
+  showArrow?: boolean;
 }
 
 export function getUserInitials(name?: string | null): string {
@@ -99,9 +100,9 @@ export function ProfileMenuContent({
   </div>;
 }
 
-export function ProfileMenu({ trigger, side = "right", align = "end", ...props }: ProfileMenuProps) {
+export function ProfileMenu({ trigger, side = "right", align = "end", showArrow = true, ...props }: ProfileMenuProps) {
   const [open, setOpen] = useState(false);
-  return <Popover open={open} onOpenChange={setOpen} trigger={trigger} side={side} align={align} className="orb:w-[260px] orb:p-2.5">
+  return <Popover open={open} onOpenChange={setOpen} trigger={trigger} side={side} align={align} showArrow={showArrow} className="orb:w-[260px] orb:p-2.5">
     <ProfileMenuContent {...props} onClose={() => setOpen(false)} onLogout={() => { setOpen(false); props.onLogout(); }} />
   </Popover>;
 }

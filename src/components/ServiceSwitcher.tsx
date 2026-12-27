@@ -40,6 +40,7 @@ export interface ServiceSwitcherProps {
   collapsed?: boolean;
   side?: "top" | "right" | "bottom" | "left";
   align?: "start" | "center" | "end";
+  showArrow?: boolean;
 }
 
 function renderSafeSvgNode(node: SafeSvgNode, key?: number): ReactNode {
@@ -81,6 +82,7 @@ export function ServiceSwitcher({
   collapsed = false,
   side = "bottom",
   align = "start",
+  showArrow = true,
 }: ServiceSwitcherProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -274,6 +276,7 @@ export function ServiceSwitcher({
       trigger={triggerNode}
       side={side}
       align={align}
+      showArrow={showArrow}
       className="orb:w-[min(320px,calc(100vw-24px))] orb:!rounded-[20px] orb:p-4"
     >
       {body}

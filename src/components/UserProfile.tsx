@@ -17,11 +17,12 @@ export interface UserProfileProps {
   loading?: boolean;
   side?: "top" | "right" | "bottom" | "left";
   align?: "start" | "center" | "end";
+  showArrow?: boolean;
   className?: string;
 }
 
 export function UserProfile({ userName, roleLabel = "Учётная запись", avatarUrl, onLogout, onEditProfile, profileUrl,
-  serviceStatus, collapsed = false, loading = false, side = "right", align = "end", className }: UserProfileProps) {
+  serviceStatus, collapsed = false, loading = false, side = "right", align = "end", showArrow = true, className }: UserProfileProps) {
   const displayName = loading ? "\u00a0" : userName || "Профиль";
   const displayRole = loading ? "\u00a0" : roleLabel;
   const statusSummary = !loading && serviceStatus ? resolveServiceStatusSummary(serviceStatus) : null;
@@ -102,6 +103,6 @@ export function UserProfile({ userName, roleLabel = "Учётная запись
     </button>
   );
 
-  return <ProfileMenu userName={displayName} roleLabel={displayRole} avatarUrl={avatarUrl} profileUrl={profileUrl} onEditProfile={onEditProfile} onLogout={onLogout} serviceStatus={serviceStatus} trigger={trigger} side={side} align={align} />;
+  return <ProfileMenu userName={displayName} roleLabel={displayRole} avatarUrl={avatarUrl} profileUrl={profileUrl} onEditProfile={onEditProfile} onLogout={onLogout} serviceStatus={serviceStatus} trigger={trigger} side={side} align={align} showArrow={showArrow} />;
 }
 export { getUserInitials };
