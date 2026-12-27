@@ -18,8 +18,8 @@
     --accent-solid: #0965df;
     --on-accent: #ffffff;
     --accent-soft: #d6e5ff;
-    --button-primary-bg: var(--accent-solid);
-    --button-primary-text: var(--on-accent);
+    --button-primary-bg: #0965df;
+    --button-primary-text: #ffffff;
     --button-secondary-text: var(--text);
     --button-danger-text: #ffffff;
     --success: #16865a;
@@ -167,6 +167,8 @@
     --accent-solid: #8ab6ff;
     --on-accent: #101318;
     --accent-soft: #263b5c;
+    --button-primary-bg: #0965df;
+    --button-primary-text: #ffffff;
     --button-danger-text: #101318;
     --success: #48c78e;
     --warning: #fbbf24;

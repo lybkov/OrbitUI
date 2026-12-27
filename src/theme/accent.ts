@@ -132,6 +132,20 @@ export interface DerivedAccentTokens {
   accentSolid: string;
   onAccent: string;
   accentSoft: string;
+  buttonPrimaryBg: string;
+  buttonPrimaryText: "#FFFFFF";
+}
+
+function deriveButtonPrimaryBg(normalizedHex: string): string {
+  const baseHsl = rgbToHsl(hexToRgb(normalizedHex));
+  let btnL = baseHsl.l;
+  let bg = normalizedHex;
+  // Keep primary button text #FFFFFF and darken background preserving hue until >= 4.75:1
+  while (btnL > 0.05 && contrastRatio(bg, "#FFFFFF") < 4.75) {
+    btnL -= 0.01;
+    bg = rgbToHex(hslToRgb({ h: baseHsl.h, s: baseHsl.s, l: btnL }));
+  }
+  return bg;
 }
 
 export function deriveAccentTokens(
@@ -178,6 +192,8 @@ export function deriveAccentTokens(
       accentSolid,
       onAccent,
       accentSoft,
+      buttonPrimaryBg: deriveButtonPrimaryBg(normalized),
+      buttonPrimaryText: "#FFFFFF",
     };
   }
 
@@ -212,6 +228,8 @@ export function deriveAccentTokens(
     accentSolid,
     onAccent,
     accentSoft,
+    buttonPrimaryBg: deriveButtonPrimaryBg(normalized),
+    buttonPrimaryText: "#FFFFFF",
   };
 }
 
@@ -221,6 +239,8 @@ const ACCENT_CSS_VARS = [
   "--accent-solid",
   "--on-accent",
   "--accent-soft",
+  "--button-primary-bg",
+  "--button-primary-text",
 ] as const;
 
 export function applyAccentTokensToDom(
@@ -249,4 +269,6 @@ export function applyAccentTokensToDom(
   root.style.setProperty("--accent-solid", tokens.accentSolid);
   root.style.setProperty("--on-accent", tokens.onAccent);
   root.style.setProperty("--accent-soft", tokens.accentSoft);
+  root.style.setProperty("--button-primary-bg", tokens.buttonPrimaryBg);
+  root.style.setProperty("--button-primary-text", tokens.buttonPrimaryText);
 }
