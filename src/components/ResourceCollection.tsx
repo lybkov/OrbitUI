@@ -8,14 +8,29 @@ import { ResourceCard, ResourceCardProps } from "./ResourceCard";
 import { ProgressBar } from "./ProgressCell";
 
 export type ResourceViewMode = "grid" | "list";
-export function ViewModeSwitcher({ value, onChange, labels = { grid: "Сетка", list: "Список", title: "Представление" } }: {
-  value: ResourceViewMode; onChange: (value: ResourceViewMode) => void;
+export function ViewModeSwitcher({
+  value,
+  onChange,
+  iconOnly = false,
+  labels = { grid: "Сетка", list: "Список", title: "Представление" },
+}: {
+  value: ResourceViewMode;
+  onChange: (value: ResourceViewMode) => void;
+  iconOnly?: boolean;
   labels?: { grid: string; list: string; title: string };
 }) {
-  return <SegmentedControl aria-label={labels.title} value={value} onChange={onChange} options={[
-    { id: "grid", label: labels.grid, icon: <LayoutGrid size={16} /> },
-    { id: "list", label: labels.list, icon: <List size={16} /> },
-  ]} />;
+  return (
+    <SegmentedControl
+      aria-label={labels.title}
+      value={value}
+      onChange={onChange}
+      iconOnly={iconOnly}
+      options={[
+        { id: "grid", label: labels.grid, tooltip: labels.grid, icon: <LayoutGrid size={16} /> },
+        { id: "list", label: labels.list, tooltip: labels.list, icon: <List size={16} /> },
+      ]}
+    />
+  );
 }
 export function ResourceListItem(props: ResourceCardProps) {
   return <ResourceCard {...props} presentation="list" />;

@@ -1,10 +1,12 @@
 import { KeyboardEvent, ReactNode, useRef } from "react";
 import { cn } from "../lib/cn";
+import { Tooltip } from "./Tooltip";
 
 export interface SegmentedOption<T extends string = string> {
   id: T;
   label: string;
   icon?: ReactNode;
+  tooltip?: string;
   disabled?: boolean;
 }
 
@@ -15,6 +17,7 @@ export interface SegmentedControlProps<T extends string = string> {
   "aria-label"?: string;
   className?: string;
   fullWidth?: boolean;
+  iconOnly?: boolean;
 }
 
 export function SegmentedControl<T extends string = string>({
@@ -24,6 +27,7 @@ export function SegmentedControl<T extends string = string>({
   "aria-label": ariaLabel,
   className,
   fullWidth = false,
+  iconOnly = false,
 }: SegmentedControlProps<T>) {
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -76,19 +80,22 @@ export function SegmentedControl<T extends string = string>({
     >
       {options.map((opt, idx) => {
         const selected = opt.id === value;
-        return (
+        const showIconOnly = iconOnly && Boolean(opt.icon);
+        const btn = (
           <button
             key={opt.id}
             ref={(el) => {
               buttonRefs.current[idx] = el;
             }}
             type="button"
+            aria-label={showIconOnly ? opt.label : undefined}
             aria-pressed={selected}
             disabled={opt.disabled}
             onClick={() => onChange(opt.id)}
             onKeyDown={(e) => handleKeyDown(idx, e)}
             className={cn(
-              "orb:inline-flex orb:items-center orb:justify-center orb:gap-1.5 orb:rounded-full orb:px-3.5 orb:min-h-[38px] orb:md:min-h-[calc(var(--button-h)-6px)] orb:text-[13px] orb:leading-[18px] orb:font-medium orb:whitespace-nowrap orb:shrink-0 orb:select-none orb:transition-[background-color,color,box-shadow] orb:duration-[150ms] orb:ease-[var(--ease)] orb:cursor-pointer orb:disabled:opacity-50 orb:disabled:cursor-not-allowed",
+              "orb:inline-flex orb:items-center orb:justify-center orb:gap-1.5 orb:rounded-full orb:min-h-[38px] orb:md:min-h-[calc(var(--button-h)-6px)] orb:text-[13px] orb:leading-[18px] orb:font-medium orb:whitespace-nowrap orb:shrink-0 orb:select-none orb:transition-[background-color,color,box-shadow] orb:duration-[150ms] orb:ease-[var(--ease)] orb:cursor-pointer orb:disabled:opacity-50 orb:disabled:cursor-not-allowed",
+              showIconOnly ? "orb:px-2.5" : "orb:px-3.5",
               fullWidth && "orb:flex-1",
               selected
                 ? "orb:bg-[var(--raised)] orb:text-[var(--text)] orb:shadow-xs orb:border orb:border-[var(--border)]"
@@ -96,9 +103,17 @@ export function SegmentedControl<T extends string = string>({
             )}
           >
             {opt.icon}
-            <span className="orb:truncate">{opt.label}</span>
+            {!showIconOnly && <span className="orb:truncate">{opt.label}</span>}
           </button>
         );
+        if (showIconOnly || opt.tooltip) {
+          return (
+            <Tooltip key={opt.id} content={opt.tooltip ?? opt.label}>
+              {btn}
+            </Tooltip>
+          );
+        }
+        return btn;
       })}
     </div>
   );

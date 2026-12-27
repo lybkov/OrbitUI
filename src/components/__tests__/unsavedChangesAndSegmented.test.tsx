@@ -1,6 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { LayoutGrid, List } from "lucide-react";
 import { PageToolbar } from "../PageToolbar";
+import { ViewModeSwitcher } from "../ResourceCollection";
+import { TooltipProvider } from "../Tooltip";
 import { SegmentedControl } from "../SegmentedControl";
 import { UnsavedChangesBar } from "../UnsavedChangesBar";
 
@@ -102,5 +105,35 @@ describe("PageToolbar wrapping", () => {
     );
     const startWrapper = container.querySelector("div.orb\\:flex-wrap");
     expect(startWrapper).not.toBeNull();
+  });
+
+  it("applies Liquid Glass surface when surface='glass'", () => {
+    render(
+      <PageToolbar
+        surface="glass"
+        ariaLabel="Панель"
+        rows={[{ id: "controls", start: <span>Filter</span> }]}
+      />,
+    );
+    const region = screen.getByRole("region", { name: "Панель" });
+    expect(region.className).toContain("glass");
+    expect(region).toHaveAttribute("data-toolbar-surface", "glass");
+  });
+
+  it("renders icon-only ViewModeSwitcher with accessible labels", () => {
+    const onChange = vi.fn();
+    render(
+      <TooltipProvider>
+        <ViewModeSwitcher value="grid" onChange={onChange} iconOnly />
+      </TooltipProvider>,
+    );
+    const gridBtn = screen.getByRole("button", { name: "Сетка" });
+    const listBtn = screen.getByRole("button", { name: "Список" });
+    expect(gridBtn.textContent).toBe("");
+    expect(listBtn.textContent).toBe("");
+    fireEvent.click(listBtn);
+    expect(onChange).toHaveBeenCalledWith("list");
+    expect(LayoutGrid).toBeDefined();
+    expect(List).toBeDefined();
   });
 });

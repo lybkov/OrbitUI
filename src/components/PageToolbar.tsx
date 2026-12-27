@@ -36,6 +36,7 @@ export interface ToolbarRow {
 export interface PageToolbarProps {
   rows: ToolbarRow[];
   ariaLabel?: string;
+  surface?: "plain" | "glass";
   className?: string;
 }
 
@@ -545,12 +546,17 @@ function ToolbarRowView({ row }: { row: ToolbarRow }) {
   );
 }
 
-export function PageToolbar({ rows, ariaLabel, className }: PageToolbarProps) {
+export function PageToolbar({ rows, ariaLabel, surface = "plain", className }: PageToolbarProps) {
   if (rows.length === 0) return null;
   return (
     <section
       aria-label={ariaLabel ?? "Панель управления"}
-      className={cn("orb:flex orb:flex-col orb:gap-3 orb:min-w-0", className)}
+      data-toolbar-surface={surface}
+      className={cn(
+        "orb:flex orb:flex-col orb:gap-3 orb:min-w-0 orb:w-full",
+        surface === "glass" && "glass orb:rounded-[var(--r-lg)] orb:p-2",
+        className,
+      )}
     >
       {rows.map((row) => (
         <ToolbarRowView key={row.id} row={row} />
