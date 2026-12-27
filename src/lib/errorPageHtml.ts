@@ -239,24 +239,27 @@ export function renderErrorPageTemplate(): string {
       padding: 24px 16px;
     }
     .brand {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 20px;
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
+      gap: 12px;
+      margin-bottom: 24px;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
     }
     .brand-dot {
-      width: 28px;
-      height: 28px;
+      width: 32px;
+      height: 32px;
       border-radius: 10px;
       background: var(--accent);
       color: var(--on-accent);
       display: grid;
       place-items: center;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
+      flex-shrink: 0;
     }
     .card {
       width: 100%;
@@ -393,11 +396,11 @@ export function renderErrorPageTemplate(): string {
   </style>
 </head>
 <body>
-  <div class="brand">
-    <span class="brand-dot" aria-hidden="true">{{APP_INITIAL}}</span>
-    <span>{{APP_NAME}}</span>
-  </div>
   <main class="card" role="main" data-tone="{{TONE}}">
+    <header class="brand">
+      <span class="brand-dot" aria-hidden="true">{{APP_INITIAL}}</span>
+      <span>{{APP_NAME}}</span>
+    </header>
     <div class="icon-tile" aria-hidden="true">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10"></circle>
