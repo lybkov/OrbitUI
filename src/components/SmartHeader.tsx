@@ -93,8 +93,8 @@ export function SmartHeader({
 
       {/* Row 2: Segmented Switcher + Filters + Secondary Utility Controls */}
       {hasRow2 && (
-        <div className="orb:flex orb:flex-wrap orb:items-center orb:justify-between orb:gap-2.5 orb:min-w-0">
-          <div className="orb:flex orb:flex-wrap orb:items-center orb:gap-2.5 orb:min-w-0 orb:flex-1">
+        <div className="orb:flex orb:flex-wrap orb:xl:flex-nowrap orb:items-center orb:justify-between orb:gap-2 orb:min-w-0">
+          <div className="orb:flex orb:flex-wrap orb:xl:flex-nowrap orb:items-center orb:gap-2 orb:min-w-0 orb:flex-1">
             {segmented}
             {filters}
           </div>

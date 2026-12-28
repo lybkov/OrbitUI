@@ -2,16 +2,27 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { TooltipProvider } from "../src/components/Tooltip";
 import { ContextRail } from "../src/components/ContextRail";
+import { SegmentedControl } from "../src/components/SegmentedControl";
 import { SmartHeader } from "../src/components/SmartHeader";
 
 describe("SmartHeader & ContextRail icon-only collapse", () => {
-  it("renders liquid glass SmartHeader with title, subtitle, primaryAction, segmented, filters and no divider", () => {
+  it("renders liquid glass SmartHeader with title, subtitle, primaryAction, segmented badge, filters and no divider", () => {
     const html = renderToStaticMarkup(
       <SmartHeader
         title="Новостная лента"
         subtitle="Понедельник, 28 декабря"
         primaryAction={<button type="button">Сводка дня</button>}
-        segmented={<div role="tablist">Непрочитанные 8 656</div>}
+        segmented={
+          <SegmentedControl
+            size="compact"
+            value="unread"
+            onChange={() => {}}
+            options={[
+              { id: "unread", label: "Непрочитанные", badge: <span>8 656</span> },
+              { id: "all", label: "Все новости" },
+            ]}
+          />
+        }
         filters={<div>Все каналы</div>}
         secondaryActions={<button type="button">Клавиши</button>}
       />,
@@ -21,7 +32,8 @@ describe("SmartHeader & ContextRail icon-only collapse", () => {
     expect(html).toContain("Новостная лента");
     expect(html).toContain("Понедельник, 28 декабря");
     expect(html).toContain("Сводка дня");
-    expect(html).toContain("Непрочитанные 8 656");
+    expect(html).toContain("Непрочитанные");
+    expect(html).toContain("8 656");
     expect(html).toContain("Все каналы");
     expect(html).not.toContain("border-b");
   });
