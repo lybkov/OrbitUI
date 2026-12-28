@@ -97,10 +97,9 @@ export function ContextRail({
                     aria-label="Свернуть панель"
                     aria-expanded={true}
                     onClick={() => onCollapsedChange?.(true)}
-                    className="orb:inline-flex orb:items-center orb:gap-1.5 orb:h-7 orb:px-2 orb:rounded-[var(--r-sm)] orb:text-[12px] orb:text-[var(--muted)] hover:orb:bg-[var(--surface)] hover:orb:text-[var(--text)] orb:transition-colors"
+                    className="orb:inline-flex orb:items-center orb:justify-center orb:w-8 orb:h-8 orb:rounded-[var(--r-sm)] orb:text-[var(--secondary)] hover:orb:bg-[var(--surface)] hover:orb:text-[var(--text)] orb:transition-colors"
                   >
-                    <PanelRightClose className="orb:w-3.5 orb:h-3.5" strokeWidth={1.75} />
-                    <span>Свернуть</span>
+                    <PanelRightClose className="orb:w-4 orb:h-4" strokeWidth={1.75} />
                   </button>
                 </Tooltip>
               </div>

@@ -13,6 +13,11 @@ export {
   type ActionMenuProps,
   type ActionMenuQuickAction,
 } from "./components/ActionMenu";
+export {
+  SmartHeader,
+  type SmartHeaderProps,
+  type SmartHeaderSurface,
+} from "./components/SmartHeader";
 export { TimezoneSelect, type TimezoneSelectProps, type TimezoneOption } from "./components/TimezoneSelect";
 export { OrbitProvider, type OrbitProviderProps } from "./components/OrbitProvider";
 export {
