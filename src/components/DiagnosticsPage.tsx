@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import { Download, LucideIcon } from "lucide-react";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
-import { useIsMobileViewport } from "./Modal";
+import { BottomSheet, useIsMobileViewport } from "./Modal";
 import { EmptyState } from "./States";
 import { PageLoader } from "./FluidLoader";
 import { Input } from "./Input";
@@ -130,10 +130,10 @@ export function DiagnosticsPage({ items, labels = diagnosticLabels, locale = "ru
     {!hideComponents && <>{filter && <Button variant="ghost" onClick={() => setFilter(null)}>Все компоненты</Button>}
     <Input aria-label="Поиск компонентов" placeholder="Поиск компонентов" value={query} onChange={event => setQuery(event.target.value)} />
     {loading && !items.length ? <PageLoader /> : <div className="orb:grid orb:grid-cols-1 orb:md:grid-cols-[minmax(200px,0.32fr)_minmax(0,0.68fr)] orb:gap-5 orb:items-start">
-      {(!mobile || !sheetOpen) && <div role="group" aria-label={labels.title} className="orb-card orb:min-w-0 orb:max-h-[65vh] orb:overflow-y-auto orb-scrollbar orb:space-y-1">{visible.length ? visible.map(item => <DiagnosticItem key={item.id} item={item} labels={labels} selected={selected?.id === item.id} onSelect={() => choose(item.id)} />) : <EmptyState title={labels.empty ?? "Нет компонентов"} description="" />}</div>}
+      <div role="group" aria-label={labels.title} className="orb-card orb:min-w-0 orb:max-h-[65vh] orb:overflow-y-auto orb-scrollbar orb:space-y-1">{visible.length ? visible.map(item => <DiagnosticItem key={item.id} item={item} labels={labels} selected={selected?.id === item.id} onSelect={() => choose(item.id)} />) : <EmptyState title={labels.empty ?? "Нет компонентов"} description="" />}</div>
       {!mobile && (details || <EmptyState title={labels.empty ?? "Нет компонентов"} description="" />)}
     </div>}
-    {mobile && sheetOpen && selected && <div className="orb:min-w-0"><Button variant="ghost" onClick={() => setSheetOpen(false)}>К списку компонентов</Button>{details}</div>}
+    {mobile && selected && <BottomSheet open={sheetOpen} onOpenChange={setSheetOpen} title={labels.title}>{details}</BottomSheet>}
     </>}
     {children}
   </div>;

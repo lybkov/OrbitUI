@@ -29,9 +29,7 @@ test("settings list, direct section, appearance and global search", async ({
   await expect(page.getByLabel('Поиск настроек')).toHaveCount(0);
   await expect(page.getByRole('link',{name:/Безопасность/})).toBeVisible();
   await page.goto("/?settingsDemo=1&section=general");
-  await expect(page.getByLabel("Часовой пояс", { exact: true })).toHaveValue(
-    "UTC",
-  );
+  await expect(page.getByRole("combobox", { name: "Часовой пояс", exact: true })).toHaveText("UTC (UTC+00:00)");
   await page.keyboard.press("ControlOrMeta+k");
   await expect(page.getByRole("dialog")).toBeVisible();
 });

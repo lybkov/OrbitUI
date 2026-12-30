@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import {
   ActionMenu, AppLoader, AppShell, Badge, BentoCard, Button, CalendarView, Checkbox, ConfirmDialog,
   DatePicker, DateRangePicker, DateTile, IconButton, MetricCard, OrbitProvider, SegmentedControl,
-  ProgressBar, ResourceSummary, SafeMarkdown, ServiceStatus, OptionCard, Select, Switch, Tabs, TabsList, TabsTrigger, UnsavedChangesBar, useTheme,
+  ProgressBar, ResourceSummary, SafeMarkdown, ServiceStatus, OptionCard, Select, Switch, Tabs, TabsList, TabsTrigger, Tooltip, UnsavedChangesBar, useTheme,
 } from "../../src";
 import { useState } from "react";
 
@@ -22,6 +22,8 @@ function Controls() {
     <IconButton aria-label="Inactive"><Check /></IconButton>
     <IconButton disabled aria-label="Disabled icon"><Check /></IconButton>
     <IconButton active aria-label="Icon"><Check /></IconButton>
+    <Tooltip content="Button description"><Button variant="secondary">Tooltip button</Button></Tooltip>
+    <Tooltip content="Icon description"><IconButton active aria-label="Tooltip icon"><Check /></IconButton></Tooltip>
     <Checkbox checked aria-label="Check" /><Switch checked onCheckedChange={noop} aria-label="Switch" />
     <ProgressBar percent={50} />
     <ServiceStatus state="syncing" pendingCount={1} />

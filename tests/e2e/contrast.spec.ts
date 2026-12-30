@@ -133,9 +133,10 @@ test("calendar, links, menus and dialog use the active theme", async ({ page }) 
     }
     await contrast(page.getByText(".", { exact: true }), 3);
     await contrast(button("Selected"));
-    await button("Selected").focus();
     await page.keyboard.press("Tab");
-    await page.keyboard.press("Shift+Tab");
+    await button("Selected").focus();
+    await expect(button("Selected")).toBeFocused();
+    await expect.poll(() => button("Selected").evaluate(element => element.matches(":focus-visible"))).toBe(true);
     await expect(button("Selected")).toHaveCSS("outline-color", await page.locator("html").evaluate(el => {
       const probe = document.createElement("span");
       probe.style.color = "var(--accent-ink)";
@@ -159,5 +160,27 @@ test("calendar, links, menus and dialog use the active theme", async ({ page }) 
     await button("Dialog").click();
     await contrast(button("Confirm action"));
     await page.keyboard.press("Escape");
+  }
+});
+
+test("opening a tooltip preserves Button and IconButton hover styling", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Pointer hover requires a desktop pointer.");
+  for (const [name, description] of [["Tooltip button", "Button description"], ["Tooltip icon", "Icon description"]]) {
+    const button = page.getByRole("button", { name, exact: true });
+    await page.mouse.move(2, 20);
+    await page.mouse.move(3, 20);
+    await page.waitForTimeout(350);
+    await button.hover();
+    await expect(button).toHaveAttribute("data-state", "closed");
+    const styleOnHover = await button.evaluate(async element => {
+      await Promise.all(element.getAnimations().map(animation => animation.finished));
+      const style = getComputedStyle(element);
+      return { background: style.backgroundColor, radius: style.borderRadius, color: style.color };
+    });
+    await expect(button).toHaveAttribute("data-state", "delayed-open");
+    await expect(page.getByRole("tooltip", { name: description })).toBeVisible();
+    await expect(button).toHaveCSS("background-color", styleOnHover.background);
+    await expect(button).toHaveCSS("border-radius", styleOnHover.radius);
+    await expect(button).toHaveCSS("color", styleOnHover.color);
   }
 });

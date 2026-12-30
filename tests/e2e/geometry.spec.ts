@@ -14,13 +14,11 @@ async function captureShellGeometry(page: Page, isMobile: boolean) {
       const r = el.getBoundingClientRect();
       return { left: r.left, top: r.top, width: r.width, height: r.height };
     };
-    const header = mobile
-      ? document.querySelector("header.orb\\:md\\:hidden")
-      : document.querySelector("header.orb\\:hidden.orb\\:md\\:flex");
-    const sidebar = mobile ? null : document.querySelector("aside[aria-label='Основная навигация']");
+const sidebar = mobile ? null : document.querySelector("aside[aria-label='Основная навигация']");
     const main = document.querySelector("main");
     const dock = mobile ? document.querySelector("nav[aria-label='Мобильная навигация']") : null;
     const h1 = main?.querySelector("h1, h2") ?? null;
+    const header = h1?.closest("header") ?? null;
 
     return {
       header: box(header),
@@ -94,34 +92,48 @@ test.describe("OrbitUI Background Geometry Stability", () => {
     await page.getByRole("tab", { name: "Диалоги и состояния" }).click();
     await expect(page.getByRole("button", { name: "Modal", exact: true })).toBeVisible();
 
-    // Scroll down slightly on page with vertical scroll
-    await page.evaluate(() => window.scrollTo(0, 120));
-    const before = await captureShellGeometry(page, isMobile);
+    // Establish the baseline after bringing each control into view.
+    const popover = page.getByRole("button", { name: "Popover", exact: true });
+    await popover.scrollIntoViewIfNeeded();
+    const beforePopover = await captureShellGeometry(page, isMobile);
 
     // 1. Non-modal Popover: must not lock scroll or shift geometry
-    await page.getByRole("button", { name: "Popover", exact: true }).click();
+    await popover.click();
     expect(await page.evaluate(() => document.documentElement.hasAttribute("data-orbit-scroll-locked"))).toBe(false);
-    assertZeroShift("Popover open", before, await captureShellGeometry(page, isMobile), isMobile);
+    assertZeroShift("Popover open", beforePopover, await captureShellGeometry(page, isMobile), isMobile);
     await page.keyboard.press("Escape");
-    assertZeroShift("Popover close", before, await captureShellGeometry(page, isMobile), isMobile);
+    await expect(popover).toBeFocused();
+    assertZeroShift("Popover close", beforePopover, await captureShellGeometry(page, isMobile), isMobile);
 
     // 2. Non-modal DropdownMenu: must not lock scroll or shift geometry
-    await page.getByRole("button", { name: "DropdownMenu" }).click();
+    const dropdown = page.getByRole("button", { name: "DropdownMenu" });
+    await dropdown.scrollIntoViewIfNeeded();
+    await expect(dropdown).toBeInViewport({ ratio: 1 });
+    const bounds = (await dropdown.boundingBox())!;
+    const beforeDropdown = await captureShellGeometry(page, isMobile);
+    await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await expect(page.getByRole("menu", { name: "DropdownMenu" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.hasAttribute("data-orbit-scroll-locked"))).toBe(false);
-    assertZeroShift("DropdownMenu open", before, await captureShellGeometry(page, isMobile), isMobile);
+    assertZeroShift("DropdownMenu open", beforeDropdown, await captureShellGeometry(page, isMobile), isMobile);
     await page.keyboard.press("Escape");
-    assertZeroShift("DropdownMenu close", before, await captureShellGeometry(page, isMobile), isMobile);
+    assertZeroShift("DropdownMenu close", beforeDropdown, await captureShellGeometry(page, isMobile), isMobile);
 
     // 3. ServiceSwitcher: must not shift geometry
     if (!isMobile) {
-      await page.getByRole("button", { name: /сервисы/i }).first().click();
-      assertZeroShift("ServiceSwitcher open", before, await captureShellGeometry(page, isMobile), isMobile);
+      const switcher = page.getByRole("button", { name: /сервисы/i }).first();
+      await switcher.scrollIntoViewIfNeeded();
+      const beforeSwitcher = await captureShellGeometry(page, isMobile);
+      await switcher.click();
+      assertZeroShift("ServiceSwitcher open", beforeSwitcher, await captureShellGeometry(page, isMobile), isMobile);
       await page.keyboard.press("Escape");
-      assertZeroShift("ServiceSwitcher close", before, await captureShellGeometry(page, isMobile), isMobile);
+      assertZeroShift("ServiceSwitcher close", beforeSwitcher, await captureShellGeometry(page, isMobile), isMobile);
     }
 
     // 4. Modal + nested Select, Popover (body + footer), 3-level Modal, and ConfirmDialog
-    await page.getByRole("button", { name: "Modal", exact: true }).click();
+    const openModal = page.getByRole("button", { name: "Modal", exact: true });
+    await openModal.scrollIntoViewIfNeeded();
+    const before = await captureShellGeometry(page, isMobile);
+    await openModal.click();
     const modal = page.getByRole("dialog", { name: "Модальное окно" });
     await expect(modal).toBeVisible();
     assertZeroShift("Modal open", before, await captureShellGeometry(page, isMobile), isMobile);
@@ -190,11 +202,14 @@ test.describe("OrbitUI Background Geometry Stability", () => {
     expect(Math.abs(afterModal.scrollY - before.scrollY)).toBeLessThanOrEqual(1);
 
     // 5. BottomSheet
-    await page.getByRole("button", { name: "BottomSheet" }).click();
+    const openSheet = page.getByRole("button", { name: "BottomSheet" });
+    await openSheet.scrollIntoViewIfNeeded();
+    const beforeSheet = await captureShellGeometry(page, isMobile);
+    await openSheet.click();
     await expect(page.getByRole("dialog", { name: "BottomSheet" })).toBeVisible();
-    assertZeroShift("BottomSheet open", before, await captureShellGeometry(page, isMobile), isMobile);
+    assertZeroShift("BottomSheet open", beforeSheet, await captureShellGeometry(page, isMobile), isMobile);
     await page.keyboard.press("Escape");
-    assertZeroShift("BottomSheet close", before, await captureShellGeometry(page, isMobile), isMobile);
+    assertZeroShift("BottomSheet close", beforeSheet, await captureShellGeometry(page, isMobile), isMobile);
 
     // 6. GlobalSearch in Dark theme
     await page.evaluate(() => {
@@ -202,7 +217,12 @@ test.describe("OrbitUI Background Geometry Stability", () => {
       document.documentElement.style.colorScheme = "dark";
     });
     const beforeDark = await captureShellGeometry(page, isMobile);
-    await page.getByRole("button", { name: /Поиск/i }).first().click();
+    if (isMobile) {
+      await page.getByRole("navigation", { name: "Мобильная навигация" }).getByRole("button", { name: "Ещё" }).click();
+      await page.getByRole("dialog", { name: "Меню и профиль" }).getByRole("button", { name: "Поиск" }).click();
+    } else {
+      await page.getByRole("complementary", { name: "Основная навигация" }).getByRole("button", { name: /Поиск/ }).click();
+    }
     await expect(page.getByPlaceholder(/Найти|Поиск/i)).toBeVisible();
     assertZeroShift("GlobalSearch dark open", beforeDark, await captureShellGeometry(page, isMobile), isMobile, {
       allowMissingDock: true,

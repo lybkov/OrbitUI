@@ -19,26 +19,29 @@ test("SEL multiple selection, themes, density, accent and glass",async({page})=>
  await page.getByRole("button",{name:"Accent",exact:true}).click();await page.getByRole("button",{name:"Compact density"}).click();await expect(page.locator("html")).toHaveAttribute("data-density","compact");await page.getByRole("checkbox",{name:"Glass",exact:true}).uncheck();await page.getByRole("combobox",{name:"Compact selection"}).click();expect(await page.getByRole("listbox").evaluate(el=>getComputedStyle(el).backdropFilter)).toBe("none");await shot(page,"select-no-glass");
 });
 test("DIA workspace selection, filters, checks, export and refresh stability",async({page})=>{
- const workspace=page.locator("#diagnostic-workspace");await workspace.scrollIntoViewIfNeeded();const row=workspace.getByRole("button",{name:/Component 1/});await expect(row).toHaveAttribute("aria-pressed","true");if(page.viewportSize()!.width>=768)await expect(workspace.getByText("connection_unavailable",{exact:true})).toBeVisible();
+ const workspace=page.locator("#diagnostic-workspace");await workspace.scrollIntoViewIfNeeded();const row=workspace.getByRole("button",{name:/^Component 1\b/});await expect(row).toHaveAttribute("aria-pressed","true");if(page.viewportSize()!.width>=768){
+   await workspace.getByText("Технические подробности",{exact:true}).click();
+   await expect(workspace.getByText(/connection_unavailable/)).toBeVisible();
+ }
  if(page.viewportSize()!.width<768){await row.click();await expect(page.getByRole("dialog")).toBeVisible();await shot(page,"diagnostic-sheet");await page.keyboard.press("Escape")}else{expect((await workspace.getByRole("region",{name:"Component 1",exact:true}).boundingBox())!.width).toBeGreaterThan((await workspace.getByRole("group",{name:"Диагностика",exact:true}).boundingBox())!.width)}
- await shot(page,"diagnostics-error");await workspace.getByRole("button",{name:/Component 2/}).click();if(page.viewportSize()!.width<768)await page.keyboard.press("Escape");await shot(page,"diagnostics-warning");await workspace.getByRole("button",{name:/Component 4/}).click();if(page.viewportSize()!.width<768)await page.keyboard.press("Escape");await shot(page,"diagnostics-healthy");
- await workspace.getByRole("button",{name:/2?1.*Предупреждения/}).click();await expect(workspace.getByRole("button",{name:/Component 2/})).toHaveCount(1);await expect(workspace.getByRole("button",{name:/Component 1/})).toHaveCount(0);await workspace.getByRole("button",{name:"Background update"}).click();await expect(workspace.getByRole("button",{name:/1.*Предупреждения/})).toHaveAttribute("aria-pressed","true");await shot(page,"diagnostics-filter");await workspace.getByRole("button",{name:/1.*Предупреждения/}).click();
+ await shot(page,"diagnostics-error");await workspace.getByRole("button",{name:/^Component 2\b/}).click();if(page.viewportSize()!.width<768)await page.keyboard.press("Escape");await shot(page,"diagnostics-warning");await workspace.getByRole("button",{name:/^Component 4\b/}).click();if(page.viewportSize()!.width<768)await page.keyboard.press("Escape");await shot(page,"diagnostics-healthy");
+ await workspace.getByRole("button",{name:/2?1.*Предупреждения/}).click();await expect(workspace.getByRole("button",{name:/^Component 2\b/})).toHaveCount(1);await expect(workspace.getByRole("button",{name:/^Component 1\b/})).toHaveCount(0);await workspace.getByRole("button",{name:"Background update"}).click();await expect(workspace.getByRole("button",{name:/1.*Предупреждения/})).toHaveAttribute("aria-pressed","true");await shot(page,"diagnostics-filter");await workspace.getByRole("button",{name:/1.*Предупреждения/}).click();
  const checkAll=workspace.getByRole("button",{name:"Проверить все",exact:true});await checkAll.click();await expect(checkAll).toBeDisabled();await expect(checkAll).toBeEnabled();
  const download=page.waitForEvent("download");await workspace.getByRole("button",{name:"Экспорт диагностики"}).click();expect((await download).suggestedFilename()).toBe("diagnostics.json");
- await workspace.getByRole("button",{name:/Component 1/}).click();const panel=page.viewportSize()!.width<768?page.getByRole("dialog"):workspace.getByRole("region",{name:"Component 1",exact:true});await panel.getByRole("button",{name:"Копировать",exact:true}).click();if(page.viewportSize()!.width<768)await page.keyboard.press("Escape");await expect(workspace.getByText(/Copies: 1/)).toBeVisible();
+ await workspace.getByRole("button",{name:/^Component 1\b/}).click();const panel=page.viewportSize()!.width<768?page.getByRole("dialog"):workspace.getByRole("region",{name:"Component 1",exact:true});await panel.getByRole("button",{name:"Копировать",exact:true}).click();if(page.viewportSize()!.width<768)await page.keyboard.press("Escape");await expect(workspace.getByText(/Copies: 1/)).toBeVisible();
  await workspace.getByRole("button",{name:"Remove selected"}).click();await expect(row).toHaveCount(0);await workspace.getByRole("button",{name:"Clear source"}).click();await expect(workspace.getByText("Нет компонентов").first()).toBeVisible();
 });
 
 test("DIA retains selection, filter, history scroll and mobile sheet during background updates",async({page})=>{
  const workspace=page.locator("#diagnostic-workspace");await workspace.scrollIntoViewIfNeeded();
- await workspace.getByRole("button",{name:/1.*Предупреждения/}).click();await workspace.getByRole("button",{name:/Component 2/}).click();
+ await workspace.getByRole("button",{name:/1.*Предупреждения/}).click();await workspace.getByRole("button",{name:/^Component 2\b/}).click();
  const mobile=page.viewportSize()!.width<768;const panel=mobile?page.getByRole("dialog"):workspace.getByRole("region",{name:"Component 2",exact:true});
  const history=panel.getByRole("list");await history.evaluate(el=>el.scrollTop=100);const scroll=await history.evaluate(el=>el.scrollTop);expect(scroll).toBeGreaterThan(0);
  await workspace.getByRole("button",{name:"Background update",includeHidden:true}).evaluate(el=>(el as HTMLButtonElement).click());
  await expect(panel.getByText("125",{exact:true})).toBeVisible();expect(await history.evaluate(el=>el.scrollTop)).toBe(scroll);
  if(mobile){await expect(panel).toBeVisible();await page.keyboard.press("Escape")}
- await expect(workspace.getByRole("button",{name:/Component 2/})).toHaveAttribute("aria-pressed","true");await expect(workspace.getByRole("button",{name:/1.*Предупреждения/})).toHaveAttribute("aria-pressed","true");
+ await expect(workspace.getByRole("button",{name:/^Component 2\b/})).toHaveAttribute("aria-pressed","true");await expect(workspace.getByRole("button",{name:/1.*Предупреждения/})).toHaveAttribute("aria-pressed","true");
  await page.getByRole("button",{name:/Состояние системы:/}).click();await page.getByRole("button",{name:"Component 1",exact:true}).click();
  if(mobile){await expect(page.getByRole("dialog",{name:"Диагностика",exact:true})).toBeVisible();await page.keyboard.press("Escape")}
- await expect(workspace.getByRole("button",{name:/Component 1/})).toHaveAttribute("aria-pressed","true");
+ await expect(workspace.getByRole("button",{name:/^Component 1\b/})).toHaveAttribute("aria-pressed","true");
 });

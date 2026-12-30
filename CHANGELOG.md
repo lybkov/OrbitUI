@@ -1,3 +1,8 @@
+## 1.1.4
+
+- Keep Tooltip trigger backgrounds unchanged when a tooltip opens, including on collapsed sidebar items. Preserve the active styling of menu and dialog triggers.
+- Present diagnostic details in a BottomSheet on mobile while retaining the selected component when the sheet closes.
+
 ## 1.0.0 — ORBITUI_STABLE_RELEASE_01: First Stable Release
 
 - **Stable Public API & SemVer:** Frozen and documented the 1.0.0 Public API (`PUBLIC_API.md`, `public-api.snapshot.json` with 451 root exports and 3 debug exports) and established Semantic Versioning policy (`VERSIONING.md`).

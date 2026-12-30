@@ -101,14 +101,18 @@ it("flips and shifts anchored content and repositions on resize and scrolling", 
   await waitFor(() => expect(content).toHaveAttribute("data-side", "top"));
 });
 
-it("uses sequential mobile diagnostic details and returns to the component list", async () => {
+it("shows mobile diagnostic details in a bottom sheet and returns to the component list", async () => {
   vi.spyOn(window, "matchMedia").mockImplementation(query => ({ matches: query.includes("max-width"), media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }) as unknown as MediaQueryList);
   render(<DiagnosticsPage heading={false} items={records} />);
   fireEvent.click(screen.getByRole("button", { name: /Очень длинное/ }));
-  expect(screen.getByRole("button", { name: "К списку компонентов" })).toBeInTheDocument();
-  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "К списку компонентов" }));
-  expect(screen.getByRole("button", { name: /Хранилище/ })).toBeInTheDocument();
+  const sheet = await screen.findByRole("dialog", { name: "Диагностика" });
+  expect(sheet).toHaveAttribute("data-bottom-sheet", "true");
+  expect(within(sheet).getByRole("heading", { name: /Очень длинное/ })).toBeVisible();
+  expect(screen.queryByRole("button", { name: /Хранилище/ })).not.toBeInTheDocument();
+  fireEvent.click(within(sheet).getByRole("button", { name: "Закрыть" }));
+  await waitFor(() => expect(sheet).not.toBeInTheDocument());
+  expect(screen.getByRole("button", { name: /Очень длинное/ })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: /Хранилище/ })).toBeVisible();
 });
 
 it("opens Global Search above a nested dialog and Escape preserves the parent", async () => {

@@ -143,7 +143,8 @@ test.describe("OrbitUI Popover Arrow Visual & Geometry Verification", () => {
     await bottomBtn.click();
     const openArrow = page.locator('.orb-popover[data-orb-arrow="true"][data-state="open"] .orb-popover-arrow');
     const arrowBefore = await openArrow.boundingBox();
-    await page.setViewportSize({ width: 1100, height: 800 });
+    const viewport = page.viewportSize()!;
+    await page.setViewportSize({ width: viewport.width + 16, height: viewport.height });
     await page.waitForTimeout(150);
     const arrowAfter = await openArrow.boundingBox();
     expect(arrowBefore).not.toBeNull();
