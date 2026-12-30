@@ -1,10 +1,10 @@
 import { Clock } from "lucide-react";
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { cn } from "../lib/cn";
 import { Popover } from "./Popover";
 
 export interface TimePickerProps {
-  value: string; // HH:MM
+  value: string; // HH:MM (24h)
   onChange: (value: string) => void;
   label?: string;
   error?: string;
@@ -16,6 +16,16 @@ export interface TimePickerProps {
 }
 
 const DEFAULT_PRESETS = ["09:00", "10:00", "12:00", "14:00", "18:00", "20:00"];
+const TIME_24H_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+function normalizeTime24h(raw: string, fallback: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 4);
+  if (digits.length < 3) return fallback;
+  const padded = digits.length === 3 ? `0${digits}` : digits;
+  const hh = Math.min(23, Math.max(0, Number(padded.slice(0, 2))));
+  const mm = Math.min(59, Math.max(0, Number(padded.slice(2, 4))));
+  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+}
 
 export function TimePicker({
   value,
@@ -30,6 +40,33 @@ export function TimePicker({
 }: TimePickerProps) {
   const autoId = useId();
   const id = externalId ?? autoId;
+  const [draft, setDraft] = useState(value);
+
+  useEffect(() => {
+    setDraft(value);
+  }, [value]);
+
+  const handleInputChange = (raw: string) => {
+    const digits = raw.replace(/\D/g, "").slice(0, 4);
+    const formatted =
+      digits.length > 2 ? `${digits.slice(0, 2)}:${digits.slice(2)}` : digits;
+    setDraft(formatted);
+    if (TIME_24H_RE.test(formatted)) {
+      onChange(formatted);
+    }
+  };
+
+  const handleBlur = () => {
+    if (TIME_24H_RE.test(draft)) {
+      onChange(draft);
+      return;
+    }
+    const normalized = normalizeTime24h(draft, value || "00:00");
+    setDraft(normalized);
+    if (normalized !== value) {
+      onChange(normalized);
+    }
+  };
 
   return (
     <div className={cn("orb:space-y-1.5", className)}>
@@ -49,10 +86,14 @@ export function TimePicker({
           <Clock className="orb:w-4 orb:h-4 orb:text-[var(--muted)] orb:shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <input
             id={id}
-            type="time"
-            value={value}
+            type="text"
+            inputMode="numeric"
+            maxLength={5}
+            placeholder="00:00"
+            value={draft}
             disabled={disabled}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => handleInputChange(e.target.value)}
+            onBlur={handleBlur}
             className="orb:flex-1 orb:min-w-0 orb:bg-transparent orb:text-[14px] orb:text-[var(--text)] tabular-nums orb:outline-none"
           />
         </div>
@@ -76,7 +117,10 @@ export function TimePicker({
                 <button
                   key={preset}
                   type="button"
-                  onClick={() => onChange(preset)}
+                  onClick={() => {
+                    setDraft(preset);
+                    onChange(preset);
+                  }}
                   className={cn(
                     "orb:h-8 orb:rounded-[8px] orb:text-[12px] orb:font-medium tabular-nums orb:transition-colors orb:cursor-pointer",
                     value === preset

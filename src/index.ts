@@ -228,6 +228,7 @@ export {
   DateRangePicker,
   addCalendarDays,
   formatDateFull,
+  formatDateNumeric,
   formatDateShort,
   formatPeriodLabel,
   getTodayInTimeZone,

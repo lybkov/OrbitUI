@@ -114,6 +114,12 @@ export function formatDateShort(dateOnly: DateOnly, locale = "ru-RU"): string {
   }).format(d);
 }
 
+export function formatDateNumeric(dateOnly: DateOnly): string {
+  const m = DATE_ONLY_RE.exec(dateOnly);
+  if (!m) return dateOnly;
+  return `${m[3]}.${m[2]}.${m[1]}`;
+}
+
 export function formatDateFull(dateOnly: DateOnly, locale = "ru-RU"): string {
   const m = DATE_ONLY_RE.exec(dateOnly);
   if (!m) return dateOnly;
@@ -346,6 +352,7 @@ export interface DatePickerProps {
   max?: DateOnly;
   locale?: string;
   timeZone?: string;
+  format?: "full" | "numeric";
   disabled?: boolean;
   placeholder?: string;
   id?: string;
@@ -361,6 +368,7 @@ export function DatePicker({
   max,
   locale = "ru-RU",
   timeZone = "UTC",
+  format = "full",
   disabled = false,
   placeholder = "Выберите дату",
   id,
@@ -381,7 +389,12 @@ export function DatePicker({
     }
   }, [open, todayDate, value]);
 
-  const label = value && isValidDateOnly(value) ? formatDateFull(value, locale) : placeholder;
+  const label =
+    value && isValidDateOnly(value)
+      ? format === "numeric"
+        ? formatDateNumeric(value)
+        : formatDateFull(value, locale)
+      : placeholder;
 
   const trigger = (
     <Button
@@ -391,7 +404,7 @@ export function DatePicker({
       disabled={disabled}
       aria-label={ariaLabel ?? label}
       onClick={() => setOpen((v) => !v)}
-      className={cn("orb:w-full orb:justify-between orb:font-normal", className)}
+      className={cn("orb:w-full orb:h-[var(--input-h)] orb:justify-between orb:font-normal tabular-nums", className)}
     >
       <span className={cn("orb:truncate", !value && "orb:text-[var(--muted)]")}>{label}</span>
       <CalendarIcon className="orb:w-4 orb:h-4 orb:text-[var(--secondary)] orb:shrink-0" aria-hidden="true" />
