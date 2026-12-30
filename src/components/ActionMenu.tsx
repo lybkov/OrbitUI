@@ -13,7 +13,7 @@ import {
   useState,
 } from "react";
 import { cn } from "../lib/cn";
-import { overlayGeometry, useOverlayLayer } from "../lib/overlayLayer";
+import { overlayGeometry, useOverlayAnchor, useOverlayLayer } from "../lib/overlayLayer";
 import { ConfirmDialog, ConfirmDialogTone } from "./ConfirmDialog";
 import { Divider } from "./Divider";
 import { InlineLoader } from "./FluidLoader";
@@ -141,6 +141,7 @@ export function ActionMenu({
     },
     [openProp, onOpenChange],
   );
+  const anchor = useOverlayAnchor<HTMLButtonElement>(isOpen && !isMobile, () => setOpen(false));
 
   useEffect(() => {
     if (!isOpen || isMobile || !registerChildLayer) return;
@@ -304,7 +305,7 @@ export function ActionMenu({
   const renderActionRow = (item: ActionMenuItem, danger: boolean) => {
     const isBlocked = Boolean(item.disabled || item.loading);
     const sharedClass = cn(
-      "orb:w-full orb:flex orb:items-center orb:gap-2.5 orb:min-h-[38px] orb:px-2.5 orb:py-1.5 orb:rounded-[12px] orb:text-[14px] orb:leading-[20px] orb:text-left orb:transition-colors orb:select-none orb:focus-visible:outline-2 orb:focus-visible:outline-offset-1 orb:focus-visible:outline-[var(--accent-ink)]",
+      "orb:w-full orb:flex orb:items-center orb:gap-2.5 orb:min-h-[34px] orb:px-2.5 orb:py-1 orb:rounded-[10px] orb:text-[13.5px] orb:leading-[18px] orb:text-left orb:transition-colors orb:select-none orb:focus-visible:outline-2 orb:focus-visible:outline-offset-1 orb:focus-visible:outline-[var(--accent-ink)]",
       danger
         ? "orb:text-[var(--danger)] orb:hover:bg-[var(--icon-danger-bg)]/60"
         : item.active
@@ -328,7 +329,7 @@ export function ActionMenu({
           className={sharedClass}
         >
           {renderIcon(item.icon, "orb:w-4 orb:h-4", 16, item.loading)}
-          <span className="orb:flex-1 orb:truncate">{item.label}</span>
+          <span className="orb:flex-1 orb:min-w-0 orb:break-words">{item.label}</span>
         </a>
       );
     }
@@ -345,7 +346,7 @@ export function ActionMenu({
         className={sharedClass}
       >
         {renderIcon(item.icon, "orb:w-4 orb:h-4", 16, item.loading)}
-        <span className="orb:flex-1 orb:truncate">{item.label}</span>
+        <span className="orb:flex-1 orb:min-w-0 orb:break-words">{item.label}</span>
       </button>
     );
   };
@@ -417,7 +418,7 @@ export function ActionMenu({
     <div
       ref={menuRef}
       onKeyDown={handleMenuKeyDown}
-      className="orb:flex orb:flex-col orb:gap-2"
+      className="orb:flex orb:flex-col orb:gap-1.5"
     >
       {sections.map((section, index) => (
         <div key={section.key} className="orb:contents">
@@ -467,7 +468,7 @@ export function ActionMenu({
         </>
       ) : (
         <PopoverPrimitive.Root open={isOpen} onOpenChange={setOpen} modal={false}>
-          <PopoverPrimitive.Trigger asChild>{trigger}</PopoverPrimitive.Trigger>
+          <PopoverPrimitive.Trigger asChild ref={anchor}>{trigger}</PopoverPrimitive.Trigger>
           <PopoverPrimitive.Portal container={portalContainer ?? undefined}>
             <PopoverPrimitive.Content
               align={align}
@@ -479,11 +480,18 @@ export function ActionMenu({
               aria-label={ariaLabel ?? header?.title}
               style={{ zIndex }}
               className={cn(
-                "orb-popover orb:w-[280px] orb:max-w-[calc(100vw-24px)] orb:p-3 orb:outline-none",
+                "orb-popover orb:min-w-[min(260px,calc(100vw-24px))] orb:w-max orb:max-w-[min(360px,calc(100vw-24px))] orb:p-2.5 orb:outline-none",
                 className,
               )}
             >
-              <ScrollArea maxHeight="min(480px, calc(100dvh - 32px))" scrollbarGutter={false}>
+              <ScrollArea
+                maxHeight={
+                  showArrow
+                    ? "calc(min(var(--radix-popover-content-available-height, 85dvh), 85dvh) - 38px)"
+                    : "calc(min(var(--radix-popover-content-available-height, 85dvh), 85dvh) - 22px)"
+                }
+                scrollbarGutter={false}
+              >
                 {menuBody}
               </ScrollArea>
               {showArrow && <PopoverArrow />}

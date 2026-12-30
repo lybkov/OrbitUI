@@ -195,7 +195,18 @@
     display: block;
     overflow: visible;
     pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.12));
+  }
+
+  .orb-popover[data-side="bottom"] .orb-popover-arrow,
+  .orb-popover[data-side="top"] .orb-popover-arrow,
+  .orb-popover[data-side="left"] .orb-popover-arrow,
+  .orb-popover[data-side="right"] .orb-popover-arrow {
     transform: translateY(-1px);
+  }
+
+  [data-theme="dark"] .orb-popover-arrow {
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.36));
   }
 
   .orb-popover-arrow-fill {
@@ -214,10 +225,14 @@
 
   .orb-popover-arrow-stroke {
     fill: none;
-    stroke: color-mix(in srgb, var(--overlay-border) 100%, var(--text) 6%);
-    stroke-width: 1px;
+    stroke: color-mix(in srgb, var(--overlay-border) 88%, var(--text) 14%);
+    stroke-width: 1.25px;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  [data-theme="dark"] .orb-popover-arrow-stroke {
+    stroke: color-mix(in srgb, var(--overlay-border) 88%, var(--text) 18%);
   }
 
   .orb-popover[data-side="bottom"], .orb-tooltip[data-side="bottom"] { --overlay-y: -4px; }
