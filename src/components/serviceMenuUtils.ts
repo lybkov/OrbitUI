@@ -5,6 +5,10 @@ export interface PublicServiceMenuItem {
   url: string;
   icon: string;
   icon_svg: string;
+  app_id?: string | null;
+  accent_color?: string | null;
+  icon_light_url?: string | null;
+  icon_dark_url?: string | null;
 }
 
 export interface SafeSvgNode {
@@ -23,21 +27,35 @@ const ALLOWED_SVG_TAGS = new Set([
   "polygon",
   "ellipse",
   "g",
+  "defs",
+  "lineargradient",
+  "radialgradient",
+  "stop",
+  "clippath",
+  "mask",
+  "text",
+  "tspan",
 ]);
 
 const ATTR_TO_REACT: Record<string, string> = {
+  id: "id",
   viewbox: "viewBox",
   fill: "fill",
+  "fill-opacity": "fillOpacity",
   stroke: "stroke",
   "stroke-width": "strokeWidth",
   "stroke-linecap": "strokeLinecap",
   "stroke-linejoin": "strokeLinejoin",
+  "stroke-opacity": "strokeOpacity",
+  opacity: "opacity",
   d: "d",
   cx: "cx",
   cy: "cy",
   r: "r",
   rx: "rx",
   ry: "ry",
+  fx: "fx",
+  fy: "fy",
   x: "x",
   y: "y",
   x1: "x1",
@@ -48,7 +66,23 @@ const ATTR_TO_REACT: Record<string, string> = {
   height: "height",
   points: "points",
   transform: "transform",
+  offset: "offset",
+  "stop-color": "stopColor",
+  "stop-opacity": "stopOpacity",
+  gradientunits: "gradientUnits",
+  gradienttransform: "gradientTransform",
+  "clip-path": "clipPath",
+  mask: "mask",
+  "text-anchor": "textAnchor",
+  "dominant-baseline": "dominantBaseline",
+  "font-size": "fontSize",
+  "font-weight": "fontWeight",
+  "font-family": "fontFamily",
 };
+
+const VIEWBOX_RE = /^\s*-?\d+(?:\.\d+)?(?:[\s,]+-?\d+(?:\.\d+)?){3}\s*$/;
+const LOCAL_URL_REF_RE = /^url\(#[-_a-zA-Z0-9]+\)$/;
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
 
 const SCHEME_RE = /^https?:\/\//i;
 const NUMERIC_LABEL_RE = /^(?:0x[0-9a-f]+|0[0-7]*|[0-9]+)$/i;
@@ -177,11 +211,30 @@ export function parseMenuResponse(raw: unknown): PublicServiceMenuItem[] | null 
     if (!safeUrl) return null;
     if (typeof item.icon !== "string" || !item.icon.trim()) return null;
     if (typeof item.icon_svg !== "string") return null;
+    const appId =
+      typeof item.app_id === "string" && item.app_id.trim() ? item.app_id.trim() : undefined;
+    const accentColor =
+      typeof item.accent_color === "string" && HEX_COLOR_RE.test(item.accent_color.trim())
+        ? item.accent_color.trim()
+        : undefined;
+    const iconLightUrl =
+      typeof item.icon_light_url === "string"
+        ? validatePublicMenuUrl(item.icon_light_url)
+        : null;
+    const iconDarkUrl =
+      typeof item.icon_dark_url === "string"
+        ? validatePublicMenuUrl(item.icon_dark_url)
+        : null;
+
     result.push({
       name: item.name.trim(),
       url: safeUrl,
       icon: item.icon.trim(),
       icon_svg: item.icon_svg,
+      ...(appId !== undefined ? { app_id: appId } : {}),
+      ...(accentColor !== undefined ? { accent_color: accentColor } : {}),
+      ...(iconLightUrl !== null ? { icon_light_url: iconLightUrl } : {}),
+      ...(iconDarkUrl !== null ? { icon_dark_url: iconDarkUrl } : {}),
     });
   }
   return result;
@@ -196,7 +249,8 @@ export function parseSafeSvg(svgString: string): SafeSvgNode | null {
     if (doc.querySelector("parsererror")) return null;
     const root = doc.documentElement;
     if (!root || root.tagName.toLowerCase() !== "svg") return null;
-    if (root.getAttribute("viewBox") !== "0 0 24 24") return null;
+    const viewBox = root.getAttribute("viewBox");
+    if (viewBox !== null && !VIEWBOX_RE.test(viewBox)) return null;
 
     const visit = (el: Element): SafeSvgNode | null => {
       const tag = el.tagName.toLowerCase();
@@ -207,7 +261,8 @@ export function parseSafeSvg(svgString: string): SafeSvgNode | null {
         const reactKey = ATTR_TO_REACT[attr.name.toLowerCase()];
         if (!reactKey) continue;
         const val = attr.value.trim();
-        if (/url\s*\(|javascript:/i.test(val)) return null;
+        if (/javascript:|vbscript:/i.test(val)) return null;
+        if (/url\s*\(/i.test(val) && !LOCAL_URL_REF_RE.test(val)) return null;
         props[reactKey] = val;
       }
 

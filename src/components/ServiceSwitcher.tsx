@@ -1,6 +1,8 @@
 import { ChevronsUpDown, Grip, Server } from "lucide-react";
 import { createElement, ReactNode, useMemo, useRef, useState } from "react";
 import { cn } from "../lib/cn";
+import { useOptionalTheme } from "../theme/ThemeProvider";
+import { AppIcon } from "./AppIdentity";
 import { Button } from "./Button";
 import { BottomSheet, useIsMobileViewport } from "./Modal";
 import { Popover } from "./Popover";
@@ -87,6 +89,12 @@ export function ServiceSwitcher({
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const isMobile = useIsMobileViewport();
+  const theme = useOptionalTheme();
+  const resolvedTheme =
+    theme?.resolvedTheme ??
+    (typeof document !== "undefined" && document.documentElement.dataset.theme === "dark"
+      ? "dark"
+      : "light");
 
   const currentOrigin = useMemo(
     () =>
@@ -221,6 +229,11 @@ export function ServiceSwitcher({
           {data.map((item) => {
             const itemOrigin = normalizeServiceOrigin(item.url);
             const isCurrent = Boolean(currentOrigin && itemOrigin && itemOrigin === currentOrigin);
+            const iconSrc =
+              resolvedTheme === "dark"
+                ? (item.icon_dark_url ?? item.icon_light_url ?? null)
+                : (item.icon_light_url ?? item.icon_dark_url ?? null);
+            const hasIdentity = Boolean(iconSrc || item.accent_color || item.app_id);
             return (
               <button
                 key={`${item.name}:${item.url}`}
@@ -230,24 +243,41 @@ export function ServiceSwitcher({
                 onClick={() => handleSelectItem(item)}
                 className="orb:min-w-0 orb:rounded-[14px] orb:p-1.5 orb:flex orb:flex-col orb:items-center orb:justify-start orb:gap-1 orb:text-center orb:text-[var(--text)] orb:hover:bg-[var(--input)] orb:transition-[background-color,transform] orb:duration-[120ms] orb:ease-[var(--ease)] orb:active:scale-[0.98] orb:motion-reduce:transition-none orb:motion-reduce:active:scale-100 orb:cursor-pointer orb:focus-visible:outline-none orb:focus-visible:ring-2 orb:focus-visible:ring-[var(--accent-ink)]"
               >
-                <span
-                  className={cn(
-                    "orb:w-[44px] orb:h-[44px] orb:rounded-[12px] orb:inline-grid orb:place-items-center orb:shrink-0 orb:transition-colors orb:duration-[120ms] orb:ease-[var(--ease)] orb:motion-reduce:transition-none",
-                    isCurrent
-                      ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
-                      : "orb:bg-[var(--input)] orb:text-[var(--secondary)]",
-                  )}
-                >
-                  <SafeSvgIcon svg={item.icon_svg} className="orb:w-[22px] orb:h-[22px]" />
-                </span>
+                {hasIdentity ? (
+                  <AppIcon
+                    appId={item.app_id ?? item.name.toLowerCase()}
+                    name={item.name}
+                    src={iconSrc}
+                    svg={item.icon_svg}
+                    icon={item.icon}
+                    color={item.accent_color ?? undefined}
+                    variant={item.accent_color ? "gradient" : "monochrome"}
+                    size={44}
+                    shape="rounded"
+                    appearance={resolvedTheme}
+                    decorative
+                  />
+                ) : (
+                  <span
+                    className={cn(
+                      "orb:w-[44px] orb:h-[44px] orb:rounded-[12px] orb:inline-grid orb:place-items-center orb:shrink-0 orb:transition-colors orb:duration-[120ms] orb:ease-[var(--ease)] orb:motion-reduce:transition-none",
+                      isCurrent
+                        ? "orb:bg-[var(--accent-soft)] orb:text-[var(--accent-ink)]"
+                        : "orb:bg-[var(--input)] orb:text-[var(--secondary)]",
+                    )}
+                  >
+                    <SafeSvgIcon svg={item.icon_svg} className="orb:w-[22px] orb:h-[22px]" />
+                  </span>
+                )}
                 <span className="orb:h-8 orb:w-full orb:text-[12px] orb:leading-[16px] orb:font-medium orb:text-[var(--text)] orb:break-words orb:line-clamp-2">
                   {item.name}
                 </span>
                 <span
                   aria-hidden="true"
+                  style={isCurrent && item.accent_color ? { backgroundColor: item.accent_color } : undefined}
                   className={cn(
                     "orb:w-1 orb:h-1 orb:rounded-full orb:shrink-0",
-                    isCurrent ? "orb:bg-[var(--accent-ink)]" : "orb:bg-transparent",
+                    isCurrent ? (!item.accent_color ? "orb:bg-[var(--accent-ink)]" : "") : "orb:bg-transparent",
                   )}
                 />
               </button>
