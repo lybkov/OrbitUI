@@ -1,3 +1,9 @@
+## 1.2.0
+
+- Add opt-in four-sided positioning to ActionMenu and Popover.
+- Keep adaptive arrows visible near viewport edges and reduce the distance to the trigger.
+- Constrain overflowing content to the available space and preserve mobile BottomSheet behavior.
+
 ## 1.1.4
 
 - Keep Tooltip trigger backgrounds unchanged when a tooltip opens, including on collapsed sidebar items. Preserve the active styling of menu and dialog triggers.

@@ -58,3 +58,7 @@ Machine-readable symbol snapshot (451 root exports, 3 debug exports): [`public-a
 - `ThemeProvider`, `useTheme`, `useOptionalTheme`, `setDocumentThemeColor`
 - `ACCENT_PRESETS`, `DEFAULT_ACCENT_COLOR`, `applyAccentTokensToDom`, `contrastRatio`, `deriveAccentTokens`, `normalizeHexColor`, `pickContrastingText`
 - `cn`, `acquireScrollLock`, `releaseScrollLock`, `getScrollLockCount`, `useScrollLock`, `metrics`
+
+### Adaptive overlay placement
+
+Pass `placement={{ mode: "auto" }}` to `Popover` or `ActionMenu` to opt in to four-sided positioning. Existing `side` sets the preferred direction and `align` controls alignment. `placement.allowedSides` can restrict the candidate sides, and `mode: "fixed"` prioritizes the preferred side and constrains content to available space. The default `viewportPadding` is 12 px. Set `constrainSize: false` to retain the legacy sizing rules. `showArrow` controls arrow visibility and `sideOffset` sets the gap past the arrow. Omitting `placement` preserves previous positioning. ActionMenu on mobile continues to use BottomSheet.

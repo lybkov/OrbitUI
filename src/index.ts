@@ -492,3 +492,5 @@ export {
   sanitizeMarkdownUrl,
   type SafeMarkdownProps,
 } from "./components/SafeMarkdown";
+
+export type { OverlayPlacement, OverlaySide } from "./lib/overlayPlacement";

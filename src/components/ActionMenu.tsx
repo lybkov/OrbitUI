@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { type OverlayPlacement, useOverlayPlacement } from "../lib/overlayPlacement";
 import { cn } from "../lib/cn";
 import { overlayGeometry, useOverlayAnchor, useOverlayLayer } from "../lib/overlayLayer";
 import { ConfirmDialog, ConfirmDialogTone } from "./ConfirmDialog";
@@ -94,6 +95,8 @@ export interface ActionMenuProps {
   align?: "start" | "center" | "end";
   side?: "top" | "right" | "bottom" | "left";
   showArrow?: boolean;
+  placement?: OverlayPlacement;
+  sideOffset?: number;
   ariaLabel?: string;
   className?: string;
 }
@@ -124,6 +127,8 @@ export function ActionMenu({
   align = "end",
   side = "bottom",
   showArrow = true,
+  placement,
+  sideOffset,
   ariaLabel,
   className,
 }: ActionMenuProps) {
@@ -142,6 +147,8 @@ export function ActionMenu({
     [openProp, onOpenChange],
   );
   const anchor = useOverlayAnchor<HTMLButtonElement>(isOpen && !isMobile, () => setOpen(false));
+  const offset = sideOffset ?? (placement && showArrow ? 2 : showArrow ? 18 : overlayGeometry.sideOffset);
+  const position = useOverlayPlacement(isOpen && !isMobile, anchor, side, placement, offset, showArrow ? 16 : 0);
 
   useEffect(() => {
     if (!isOpen || isMobile || !registerChildLayer) return;
@@ -472,21 +479,33 @@ export function ActionMenu({
           <PopoverPrimitive.Portal container={portalContainer ?? undefined}>
             <PopoverPrimitive.Content
               align={align}
-              side={side}
+              side={position.side}
               {...overlayGeometry}
-              sideOffset={showArrow ? 18 : overlayGeometry.sideOffset}
-              arrowPadding={6}
+              sideOffset={offset}
+              collisionPadding={position.padding}
+              collisionBoundary={placement?.collisionBoundary}
+              ref={position.panel}
+              arrowPadding={placement ? 0 : 6}
+              data-orb-placement={position.measuring ? undefined : placement?.mode}
               data-orb-arrow={showArrow ? "true" : undefined}
               aria-label={ariaLabel ?? header?.title}
-              style={{ zIndex }}
+              style={{
+                zIndex,
+                visibility: position.measuring ? "hidden" : undefined,
+                maxWidth: position.maxWidth === undefined ? undefined : Math.min(position.maxWidth, 360),
+                minWidth: placement ? 0 : undefined,
+              }}
               className={cn(
                 "orb-popover orb:min-w-[min(260px,calc(100vw-24px))] orb:w-max orb:max-w-[min(360px,calc(100vw-24px))] orb:p-2.5 orb:outline-none",
                 className,
               )}
             >
               <ScrollArea
+                ref={position.body}
                 maxHeight={
-                  showArrow
+                  position.maxHeight !== undefined
+                    ? Math.max(0, position.maxHeight - 22)
+                    : showArrow
                     ? "calc(min(var(--radix-popover-content-available-height, 85dvh), 85dvh) - 38px)"
                     : "calc(min(var(--radix-popover-content-available-height, 85dvh), 85dvh) - 22px)"
                 }
@@ -494,7 +513,7 @@ export function ActionMenu({
               >
                 {menuBody}
               </ScrollArea>
-              {showArrow && <PopoverArrow />}
+              {showArrow && <PopoverArrow width={placement ? 20 : undefined} />}
             </PopoverPrimitive.Content>
           </PopoverPrimitive.Portal>
         </PopoverPrimitive.Root>
